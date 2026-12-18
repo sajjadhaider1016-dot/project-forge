@@ -238,7 +238,7 @@ def _program_name(argv0: str) -> str:
 
 def check_policy(argv: Sequence[str], policy: ExecutionPolicy = DEFAULT_POLICY) -> str | None:
     """Return a reason string if ``argv`` is blocked by ``policy``; otherwise None."""
-    if not argv:
+    if not argv or not argv[0].strip():
         return "empty command"
     if any("\0" in a for a in argv):
         return "NUL byte in argument"

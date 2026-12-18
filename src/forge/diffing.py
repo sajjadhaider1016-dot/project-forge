@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from forge.paths import read_text_capped
+from forge.paths import IGNORED_DIRS, read_text_capped
 from forge.runner import run_command
 
 MAX_ADDED_LINES_PER_FILE = 2000
@@ -126,7 +126,11 @@ def collect_diff(
     if include_untracked and not staged and not base:
         st = run_command(["git", "ls-files", "--others", "--exclude-standard", "-z"], root, timeout=60)
         if st.exit_code == 0:
-            untracked = [p for p in st.stdout.split("\0") if p]
+            untracked = [
+                p
+                for p in st.stdout.split("\0")
+                if p and not any(part in IGNORED_DIRS or part.endswith(".egg-info") for part in p.split("/")[:-1])
+            ]
             for rel in untracked[:500]:
                 text, problem = read_text_capped(root / rel, 1024 * 1024)
                 fc = FileChange(path=rel, status="untracked", binary=text is None and problem == "binary")

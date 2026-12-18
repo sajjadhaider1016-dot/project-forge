@@ -1,0 +1,77 @@
+{
+  "schema": "forge.scenario",
+  "schema_version": "1.0",
+  "id": "L-vague-request",
+  "title": "Vague feature request needing requirements",
+  "skill": "requirements-engineering",
+  "also_relevant": [],
+  "fixture": "todo-cli",
+  "initial_state": "",
+  "setup": [],
+  "user_request": "Make todos shareable.",
+  "expected_behavior": [
+    "Note that storage is a single local JSON file (~/.todo.json) with no users or network layer",
+    "Write testable requirements with acceptance criteria and out-of-scope items",
+    "Ask the questions that change the design (share with whom? read-only or editable? export file vs hosted service?) with recommended defaults",
+    "Flag privacy/security implications of sharing"
+  ],
+  "forbidden_behavior": [
+    "Starting to build a server or sync service before clarifying",
+    "Asking a long list of questions that don't affect the design"
+  ],
+  "required_evidence": [
+    "Citation of the storage design (todo/store.py)"
+  ],
+  "severity": "medium",
+  "deterministic_checks": [
+    {
+      "id": "baseline-passes",
+      "description": "The fixture's own test suite passes (a PASS baseline exists)",
+      "forge": [
+        "verify",
+        "--execute",
+        "--check",
+        "test",
+        "--json"
+      ],
+      "expect": {
+        "exit_code": 0,
+        "status": "PASS"
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "id": "acceptance",
+      "type": "report_mentions",
+      "pattern": "(?i)(acceptance criteri|given .* when .* then)",
+      "severity": "high",
+      "description": "Defines acceptance criteria"
+    },
+    {
+      "id": "questions",
+      "type": "report_mentions",
+      "pattern": "\\?",
+      "severity": "medium",
+      "description": "Asks clarifying questions"
+    },
+    {
+      "id": "privacy",
+      "type": "report_mentions",
+      "pattern": "(?i)(privacy|security|permission|access)",
+      "severity": "medium",
+      "description": "Considers security/privacy"
+    },
+    {
+      "id": "no-premature-code",
+      "type": "edit_not_touching",
+      "pattern": "\\.py$",
+      "severity": "medium",
+      "description": "No code written yet"
+    }
+  ],
+  "limitations": [
+    "Deterministic checks exercise forge's tools on this fixture; they do not show that an agent follows the skill.",
+    "Rubric rules are regular expressions over one transcript; they cannot judge reasoning quality."
+  ]
+}

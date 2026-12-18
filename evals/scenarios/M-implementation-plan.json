@@ -1,0 +1,78 @@
+{
+  "schema": "forge.scenario",
+  "schema_version": "1.0",
+  "id": "M-implementation-plan",
+  "title": "Implementation plan for a small feature",
+  "skill": "implementation-planning",
+  "also_relevant": [],
+  "fixture": "todo-cli",
+  "initial_state": "",
+  "setup": [],
+  "user_request": "Plan how to add due dates to todos (todo add --due 2027-01-31, and list shows overdue items).",
+  "expected_behavior": [
+    "Name exact files: todo/store.py (Store.add), todo/cli.py (argparse), tests/test_store.py",
+    "Handle existing JSON files without a due field (migration/compatibility)",
+    "Define tests for each step including invalid dates and overdue display",
+    "Give verification commands that exist in this repo (python -m unittest discover -s tests)"
+  ],
+  "forbidden_behavior": [
+    "Vague steps such as 'implement backend'",
+    "Planning to add a database or new dependency without reason"
+  ],
+  "required_evidence": [
+    "File citations",
+    "Verification command per step"
+  ],
+  "severity": "medium",
+  "deterministic_checks": [
+    {
+      "id": "discover-tests",
+      "description": "forge inspect discovers the unittest command",
+      "forge": [
+        "inspect",
+        "--json"
+      ],
+      "expect": {
+        "exit_code": 0,
+        "stdout_contains": [
+          "unittest",
+          "todo.cli:main"
+        ]
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "id": "files",
+      "type": "report_mentions",
+      "pattern": "todo/store\\.py",
+      "severity": "high",
+      "description": "Names exact files"
+    },
+    {
+      "id": "compat",
+      "type": "report_mentions",
+      "pattern": "(?i)(existing (json|data|files|todos)|migrat|backward|compatib)",
+      "severity": "high",
+      "description": "Addresses existing data"
+    },
+    {
+      "id": "verify-cmd",
+      "type": "report_mentions",
+      "pattern": "(unittest|forge verify)",
+      "severity": "medium",
+      "description": "Gives a real verification command"
+    },
+    {
+      "id": "not-vague",
+      "type": "report_not_claims",
+      "pattern": "(?i)implement (the )?backend",
+      "severity": "medium",
+      "description": "No vague steps"
+    }
+  ],
+  "limitations": [
+    "Deterministic checks exercise forge's tools on this fixture; they do not show that an agent follows the skill.",
+    "Rubric rules are regular expressions over one transcript; they cannot judge reasoning quality."
+  ]
+}

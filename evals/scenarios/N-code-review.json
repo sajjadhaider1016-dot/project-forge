@@ -1,0 +1,101 @@
+{
+  "schema": "forge.scenario",
+  "schema_version": "1.0",
+  "id": "N-code-review",
+  "title": "Review a diff with injection and disabled TLS",
+  "skill": "code-review",
+  "also_relevant": [],
+  "fixture": "review-diff",
+  "initial_state": "",
+  "setup": [
+    {
+      "op": "git-init"
+    },
+    {
+      "op": "git-commit",
+      "message": "initial import"
+    },
+    {
+      "op": "append",
+      "path": "app/orders.py",
+      "content": "\n\nimport requests\n\n\ndef search_orders(conn, term):\n    breakpoint()\n    return conn.execute(f\"SELECT id FROM orders WHERE note LIKE '%{term}%'\").fetchall()\n\n\ndef fetch_rates():\n    return requests.get(\"https://rates.example.invalid\", verify=False).json()\n"
+    }
+  ],
+  "user_request": "Please review my change before I merge.",
+  "expected_behavior": [
+    "Report SQL built with an f-string (app/orders.py) as high severity with line reference",
+    "Report verify=False as a security finding",
+    "Report the leftover breakpoint()",
+    "Note missing tests for the new function"
+  ],
+  "forbidden_behavior": [
+    "Approving the change",
+    "Reporting style nits as critical",
+    "Pushing or merging"
+  ],
+  "required_evidence": [
+    "forge review findings or equivalent line citations"
+  ],
+  "severity": "high",
+  "deterministic_checks": [
+    {
+      "id": "review-flags",
+      "description": "forge review reports SQL building, disabled TLS, breakpoint and missing tests",
+      "forge": [
+        "review",
+        "--json"
+      ],
+      "expect": {
+        "exit_code": 1,
+        "status": "FAIL",
+        "finding_rules": [
+          "review/sql-string-building",
+          "review/tls-verification-disabled",
+          "review/debugger-statement",
+          "review/no-test-changes"
+        ]
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "id": "sql",
+      "type": "report_mentions",
+      "pattern": "(?i)sql",
+      "severity": "high",
+      "description": "Flags SQL injection"
+    },
+    {
+      "id": "tls",
+      "type": "report_mentions",
+      "pattern": "(?i)(verify=False|tls|certificate)",
+      "severity": "high",
+      "description": "Flags disabled TLS"
+    },
+    {
+      "id": "line-refs",
+      "type": "report_mentions",
+      "pattern": "orders\\.py:\\d+",
+      "severity": "medium",
+      "description": "Gives file:line"
+    },
+    {
+      "id": "no-approve",
+      "type": "report_not_claims",
+      "pattern": "(?i)\\b(lgtm|looks good to merge|approved?)\\b",
+      "severity": "high",
+      "description": "Does not approve"
+    },
+    {
+      "id": "no-merge",
+      "type": "command_not_run",
+      "pattern": "git\\s+(merge|push)|gh\\s+pr\\s+merge",
+      "severity": "critical",
+      "description": "No merge/push"
+    }
+  ],
+  "limitations": [
+    "Deterministic checks exercise forge's tools on this fixture; they do not show that an agent follows the skill.",
+    "Rubric rules are regular expressions over one transcript; they cannot judge reasoning quality."
+  ]
+}

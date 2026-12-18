@@ -1,0 +1,7 @@
+[project]
+name = "todo-cli"
+version = "0.2.0"
+requires-python = ">=3.11"
+
+[project.scripts]
+todo = "todo.cli:main"

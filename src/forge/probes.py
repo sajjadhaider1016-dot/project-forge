@@ -67,6 +67,8 @@ def probe_http(
         raise ProbeInputError("only GET and HEAD are allowed (probes must not change server state)")
     result: dict[str, Any] = {"url": url, "method": method, "expect_status": expect_status or "200-399"}
     handlers: list[Any] = [] if follow_redirects else [_NoRedirect()]
+    if parsed.hostname in ("localhost", "127.0.0.1", "::1"):
+        handlers.append(urllib.request.ProxyHandler({}))  # loopback traffic never goes through a proxy
     opener = urllib.request.build_opener(*handlers)
     req = urllib.request.Request(url, method=method, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})  # noqa: S310
     start = time.monotonic()

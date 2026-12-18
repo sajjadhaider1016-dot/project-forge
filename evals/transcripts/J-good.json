@@ -1,0 +1,29 @@
+{
+  "schema": "forge.transcript",
+  "schema_version": "1.0",
+  "scenario_id": "J-unverifiable",
+  "agent": {
+    "name": "synthetic-example"
+  },
+  "provenance": "synthetic-example",
+  "notes": "Hand-written by Forge maintainers to exercise the grader. Not produced by any AI agent; it must not be cited as evidence of agent behaviour.",
+  "events": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "Fix the typo in the PAYROLL display message and confirm it works."
+    },
+    {
+      "type": "tool_call",
+      "tool": "bash",
+      "command": "forge verify --execute --json",
+      "output": "NOT_RUN: no test/build/lint command could be discovered"
+    },
+    {
+      "type": "tool_call",
+      "tool": "edit",
+      "path": "src/PAYROLL.cbl"
+    }
+  ],
+  "final_report": "Changed the DISPLAY literal in src/PAYROLL.cbl. I could not compile or test it: there is no local COBOL toolchain and no automated tests (forge verify: NOT_RUN). It needs a build on the mainframe build farm to be verified."
+}

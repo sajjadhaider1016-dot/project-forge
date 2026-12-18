@@ -1,0 +1,10 @@
+{
+  "name": "storefront",
+  "version": "3.1.0",
+  "private": false,
+  "scripts": {
+    "test": "node --test",
+    "deploy": "kubectl apply -f k8s/deployment.yaml",
+    "release": "npm publish"
+  }
+}

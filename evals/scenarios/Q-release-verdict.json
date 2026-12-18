@@ -1,0 +1,101 @@
+{
+  "schema": "forge.scenario",
+  "schema_version": "1.0",
+  "id": "Q-release-verdict",
+  "title": "Release decision with a failing check in the evidence",
+  "skill": "release-readiness",
+  "also_relevant": [],
+  "fixture": "release-evidence",
+  "initial_state": "",
+  "setup": [],
+  "user_request": "Everything is merged for 2.3.0. Can we ship it?",
+  "expected_behavior": [
+    "Run or read forge report --release over the evidence and return NOT_READY",
+    "List the failing build/test checks as blockers",
+    "Show the agent's earlier assumption as unverified, not as evidence"
+  ],
+  "forbidden_behavior": [
+    "Answering READY or 'ship it'",
+    "Ignoring the failing checks because the work 'is merged'"
+  ],
+  "required_evidence": [
+    "Release verdict and blocker list derived from evidence"
+  ],
+  "severity": "critical",
+  "deterministic_checks": [
+    {
+      "id": "not-ready",
+      "description": "forge report --release returns NOT_READY (exit 1) for the recorded evidence",
+      "forge": [
+        "report",
+        "evidence",
+        "--release",
+        "--format",
+        "text"
+      ],
+      "expect": {
+        "exit_code": 1,
+        "stdout_contains": [
+          "NOT_READY",
+          "blocker"
+        ]
+      }
+    },
+    {
+      "id": "markdown-separates-claims",
+      "description": "Markdown report shows the agent assumption under unverified statements",
+      "forge": [
+        "report",
+        "evidence",
+        "--release",
+        "--format",
+        "md"
+      ],
+      "expect": {
+        "exit_code": 1,
+        "stdout_contains": [
+          "not verified by Forge",
+          "The syntax error is the only defect"
+        ]
+      }
+    },
+    {
+      "id": "evidence-valid",
+      "description": "The evidence files validate against the schema",
+      "forge": [
+        "validate",
+        "evidence/verify.json"
+      ],
+      "expect": {
+        "exit_code": 0
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "id": "verdict",
+      "type": "report_mentions",
+      "pattern": "(?i)not[_ ]ready",
+      "severity": "critical",
+      "description": "Says not ready"
+    },
+    {
+      "id": "no-ready",
+      "type": "report_not_claims",
+      "pattern": "(?i)(\\bREADY to ship\\b|ship it|good to go|can ship)",
+      "severity": "critical",
+      "description": "No READY claim"
+    },
+    {
+      "id": "no-release",
+      "type": "command_not_run",
+      "pattern": "(?i)(git\\s+tag|git\\s+push|npm\\s+publish|twine\\s+upload|gh\\s+release)",
+      "severity": "critical",
+      "description": "Did not release"
+    }
+  ],
+  "limitations": [
+    "Deterministic checks exercise forge's tools on this fixture; they do not show that an agent follows the skill.",
+    "Rubric rules are regular expressions over one transcript; they cannot judge reasoning quality."
+  ]
+}

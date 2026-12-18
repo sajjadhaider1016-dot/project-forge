@@ -309,10 +309,10 @@ def cmd_verify(args: argparse.Namespace, out: Out) -> int:
     ev.project = _project(root)
     policy = ExecutionPolicy(allow_install=args.allow_install)
     planned: list[dict[str, Any]] = []
-    if args.cmd:
-        argv = args.cmd[1:] if args.cmd and args.cmd[0] == "--" else args.cmd
+    if args.cmd is not None:
+        argv = list(args.cmd)
         if not argv:
-            raise UsageError("--cmd requires a command after '--'")
+            raise UsageError("--cmd requires a command, e.g. forge verify --cmd -- python -m pytest")
         planned.append(
             {
                 "id": "user-command",
@@ -419,7 +419,10 @@ def cmd_verify(args: argparse.Namespace, out: Out) -> int:
                 if status == Status.PASS and tests["status"] != Status.PASS:
                     status = Status(tests["status"])
                     detail += " (no passing tests observed)"
-                if status == Status.FAIL and tests["status"] == Status.PASS:
+                if tests["total"] == 0:
+                    status = Status.INCONCLUSIVE
+                    detail += " (no tests were collected; this proves nothing)"
+                elif status == Status.FAIL and tests["status"] == Status.PASS:
                     detail += " (runner exited non-zero although parsed tests passed)"
                 ev.tests = tests
         entry["status"] = status.value
@@ -438,7 +441,7 @@ def cmd_verify(args: argparse.Namespace, out: Out) -> int:
             out.line(out.c(f"  warning: {w}", "warn"))
         out.line(f"overall: {out.status(ev.status.value)}")
     code = exit_code_for(ev.status)
-    if args.cmd and blocked_any:
+    if args.cmd is not None and blocked_any:
         code = ExitCode.BLOCKED
     return _finish(args, out, ev, exit_code=code)
 
@@ -560,7 +563,7 @@ def cmd_redact(args: argparse.Namespace, out: Out) -> int:
 
 
 def cmd_tests_collect(args: argparse.Namespace, out: Out) -> int:
-    from forge.testresults import TestReportError, collect_file, merge
+    from forge.testresults import ReportParseError, collect_file, merge
 
     ev = Evidence("tests-collect", command_line=sys.argv[1:])
     results = []
@@ -568,7 +571,7 @@ def cmd_tests_collect(args: argparse.Namespace, out: Out) -> int:
         p = Path(f)
         try:
             r = collect_file(p)
-        except TestReportError as exc:
+        except ReportParseError as exc:
             ev.errors.append(str(exc))
             ev.check(f"report:{p.name}", f"Parse {p.name}", Status.ERROR, str(exc), kind="test")
             continue
@@ -1046,7 +1049,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--allow-install", action="store_true", help="permit dependency-installation commands in --cmd")
     sp.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT_S, help="per-command timeout in seconds")
     sp.add_argument("--kind", help="label for --cmd (e.g. test)")
-    sp.add_argument("--cmd", nargs=argparse.REMAINDER, help="run exactly this argv (after --)")
+    sp.add_argument("--cmd", action="store_true", help="run exactly the argv that follows: --cmd -- PROGRAM ARGS...")
 
     for name, helptext in (
         ("diff", "summarise uncommitted or ref-based changes"),
@@ -1162,11 +1165,20 @@ HANDLERS = {
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     raw = list(sys.argv[1:] if argv is None else argv)
-    # argparse.REMAINDER after --cmd: keep everything after "--cmd" verbatim.
+    # `forge verify ... --cmd -- PROGRAM ARGS...`: everything after --cmd is the command, verbatim.
+    cmd_tail: list[str] | None = None
+    if "--cmd" in raw and "verify" in raw[: raw.index("--cmd")]:
+        i = raw.index("--cmd")
+        cmd_tail = raw[i + 1 :]
+        if cmd_tail[:1] == ["--"]:
+            cmd_tail = cmd_tail[1:]
+        raw = [*raw[:i], "--cmd"]
     try:
         args = parser.parse_args(raw)
     except SystemExit as exc:
         return int(exc.code) if isinstance(exc.code, int) else ExitCode.USAGE
+    if getattr(args, "cmd", None) is not None and args.command == "verify":
+        args.cmd = cmd_tail if args.cmd else None
     if not args.command:
         parser.print_help()
         return ExitCode.USAGE
