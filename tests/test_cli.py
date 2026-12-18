@@ -183,3 +183,15 @@ def test_subprocess_entrypoint(tmp_path):
     p = forge_subprocess("inspect", ".", "--json", cwd=tmp_path)
     assert p.returncode == 0, p.stderr
     assert json.loads(p.stdout)["file_count"] == 0
+
+
+
+def test_broken_pipe_is_quiet(monkeypatch, capsys):
+    from forge import cli as cli_mod
+
+    def boom(args, out):
+        raise BrokenPipeError
+
+    monkeypatch.setitem(cli_mod.HANDLERS, "version", boom)
+    assert cli_mod.main(["version"]) == 141
+    assert "Traceback" not in capsys.readouterr().err

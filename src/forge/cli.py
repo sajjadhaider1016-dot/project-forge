@@ -1199,6 +1199,14 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         err("interrupted")
         return 130
+    except BrokenPipeError:
+        # The reader (e.g. `| head`) closed stdout early; silence the flush at exit.
+        try:
+            devnull = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(devnull, sys.stdout.fileno())
+        except (OSError, ValueError):
+            pass
+        return 141  # 128 + SIGPIPE, the conventional status for a closed pipe
     except PermissionError as exc:
         err(f"permission denied: {exc.filename or exc}")
         return ExitCode.ERROR

@@ -69,12 +69,8 @@ def release_verdict(
     gaps: list[str] = []
     for req in reqs:
         states = by_kind.get(req, [])
-        if req in ("secrets", "review"):
-            # these operations "pass" when they ran; blocking findings are handled above
-            ran = [s for s in states if s != Status.ERROR and s != Status.NOT_RUN]
-            state = Status.PASS if ran else (Status.ERROR if states else Status.NOT_RUN)
-        else:
-            state = aggregate_status(states)
+        # A secret scan with any finding, or a review with blocking findings, is FAIL and blocks.
+        state = aggregate_status(states)
         requirement_states[req] = state.value
         if state in (Status.NOT_RUN, Status.INCONCLUSIVE):
             gaps.append(f"requirement '{req}' has no conclusive evidence ({state.value})")

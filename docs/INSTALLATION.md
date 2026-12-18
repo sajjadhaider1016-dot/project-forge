@@ -1,0 +1,98 @@
+# Installation
+
+Forge needs **Python 3.11 or newer**. Git is optional but needed for `diff`, `review` and the git
+section of `inspect`. No other runtime dependency, no network access, no API key and no Docker
+is required.
+
+Forge is **not published to PyPI yet**. Install from a clone or from a wheel you build.
+
+## 1. From a clone (all platforms)
+
+Linux / macOS:
+
+```bash
+git clone <your-clone-url> project-forge
+cd project-forge
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+forge doctor
+```
+
+Windows PowerShell:
+
+```powershell
+git clone <your-clone-url> project-forge
+cd project-forge
+py -3 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install .
+forge doctor
+```
+
+If PowerShell refuses to run `Activate.ps1`, either run
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that window, or skip activation
+and call `.venv\Scripts\forge.exe` directly.
+
+For development use `python -m pip install -e ".[dev]"` (adds pytest, ruff, mypy, build).
+
+## 2. As a Python package (wheel)
+
+```bash
+python -m pip install build
+python -m build --wheel
+python -m pip install dist/project_forge-0.1.0-py3-none-any.whl
+```
+
+The wheel contains the CLI, the schemas, the twelve skills (`forge_skills`) and the evaluation
+scenarios and fixtures (`forge_evals`). `pipx install .` also works if you prefer an isolated
+tool install.
+
+The package installs two equivalent commands: `forge` and `project-forge`. Use `project-forge`
+if another `forge` (for example Foundry's) is earlier on your `PATH`, or run `python -m forge`.
+
+## 3. Skills only, through ecosystem tooling
+
+If you only want the skills, not the CLI:
+
+```bash
+npx skills add <owner>/<repo>          # after the repository is published; untested
+```
+
+Or copy a skill directory from `skills/` into your agent's skills directory by hand. The skills
+work without the CLI, but steps that say "run `forge ...`" will tell the agent to fall back to
+the project's own commands.
+
+## 4. Agent-specific installation
+
+From the root of the project you want the agent to work on:
+
+```bash
+forge skills export --agent claude-code      # -> .claude/skills/
+forge skills export --agent codex            # -> .agents/skills/
+forge skills export --agent gemini-cli       # -> .gemini/skills/
+forge skills export --agent cursor           # -> .cursor/skills/
+forge skills export --agent github-copilot   # -> .github/skills/
+```
+
+Add `--scope user` to install into your home directory instead, `--dry-run` to preview, and
+`--skill NAME` (repeatable) to export a subset. If a skill already exists with different content
+the export stops; `--force` replaces it after moving the old copy to `.forge-backups/` next to
+the skills directory. Nothing is deleted.
+
+## 5. Validate the installation
+
+```bash
+forge version
+forge doctor                     # Python, git, schemas and bundled skills
+forge skills validate --strict   # all 12 should be PASS
+forge eval run                   # 32 deterministic checks against the bundled fixtures
+```
+
+`forge eval run` copies fixtures into a temporary directory and runs `forge` against them. It
+takes around 10–20 seconds and needs no network.
+
+## Uninstall
+
+`python -m pip uninstall project-forge`. Exported skills are plain directories; remove them from
+the agent's skills directory yourself.

@@ -102,3 +102,11 @@ def test_empty_report_says_nothing_verified():
 def test_text_render():
     out = render_text([ev("verify", [("test", "FAIL")])], release_verdict([ev("verify", [("test", "FAIL")])], ["test"]))
     assert "RELEASE VERDICT: NOT_READY" in out
+
+
+
+def test_failed_secret_scan_blocks_without_high_findings():
+    # A FAIL scan with no critical/high finding must still block a release.
+    v = release_verdict([ev("verify", [("test", "PASS")]), scan("FAIL"), review()])
+    assert v["verdict"] == "NOT_READY"
+    assert v["requirements"]["secrets"] == "FAIL"
