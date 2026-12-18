@@ -12,6 +12,7 @@ Limitations (also published in docs/EVALUATIONS.md):
 from __future__ import annotations
 
 import http.server
+import importlib.util
 import json
 import os
 import re
@@ -21,7 +22,6 @@ import tempfile
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
-from importlib import resources
 from pathlib import Path
 from typing import Any
 
@@ -35,12 +35,11 @@ EDIT_TOOLS = {"edit", "write", "str_replace", "apply_patch", "create", "multiedi
 
 
 def default_evals_dir() -> Path:
-    try:
-        p = Path(str(resources.files("forge_evals")))
-        if p.is_dir():
-            return p
-    except (ModuleNotFoundError, TypeError):
-        pass
+    spec = importlib.util.find_spec("forge_evals")
+    if spec is not None and spec.submodule_search_locations:
+        for loc in spec.submodule_search_locations:
+            if Path(loc).is_dir():
+                return Path(loc)
     return Path(__file__).resolve().parents[3] / "evals"
 
 

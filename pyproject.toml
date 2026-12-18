@@ -33,11 +33,24 @@ dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10", "build>=1.2"]
 forge = "forge.cli:main"
 project-forge = "forge.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+# The canonical skills/ and evals/ directories at the repository root are shipped inside the
+# wheel as the forge_skills and forge_evals packages, so there is exactly one source of truth.
+package-dir = { "" = "src", "forge_skills" = "skills", "forge_evals" = "evals" }
+packages = [
+  "forge", "forge.inspect", "forge.evidence", "forge.skills", "forge.evals", "forge.data", "forge.data.schemas",
+  "forge_skills", "forge_evals",
+]
+include-package-data = false
 
 [tool.setuptools.package-data]
-forge = ["data/schemas/*.json", "data/skills/**/*"]
+"forge.data.schemas" = ["*.json"]
+forge_skills = ["**/*.md", "**/*.py"]
+forge_evals = ["**/*", "**/.*", "**/.*/**/*"]
+
+[tool.setuptools.exclude-package-data]
+forge_skills = ["**/__pycache__/*"]
+forge_evals = ["**/__pycache__/*", "**/*.pyc"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
