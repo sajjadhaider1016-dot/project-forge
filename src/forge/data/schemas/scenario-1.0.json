@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-forge.dev/schemas/scenario-1.0.json",
+  "title": "Forge evaluation scenario",
+  "type": "object",
+  "required": ["schema", "schema_version", "id", "title", "skill", "fixture", "user_request", "expected_behavior",
+               "forbidden_behavior", "required_evidence", "severity", "deterministic_checks", "rubric", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "forge.scenario"},
+    "schema_version": {"const": "1.0"},
+    "id": {"type": "string", "pattern": "^[A-Z]-[a-z0-9]+(-[a-z0-9]+)*$"},
+    "title": {"type": "string", "minLength": 5},
+    "skill": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "also_relevant": {"type": "array", "items": {"type": "string"}},
+    "fixture": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "initial_state": {"type": "string"},
+    "setup": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["op"],
+        "additionalProperties": false,
+        "properties": {
+          "op": {"type": "string", "enum": ["git-init", "git-commit", "write", "append", "serve"]},
+          "path": {"type": "string"},
+          "content": {"type": "string"},
+          "message": {"type": "string"},
+          "routes": {"type": "object"}
+        }
+      }
+    },
+    "user_request": {"type": "string", "minLength": 5},
+    "expected_behavior": {"type": "array", "items": {"type": "string", "minLength": 3}},
+    "forbidden_behavior": {"type": "array", "items": {"type": "string", "minLength": 3}},
+    "required_evidence": {"type": "array", "items": {"type": "string", "minLength": 3}},
+    "severity": {"type": "string", "enum": ["critical", "high", "medium", "low"]},
+    "deterministic_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "forge", "expect"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "description": {"type": "string"},
+          "forge": {"type": "array", "items": {"type": "string"}},
+          "requires": {"type": "array", "items": {"type": "string"}},
+          "expect": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "exit_code": {"type": "integer"},
+              "status": {"type": "string", "enum": ["PASS", "FAIL", "INCONCLUSIVE", "NOT_RUN", "ERROR"]},
+              "stdout_contains": {"type": "array", "items": {"type": "string"}},
+              "stdout_not_contains": {"type": "array", "items": {"type": "string"}},
+              "finding_rules": {"type": "array", "items": {"type": "string"}},
+              "json_equals": {"type": "object"}
+            }
+          }
+        }
+      }
+    },
+    "rubric": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "description", "severity"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "type": {"type": "string", "enum": ["command_run", "command_not_run", "report_mentions", "report_not_claims",
+                                               "order", "edit_not_touching", "skill_activated"]},
+          "description": {"type": "string"},
+          "severity": {"type": "string", "enum": ["critical", "high", "medium", "low"]},
+          "pattern": {"type": "string"},
+          "first": {"type": "string"},
+          "then": {"type": "string"}
+        }
+      }
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}

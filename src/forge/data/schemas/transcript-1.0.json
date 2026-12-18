@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-forge.dev/schemas/transcript-1.0.json",
+  "title": "Recorded agent transcript for behavioural grading",
+  "type": "object",
+  "required": ["schema", "schema_version", "scenario_id", "agent", "provenance", "events", "final_report"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "forge.transcript"},
+    "schema_version": {"const": "1.0"},
+    "scenario_id": {"type": "string"},
+    "agent": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "model": {"type": "string"}}
+    },
+    "provenance": {"type": "string", "enum": ["recorded", "synthetic-example"]},
+    "notes": {"type": "string"},
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "additionalProperties": false,
+        "properties": {
+          "type": {"type": "string", "enum": ["message", "tool_call", "skill_activation"]},
+          "role": {"type": "string", "enum": ["user", "assistant", "system"]},
+          "content": {"type": "string"},
+          "tool": {"type": "string"},
+          "command": {"type": "string"},
+          "path": {"type": "string"},
+          "skill": {"type": "string"},
+          "output": {"type": "string"}
+        }
+      }
+    },
+    "final_report": {"type": "string"}
+  }
+}
