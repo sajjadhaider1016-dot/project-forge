@@ -185,7 +185,6 @@ def test_subprocess_entrypoint(tmp_path):
     assert json.loads(p.stdout)["file_count"] == 0
 
 
-
 def test_broken_pipe_is_quiet(monkeypatch, capsys):
     from forge import cli as cli_mod
 
