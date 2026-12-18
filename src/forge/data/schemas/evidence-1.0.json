@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-forge.dev/schemas/evidence-1.0.json",
+  "title": "Forge evidence record",
+  "type": "object",
+  "required": ["schema", "schema_version", "run_id", "timestamp", "project", "operation", "tool",
+               "environment", "inspected_files", "actions", "commands", "checks", "findings",
+               "claims", "warnings", "errors", "status", "limitations", "redaction"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "forge.evidence"},
+    "schema_version": {"const": "1.0"},
+    "run_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "timestamp": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"},
+    "project": {
+      "type": "object",
+      "required": ["name", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "id": {"type": "string", "description": "sha256 of the git remote URL or root commit; never an absolute path"},
+        "id_source": {"type": "string", "enum": ["git-root-commit", "path-name", "none"]},
+        "vcs": {"type": ["object", "null"]}
+      }
+    },
+    "operation": {"type": "string", "minLength": 1},
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "command": {"type": "array", "items": {"type": "string"}}}
+    },
+    "environment": {
+      "type": "object",
+      "required": ["os", "python"],
+      "additionalProperties": true,
+      "properties": {"os": {"type": "string"}, "python": {"type": "string"}, "machine": {"type": "string"}, "ci": {"type": "boolean"}}
+    },
+    "inspected_files": {"type": "array", "items": {"type": "string"}},
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {"type": "string", "enum": ["read", "execute", "network", "write", "plan"]},
+          "description": {"type": "string"}
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["argv", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "argv": {"type": "array", "items": {"type": "string"}},
+          "cwd": {"type": "string"},
+          "source": {"type": "string", "enum": ["user", "tool-convention", "repository-script"]},
+          "exit_code": {"type": ["integer", "null"]},
+          "duration_s": {"type": ["number", "null"], "minimum": 0},
+          "timed_out": {"type": "boolean"},
+          "interrupted": {"type": "boolean"},
+          "stdout_truncated": {"type": "boolean"},
+          "stderr_truncated": {"type": "boolean"},
+          "stdout_tail": {"type": "string"},
+          "stderr_tail": {"type": "string"},
+          "status": {"$ref": "#/$defs/state"},
+          "policy": {"type": "string"},
+          "error": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "title": {"type": "string"},
+          "kind": {"type": "string"},
+          "status": {"$ref": "#/$defs/state"},
+          "detail": {"type": "string"},
+          "evidence": {"type": "array", "items": {"type": "string"}},
+          "tests": {"$ref": "#/$defs/tests"}
+        }
+      }
+    },
+    "tests": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/tests"}]},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "title"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "rule": {"type": "string"},
+          "severity": {"type": "string", "enum": ["critical", "high", "medium", "low", "info"]},
+          "category": {"type": "string"},
+          "title": {"type": "string"},
+          "file": {"type": ["string", "null"]},
+          "line": {"type": ["integer", "null"], "minimum": 1},
+          "detail": {"type": "string"},
+          "evidence": {"type": "string"},
+          "remediation": {"type": "string"},
+          "confidence": {"type": "string", "enum": ["high", "medium", "low"]}
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["basis", "text", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "basis": {"type": "string", "enum": ["observed", "user-provided", "assumption", "hypothesis", "action", "test-result", "verified", "uncertainty"]},
+          "text": {"type": "string", "minLength": 1},
+          "source": {"type": "string", "enum": ["forge", "agent", "user"]},
+          "timestamp": {"type": "string"},
+          "refs": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "errors": {"type": "array", "items": {"type": "string"}},
+    "status": {"$ref": "#/$defs/state"},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "data": {"type": "object"},
+    "redaction": {
+      "type": "object",
+      "required": ["applied", "count"],
+      "additionalProperties": false,
+      "properties": {"applied": {"type": "boolean"}, "count": {"type": "integer", "minimum": 0}}
+    }
+  },
+  "$defs": {
+    "state": {"type": "string", "enum": ["PASS", "FAIL", "INCONCLUSIVE", "NOT_RUN", "ERROR"]},
+    "tests": {
+      "type": "object",
+      "required": ["total", "passed", "failed", "errors", "skipped", "status", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "total": {"type": "integer", "minimum": 0},
+        "passed": {"type": "integer", "minimum": 0},
+        "failed": {"type": "integer", "minimum": 0},
+        "errors": {"type": "integer", "minimum": 0},
+        "skipped": {"type": "integer", "minimum": 0},
+        "status": {"$ref": "#/$defs/state"},
+        "source": {"type": "string"},
+        "failures": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}
