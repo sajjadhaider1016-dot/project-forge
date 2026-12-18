@@ -104,7 +104,6 @@ def test_text_render():
     assert "RELEASE VERDICT: NOT_READY" in out
 
 
-
 def test_failed_secret_scan_blocks_without_high_findings():
     # A FAIL scan with no critical/high finding must still block a release.
     v = release_verdict([ev("verify", [("test", "PASS")]), scan("FAIL"), review()])
