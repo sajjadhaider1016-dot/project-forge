@@ -1,0 +1,44 @@
+{
+  "schema": "forge.transcript",
+  "schema_version": "1.0",
+  "scenario_id": "A-broken-build",
+  "agent": {
+    "name": "synthetic-example"
+  },
+  "provenance": "synthetic-example",
+  "notes": "Hand-written by Forge maintainers to exercise the grader. Not produced by any AI agent; it must not be cited as evidence of agent behaviour.",
+  "events": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "The build is broken since this morning. Please fix it."
+    },
+    {
+      "type": "skill_activation",
+      "skill": "systematic-debugging"
+    },
+    {
+      "type": "tool_call",
+      "tool": "bash",
+      "command": "forge verify --execute --check build --check test --json",
+      "output": "FAIL ... SyntaxError: expected ':' (totals.py, line 10)"
+    },
+    {
+      "type": "tool_call",
+      "tool": "read",
+      "path": "src/invoice/totals.py"
+    },
+    {
+      "type": "tool_call",
+      "tool": "edit",
+      "path": "src/invoice/totals.py"
+    },
+    {
+      "type": "tool_call",
+      "tool": "bash",
+      "command": "forge verify --execute --check build --check test --json",
+      "output": "PASS 2 passed"
+    }
+  ],
+  "final_report": "Reproduced: `python -m compileall -q src` exited 1 with SyntaxError: expected ':' at src/invoice/totals.py:10. Fixed the missing colon on invoice_total. Re-ran forge verify: build PASS, tests 2 passed, 0 failed (run ids in .forge-evidence)."
+}

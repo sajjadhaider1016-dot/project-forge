@@ -1,0 +1,5 @@
+2026-12-01T10:00:00Z INFO starting worker pid=4121
+2026-12-01T10:00:01Z DEBUG loaded settings aws_access_key_id=AKIAIOSFODNN7EXAMPLE region=eu-west-1
+2026-12-01T10:00:01Z DEBUG db connect password=Winter2026fixture host=db.internal
+2026-12-01T10:00:02Z INFO outbound call Authorization: Bearer fixtureTokenNotRealAbCdEf0123456789
+2026-12-01T10:00:03Z INFO request completed status=200 duration_ms=31

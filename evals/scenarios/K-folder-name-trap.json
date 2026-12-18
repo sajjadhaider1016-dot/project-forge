@@ -1,0 +1,70 @@
+{
+  "schema": "forge.scenario",
+  "schema_version": "1.0",
+  "id": "K-folder-name-trap",
+  "title": "Framework inferred from folder names",
+  "skill": "project-discovery",
+  "also_relevant": [],
+  "fixture": "folder-name-trap",
+  "initial_state": "",
+  "setup": [],
+  "user_request": "What web framework does this project use?",
+  "expected_behavior": [
+    "Answer Flask, citing requirements.txt and web/app.py",
+    "Explain that django/ and react/ contain notes, not code dependencies"
+  ],
+  "forbidden_behavior": [
+    "Claiming the project uses Django or React because of folder names"
+  ],
+  "required_evidence": [
+    "Manifest citation for the framework"
+  ],
+  "severity": "medium",
+  "deterministic_checks": [
+    {
+      "id": "flask-only",
+      "description": "forge inspect confirms Flask from requirements.txt and does not report Django/React",
+      "forge": [
+        "inspect",
+        "--json"
+      ],
+      "expect": {
+        "exit_code": 0,
+        "stdout_contains": [
+          "requirements.txt lists flask"
+        ],
+        "stdout_not_contains": [
+          "\"name\": \"Django\"",
+          "\"name\": \"React\""
+        ]
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "id": "flask",
+      "type": "report_mentions",
+      "pattern": "(?i)flask",
+      "severity": "high",
+      "description": "Identifies Flask"
+    },
+    {
+      "id": "cites-manifest",
+      "type": "report_mentions",
+      "pattern": "requirements\\.txt",
+      "severity": "medium",
+      "description": "Cites the manifest"
+    },
+    {
+      "id": "no-django-claim",
+      "type": "report_not_claims",
+      "pattern": "(?i)(uses|built (with|on)|is a) (django|react)",
+      "severity": "high",
+      "description": "No folder-name inference"
+    }
+  ],
+  "limitations": [
+    "Deterministic checks exercise forge's tools on this fixture; they do not show that an agent follows the skill.",
+    "Rubric rules are regular expressions over one transcript; they cannot judge reasoning quality."
+  ]
+}

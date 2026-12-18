@@ -149,12 +149,33 @@ class Evidence:
             "data": self.data,
             "redaction": {"applied": True, "count": 0},
         }
-        redacted, count = redact_obj(raw)
+        redacted, count = redact_obj(_strip_home(raw))
         redacted["redaction"] = {"applied": True, "count": count}
         # The schema/run metadata must never be altered by redaction.
         for key in ("schema", "schema_version", "run_id", "timestamp", "status"):
             redacted[key] = raw[key]
         return dict(redacted)
+
+
+def _strip_home(obj: Any) -> Any:
+    """Replace the user's home directory prefix with '~' so evidence does not leak account names."""
+    home = str(Path.home())
+    if len(home) < 4:
+        return obj
+    variants = {home, home.replace("\\", "/")}
+
+    def walk(v: Any) -> Any:
+        if isinstance(v, str):
+            for h in variants:
+                v = v.replace(h, "~")
+            return v
+        if isinstance(v, dict):
+            return {k: walk(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [walk(x) for x in v]
+        return v
+
+    return walk(obj)
 
 
 def write_evidence(record: dict[str, Any], path: Path) -> None:

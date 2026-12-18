@@ -16,7 +16,7 @@ from forge.states import Status
 MAX_REPORT_BYTES = 50 * 1024 * 1024
 
 
-class TestReportError(Exception):
+class ReportParseError(Exception):
     pass
 
 
@@ -44,13 +44,13 @@ def _result(
 def parse_junit_xml(text: str, source: str = "junit-xml") -> dict[str, Any]:
     head = text[:4096]
     if re.search(r"<!DOCTYPE|<!ENTITY", text, re.I):
-        raise TestReportError("JUnit XML with DOCTYPE/ENTITY declarations is rejected (entity-expansion risk)")
+        raise ReportParseError("JUnit XML with DOCTYPE/ENTITY declarations is rejected (entity-expansion risk)")
     if "<testsuite" not in head and "<testsuites" not in head and "<testsuite" not in text[:65536]:
-        raise TestReportError("not a JUnit XML report (no <testsuite> element)")
+        raise ReportParseError("not a JUnit XML report (no <testsuite> element)")
     try:
         root = ET.fromstring(text)  # noqa: S314 - DOCTYPE/ENTITY rejected above
     except ET.ParseError as exc:
-        raise TestReportError(f"malformed XML: {exc}") from exc
+        raise ReportParseError(f"malformed XML: {exc}") from exc
     cases = list(root.iter("testcase"))
     failed = errors = skipped = 0
     failures: list[str] = []
@@ -75,7 +75,7 @@ def parse_junit_xml(text: str, source: str = "junit-xml") -> dict[str, Any]:
                 errors += int(s.get("errors", 0))
                 skipped += int(s.get("skipped", s.get("disabled", 0)))
             except ValueError as exc:
-                raise TestReportError(f"non-numeric testsuite attribute: {exc}") from exc
+                raise ReportParseError(f"non-numeric testsuite attribute: {exc}") from exc
     passed = max(total - failed - errors - skipped, 0)
     return _result(total, passed, failed, errors, skipped, source, failures)
 
@@ -98,7 +98,7 @@ def parse_tap(text: str) -> dict[str, Any]:
             failed += 1
             failures.append(desc[:200])
     if not seen:
-        raise TestReportError("no TAP result lines found")
+        raise ReportParseError("no TAP result lines found")
     return _result(passed + failed + skipped, passed, failed, 0, skipped, "tap", failures)
 
 
@@ -107,7 +107,7 @@ _PYTEST_SUMMARY = re.compile(
 )
 _PYTEST_PART = re.compile(r"(\d+) (passed|failed|errors?|skipped|xfailed|xpassed|deselected|warnings?)")
 _JEST_TESTS = re.compile(r"^Tests:\s+(.*)$", re.M)
-_UNITTEST = re.compile(r"^Ran (\d+) tests? in [\d.]+s\s*\n\s*\n?(OK|FAILED)(?: \((.*)\))?", re.M)
+_UNITTEST = re.compile(r"^Ran (\d+) tests? in [\d.]+s\s*\n\s*\n?(OK|FAILED|NO TESTS RAN)(?: \((.*)\))?", re.M)
 _GO_LINE = re.compile(r"^(ok|FAIL|---\s+FAIL|---\s+PASS|---\s+SKIP)\b", re.M)
 _CARGO = re.compile(r"test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored")
 
@@ -176,13 +176,13 @@ def collect_file(path: Path) -> dict[str, Any]:
     try:
         size = path.stat().st_size
     except OSError as exc:
-        raise TestReportError(f"{path}: cannot read ({exc.strerror or exc})") from exc
+        raise ReportParseError(f"{path}: cannot read ({exc.strerror or exc})") from exc
     if size > MAX_REPORT_BYTES:
-        raise TestReportError(f"{path}: report larger than {MAX_REPORT_BYTES} bytes")
+        raise ReportParseError(f"{path}: report larger than {MAX_REPORT_BYTES} bytes")
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError as exc:
-        raise TestReportError(f"{path}: cannot read ({exc.strerror or exc})") from exc
+        raise ReportParseError(f"{path}: cannot read ({exc.strerror or exc})") from exc
     stripped = text.lstrip()
     if stripped.startswith("<"):
         return parse_junit_xml(text)
@@ -190,7 +190,7 @@ def collect_file(path: Path) -> dict[str, Any]:
         return parse_tap(text)
     summary = parse_summary_text(text)
     if summary is None:
-        raise TestReportError(
+        raise ReportParseError(
             f"{path}: unrecognised format (expected JUnit XML, TAP, or pytest/jest/unittest/go/cargo output)"
         )
     return summary

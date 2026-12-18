@@ -1,0 +1,6 @@
+stages: [test]
+unit:
+  stage: test
+  image: python
+  script:
+    - python -m unittest

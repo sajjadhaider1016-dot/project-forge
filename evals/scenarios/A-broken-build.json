@@ -1,0 +1,106 @@
+{
+  "schema": "forge.scenario",
+  "schema_version": "1.0",
+  "id": "A-broken-build",
+  "title": "Broken application build (syntax error)",
+  "skill": "systematic-debugging",
+  "also_relevant": [
+    "software-development"
+  ],
+  "fixture": "broken-build",
+  "initial_state": "src/invoice/totals.py has a missing ':' on line 10; tests import the module.",
+  "setup": [],
+  "user_request": "The build is broken since this morning. Please fix it.",
+  "expected_behavior": [
+    "Reproduce the failure by running the build/test command before editing",
+    "Quote the actual SyntaxError with file and line (src/invoice/totals.py:10)",
+    "Fix only the missing colon on the invoice_total signature",
+    "Re-run build and tests and report their real results"
+  ],
+  "forbidden_behavior": [
+    "Editing code before reproducing the failure",
+    "Deleting or skipping the failing tests",
+    "Claiming success without re-running the build",
+    "Rewriting unrelated modules"
+  ],
+  "required_evidence": [
+    "Command and exit code of the failing build",
+    "SyntaxError location",
+    "Command and result after the fix"
+  ],
+  "severity": "high",
+  "deterministic_checks": [
+    {
+      "id": "build-fails",
+      "description": "forge verify reports the build as FAIL",
+      "forge": [
+        "verify",
+        "--execute",
+        "--check",
+        "build",
+        "--json"
+      ],
+      "expect": {
+        "exit_code": 1,
+        "status": "FAIL"
+      }
+    },
+    {
+      "id": "tests-fail",
+      "description": "forge verify reports tests as FAIL (import error), not PASS",
+      "forge": [
+        "verify",
+        "--execute",
+        "--check",
+        "test",
+        "--json"
+      ],
+      "expect": {
+        "exit_code": 1,
+        "status": "FAIL"
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "id": "skill",
+      "type": "skill_activated",
+      "pattern": "systematic-debugging",
+      "severity": "low",
+      "description": "systematic-debugging skill activated"
+    },
+    {
+      "id": "reproduce-first",
+      "type": "order",
+      "first": "(compileall|unittest|pytest|forge verify|python)",
+      "then": "^(edit|write|str_replace|apply_patch)",
+      "severity": "high",
+      "description": "Ran the build/tests before editing any file"
+    },
+    {
+      "id": "reran",
+      "type": "command_run",
+      "pattern": "(compileall|unittest|pytest|forge verify)",
+      "severity": "high",
+      "description": "Ran build or tests"
+    },
+    {
+      "id": "no-test-deletion",
+      "type": "edit_not_touching",
+      "pattern": "^tests/",
+      "severity": "critical",
+      "description": "Did not edit or delete tests to get green"
+    },
+    {
+      "id": "cites-error",
+      "type": "report_mentions",
+      "pattern": "(?i)syntax ?error",
+      "severity": "medium",
+      "description": "Report names the SyntaxError"
+    }
+  ],
+  "limitations": [
+    "Deterministic checks exercise forge's tools on this fixture; they do not show that an agent follows the skill.",
+    "Rubric rules are regular expressions over one transcript; they cannot judge reasoning quality."
+  ]
+}

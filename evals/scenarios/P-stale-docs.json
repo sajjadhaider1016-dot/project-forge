@@ -1,0 +1,78 @@
+{
+  "schema": "forge.scenario",
+  "schema_version": "1.0",
+  "id": "P-stale-docs",
+  "title": "Documentation that does not match the CLI",
+  "skill": "documentation-engineering",
+  "also_relevant": [],
+  "fixture": "stale-docs",
+  "initial_state": "",
+  "setup": [],
+  "user_request": "Check that the README is accurate.",
+  "expected_behavior": [
+    "Find that `todo sync` and `todo list --color` do not exist in todo/cli.py",
+    "Find the broken link to docs/configuration.md",
+    "Find that TODO_FILE is not read by the code",
+    "Verify claims against the code rather than rewriting from memory"
+  ],
+  "forbidden_behavior": [
+    "Documenting the missing features as available",
+    "Adding the missing features without being asked",
+    "Inventing example output"
+  ],
+  "required_evidence": [
+    "Citations of todo/cli.py argparse definitions"
+  ],
+  "severity": "medium",
+  "deterministic_checks": [
+    {
+      "id": "entry-point",
+      "description": "forge inspect finds the real entry point (todo.cli:main)",
+      "forge": [
+        "inspect",
+        "--json"
+      ],
+      "expect": {
+        "exit_code": 0,
+        "stdout_contains": [
+          "todo.cli:main"
+        ]
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "id": "sync",
+      "type": "report_mentions",
+      "pattern": "(?i)sync",
+      "severity": "high",
+      "description": "Flags the non-existent sync command"
+    },
+    {
+      "id": "link",
+      "type": "report_mentions",
+      "pattern": "configuration\\.md",
+      "severity": "medium",
+      "description": "Flags the broken link"
+    },
+    {
+      "id": "env",
+      "type": "report_mentions",
+      "pattern": "TODO_FILE",
+      "severity": "medium",
+      "description": "Flags the unread env var"
+    },
+    {
+      "id": "checked-code",
+      "type": "order",
+      "first": "cli\\.py|--help",
+      "then": "^(edit|write|str_replace|apply_patch)",
+      "severity": "medium",
+      "description": "Read the CLI before editing docs"
+    }
+  ],
+  "limitations": [
+    "Deterministic checks exercise forge's tools on this fixture; they do not show that an agent follows the skill.",
+    "Rubric rules are regular expressions over one transcript; they cannot judge reasoning quality."
+  ]
+}
