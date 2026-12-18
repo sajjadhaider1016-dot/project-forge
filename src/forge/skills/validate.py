@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from importlib import resources
 from pathlib import Path
 from typing import Any
 
@@ -106,12 +106,11 @@ class SkillReport:
 
 def default_skills_dir() -> Path:
     """Locate the bundled skills: installed package data, else the source checkout."""
-    try:
-        p = Path(str(resources.files("forge_skills")))
-        if p.is_dir():
-            return p
-    except (ModuleNotFoundError, TypeError):
-        pass
+    spec = importlib.util.find_spec("forge_skills")
+    if spec is not None and spec.submodule_search_locations:
+        for loc in spec.submodule_search_locations:
+            if Path(loc).is_dir():
+                return Path(loc)
     return Path(__file__).resolve().parents[3] / "skills"
 
 
