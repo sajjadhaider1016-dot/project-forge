@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "forgecheck"
 version = "0.2.0"
-description = "Evidence-driven engineering toolkit for AI coding agents: skills, a verification CLI and structured evidence."
+description = "Project Forge: the engineering control system for AI coding agents. A verification CLI, Agent Skills and structured evidence."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"

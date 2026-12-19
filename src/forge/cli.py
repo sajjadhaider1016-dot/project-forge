@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import shutil
 import sys
 import tempfile
@@ -955,6 +956,17 @@ def _bench_emit(out: Out, res: dict[str, Any], path: str | None) -> int:
     return ExitCode.OK if res["passed"] else ExitCode.FAIL
 
 
+def _parse_expect_headers(items: list[str] | None) -> dict[str, str | None]:
+    out: dict[str, str | None] = {}
+    for item in items or []:
+        name, sep, value = item.partition("=")
+        name = name.strip()
+        if not name or not re.fullmatch(r"[A-Za-z0-9-]+", name):
+            raise ValueError(f"invalid --expect-header {item!r}; use NAME or NAME=TEXT")
+        out[name] = value if sep else None
+    return out
+
+
 def cmd_probe(args: argparse.Namespace, out: Out) -> int:
     from forge.probes import ProbeInputError, probe_dns, probe_http, probe_tls
 
@@ -969,6 +981,8 @@ def cmd_probe(args: argparse.Namespace, out: Out) -> int:
                 timeout=args.timeout,
                 method="HEAD" if args.head else "GET",
                 follow_redirects=not args.no_follow,
+                expect_headers=_parse_expect_headers(args.expect_header),
+                expect_final_url=args.expect_final_url,
             )
             title, target = f"HTTP {r['method']} {args.url}", args.url
         elif args.probe_kind == "dns":
@@ -1425,7 +1439,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sp.add_argument("path", nargs="?", default=".")
     sp.add_argument(
-        "--check", action="append", choices=["test", "build", "lint", "typecheck"], help="kinds to run (repeatable)"
+        "--check",
+        action="append",
+        choices=["test", "build", "lint", "typecheck", "format", "audit", "package"],
+        help="kinds to run (repeatable; default test, build, lint, typecheck)",
     )
     sp.add_argument("--execute", action="store_true", help="actually run the discovered commands")
     sp.add_argument(
@@ -1474,6 +1491,13 @@ def build_parser() -> argparse.ArgumentParser:
     ph.add_argument("--contains", help="text that must appear in the body")
     ph.add_argument("--head", action="store_true", help="use HEAD instead of GET")
     ph.add_argument("--no-follow", action="store_true", help="do not follow redirects")
+    ph.add_argument(
+        "--expect-header",
+        action="append",
+        metavar="NAME[=TEXT]",
+        help="header that must be present (and contain TEXT); repeatable. Only match results are recorded",
+    )
+    ph.add_argument("--expect-final-url", metavar="URL", help="URL the request must end at after redirects")
     ph.add_argument("--timeout", type=float, default=10.0)
     pd = psub.add_parser("dns", parents=[common, evid], help="resolve a host name")
     pd.add_argument("host")

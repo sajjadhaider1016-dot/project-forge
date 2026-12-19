@@ -14,7 +14,44 @@ from forge.states import Status, aggregate_status
 
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 DEFAULT_REQUIREMENTS = ("test", "secrets", "review")
-KNOWN_REQUIREMENTS = ("test", "build", "lint", "typecheck", "regression", "secrets", "review", "http", "dns", "tls")
+KNOWN_REQUIREMENTS = (
+    "test",
+    "build",
+    "lint",
+    "typecheck",
+    "format",
+    "audit",
+    "package",
+    "regression",
+    "secrets",
+    "review",
+    "git-clean",
+    "http",
+    "dns",
+    "tls",
+)
+# Uncommitted paths that do not count against git-clean: Forge's own evidence output.
+_EVIDENCE_DIRS = (".forge/", ".forge-evidence/")
+
+
+def _git_clean_state(ev: dict[str, Any]) -> tuple[str, str | None]:
+    """State of the git-clean requirement from one inspect record, and a blocker if dirty."""
+    git = (ev.get("data") or {}).get("git") if isinstance(ev.get("data"), dict) else None
+    if not isinstance(git, dict) or not git.get("is_repo"):
+        return Status.NOT_RUN.value, None
+    changes = [
+        c
+        for c in git.get("changes") or []
+        if isinstance(c, dict) and not str(c.get("path", "")).startswith(_EVIDENCE_DIRS)
+    ]
+    if git.get("changes_truncated") and not changes:
+        return Status.INCONCLUSIVE.value, None
+    if changes:
+        sample = ", ".join(str(c.get("path")) for c in changes[:3])
+        return Status.FAIL.value, f"inspect: working tree has {len(changes)} uncommitted change(s) ({sample})"
+    return Status.PASS.value, None
+
+
 _BASIS_TITLES = {
     "observed": "Observed facts",
     "user-provided": "User-provided information",
@@ -67,12 +104,21 @@ def release_verdict(
             by_kind.setdefault("secrets", []).append(ev["status"])
         if op == "review":
             by_kind.setdefault("review", []).append(ev["status"])
+
         for f in ev["findings"]:
             if SEVERITY_ORDER[f["severity"]] <= SEVERITY_ORDER[block_on]:
                 where = f"{f.get('file')}:{f.get('line')}" if f.get("file") else "change set"
                 blockers.append(f"{op}: {f['severity']} finding '{f['title']}' at {where}")
         if ev["errors"]:
             blockers.append(f"{op}: forge recorded {len(ev['errors'])} error(s)")
+    inspects = [ev for ev in evidence if ev["operation"] == "inspect"]
+    if "git-clean" in reqs and inspects:
+        # Only the most recent inspection describes the tree being released.
+        latest = max(inspects, key=lambda e: (e["timestamp"], e["run_id"]))
+        state, blocker = _git_clean_state(latest)
+        by_kind["git-clean"] = [state]
+        if blocker:
+            blockers.append(blocker)
     requirement_states: dict[str, str] = {}
     gaps: list[str] = []
     for req in reqs:

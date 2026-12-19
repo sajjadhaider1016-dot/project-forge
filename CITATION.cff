@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use Project Forge in research, please cite it as below."
-title: "Project Forge: the engineering verification layer for AI coding agents"
+title: "Project Forge: the engineering control system for AI coding agents"
 type: software
 authors:
   - given-names: Sajjad

@@ -3,8 +3,9 @@
 </p>
 
 <p align="center">
-  <strong>The engineering verification layer for AI coding agents.</strong><br>
-  Don't trust an AI agent's claim that your software works. Verify the evidence.
+  <strong>The engineering control system for AI coding agents.</strong><br>
+  Make AI-generated engineering work verifiable, repeatable and accountable.<br>
+  <sub>Created and founded by Sajjad Haider.</sub>
 </p>
 
 <p align="center">
@@ -296,6 +297,8 @@ Sources and differences: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
                        forge note (agent claims: kept separate, never affect the verdict)
 ```
 
+Which stages a task needs, from a docs fix to a release: [docs/WORKFLOW.md](docs/WORKFLOW.md).
+Evidence fields: [docs/EVIDENCE-SCHEMA.md](docs/EVIDENCE-SCHEMA.md).
 Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What counts as verified:
 [docs/VERIFICATION-METHODOLOGY.md](docs/VERIFICATION-METHODOLOGY.md).
 
@@ -357,9 +360,13 @@ plugin packaging. Full list: [ROADMAP.md](ROADMAP.md).
 
 ## Founder and maintainer
 
-Project Forge was founded and is maintained by **Sajjad Haider**
-([@sajjadhaider1016-dot](https://github.com/sajjadhaider1016-dot)). Contributions are welcome and
-credited in the [changelog](CHANGELOG.md) and the GitHub contributor list.
+Project Forge was created and founded by **Sajjad Haider**
+([@sajjadhaider1016-dot](https://github.com/sajjadhaider1016-dot)), who leads its development,
+owns the repository and maintains it. He sets the product direction: an engineering control system
+that makes AI-generated work verifiable instead of taken on trust.
+
+Contributions are welcome and credited in the [changelog](CHANGELOG.md) and the GitHub
+contributor list. See [MAINTAINERS.md](MAINTAINERS.md) for how decisions are made.
 
 ## License
 

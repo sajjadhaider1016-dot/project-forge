@@ -44,7 +44,12 @@ infrastructure unless the user explicitly authorises that specific action.
    - `forge probe dns <host>`
    - `forge probe tls <host>`
    - `forge probe http https://<host>/health --expect-status 200 --contains <marker> --evidence-out .forge-evidence/health.json`
+   - Add `--expect-header Strict-Transport-Security` (or other required
+     headers) and `--expect-final-url <url>` when redirects matter.
    - `python scripts/healthcheck.py <url> --retries 5` when Forge is absent.
+   - Report five facts separately: requested, command executed, provider
+     accepted, endpoint reachable, application healthy. An exit code of 0
+     proves only the second.
    - Confirm the served version (a `/version` endpoint, response header or
      build info) equals the intended commit.
 7. **Logs**: ask the user for (or read, if they have given access) startup

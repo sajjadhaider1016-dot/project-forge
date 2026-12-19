@@ -24,13 +24,28 @@ Planned as 0.2.0. Not released.
 - Docs: configuration, CI integration, ecosystems, benchmarks, release process, FAQ, name
   evaluation and seven tutorials.
 
+### Added (0.2.0 release-candidate work)
+- Opt-in `forge verify --check format|audit|package` (check-only formatters, `pip-audit`/`npm audit`,
+  `npm pack --dry-run`, `cargo package --list`).
+- Release requirements `git-clean`, `format`, `audit` and `package`. `git-clean` uses the latest
+  `forge inspect` record and ignores Forge's own evidence directories.
+- Review rules: unsafe deserialization (Java, .NET, PHP, Ruby, Python), remote script piped to a
+  shell, disabled JWT verification, disabled CSRF, privileged containers, containers running as
+  root, dependencies installed from VCS or URLs, and removed test assertions. Every finding's
+  detail now states the potential impact.
+- `forge probe http --expect-header NAME[=TEXT]` and `--expect-final-url URL`.
+- Docs: workflow guide (which stages a task needs; deployment claims as five facts), evidence
+  schema reference, MAINTAINERS.md.
+
 ### Changed (0.2.0 work)
+- Positioning: "the engineering control system for AI coding agents".
 - The Python distribution is renamed from `project-forge` to `forgecheck` (`project-forge` on
   PyPI is an unrelated project). A `forgecheck` command is added; `forge` and `project-forge` still work.
 
 ### Fixed (0.2.0 work)
 - Passing `pytest -q` runs were reported `INCONCLUSIVE` because the summary line was not
   recognised without `=` framing.
+- The secret scanner reported quoted English sentences after a secret-like key as secrets.
 
 ### Earlier unreleased work (trust and adoption round)
 

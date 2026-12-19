@@ -104,3 +104,16 @@ def test_code_and_prose_are_not_secrets(line):
 )
 def test_real_looking_assignments_still_found(line):
     assert [m.pattern_id for m in find_secrets(line)] == ["assignment"]
+
+
+def test_quoted_sentences_are_not_secrets_but_short_values_are():
+    from forge.redaction import find_secrets
+
+    prose = '"secrets": "Anyone with read access to the repository can use the credential.",'
+    assert not list(find_secrets(prose))
+    for line in (
+        'password: "Tr0ub4dor&3"',
+        "api_secret = 'h7Kq2mZp9vXw'",
+        'token = "aB3dE6gH9jK2 is the value."',
+    ):
+        assert list(find_secrets(line)), line

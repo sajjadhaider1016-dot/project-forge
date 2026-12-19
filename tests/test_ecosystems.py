@@ -120,3 +120,47 @@ def test_folder_named_like_framework_is_not_evidence(tmp_path):
     files = [p for p in root.rglob("*") if p.is_file()]
     names = {f["name"] for f in detect(root, files)["frameworks"]}
     assert not names & {"Flutter", "Vapor"}
+
+
+def test_format_audit_and_package_commands_are_discovered(tmp_path):
+    from forge.inspect.commands import discover
+
+    (tmp_path / "Cargo.toml").write_text('[package]\nname = "x"\nversion = "0.1.0"\n', encoding="utf-8")
+    (tmp_path / "package.json").write_text(
+        '{"name": "lib", "scripts": {"format:check": "prettier --check ."}}', encoding="utf-8"
+    )
+    (tmp_path / "package-lock.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "p"\nversion = "1"\n[project.optional-dependencies]\ndev = ["pip-audit"]\n[tool.ruff]\n',
+        encoding="utf-8",
+    )
+    cmds, _ = discover(tmp_path)
+    argvs = {(c["kind"], " ".join(c["argv"][-4:])) for c in cmds}
+    kinds = {c["kind"] for c in cmds}
+    assert {"format", "audit", "package"} <= kinds
+    assert ("format", "cargo fmt --check") in argvs
+    assert ("format", "ruff format --check .") in argvs
+    assert any(k == "audit" and "npm audit" in a for k, a in argvs)
+    assert any(k == "audit" and a == "pip-audit" for k, a in argvs)
+    assert any(k == "package" and "pack --dry-run" in a for k, a in argvs)
+    assert any(k == "package" and "cargo package" in a for k, a in argvs)
+
+
+def test_private_package_is_not_packaged_and_make_format_is_not_guessed(tmp_path):
+    from forge.inspect.commands import discover
+
+    (tmp_path / "package.json").write_text('{"name": "app", "private": true}', encoding="utf-8")
+    (tmp_path / "Makefile").write_text("format:\n\tblack .\n", encoding="utf-8")
+    cmds, _ = discover(tmp_path)
+    assert not [c for c in cmds if c["kind"] in {"package", "format"}]
+
+
+def test_verify_defaults_do_not_run_opt_in_kinds(cli, tmp_path):
+    (tmp_path / "Cargo.toml").write_text('[package]\nname = "x"\nversion = "0.1.0"\n', encoding="utf-8")
+    import json
+
+    res = cli("verify", str(tmp_path), "--json")
+    data = json.loads(res.out)
+    planned = " ".join(" ".join(c.get("argv", [])) for c in data["commands"]) + json.dumps(data["actions"])
+    assert "cargo test" in planned
+    assert "fmt" not in planned and "cargo package" not in planned

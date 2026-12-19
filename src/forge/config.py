@@ -25,7 +25,7 @@ from typing import Any
 
 from forge.paths import read_text_capped
 
-VERIFY_KINDS = ("test", "build", "lint", "typecheck")
+VERIFY_KINDS = ("test", "build", "lint", "typecheck", "format", "audit", "package")
 SEVERITIES = ("critical", "high", "medium", "low")
 
 

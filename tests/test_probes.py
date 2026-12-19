@@ -21,6 +21,8 @@ class H(http.server.BaseHTTPRequestHandler):
         body = b"database unavailable" if code == 503 else b"all good token=abcdef0123456789"
         self.send_response(code)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("X-Internal-Token", "secret-session-value")
         self.end_headers()
         self.wfile.write(body)
 
@@ -117,3 +119,31 @@ def test_tls_against_plain_http_fails(server):
 def test_real_tls():
     r = probe_tls("pypi.org")
     assert r["status"] == "PASS" and r["days_remaining"] > 0
+
+
+def test_expected_headers(server):
+    ok = probe_http(server + "/ok", expect_headers={"X-Frame-Options": "deny", "Content-Length": None})
+    assert ok["status"] == "PASS" and ok["expected_headers"] == {"X-Frame-Options": "ok", "Content-Length": "ok"}
+    bad = probe_http(
+        server + "/ok", expect_headers={"Strict-Transport-Security": None, "X-Frame-Options": "SAMEORIGIN"}
+    )
+    assert bad["status"] == "FAIL"
+    assert bad["expected_headers"] == {"Strict-Transport-Security": "missing", "X-Frame-Options": "mismatch"}
+
+
+def test_expected_header_values_outside_safe_list_are_not_recorded(server):
+    r = probe_http(server + "/ok", expect_headers={"X-Internal-Token": "secret"})
+    assert r["status"] == "PASS" and "secret-session-value" not in str(r)
+
+
+def test_expected_final_url(server):
+    assert probe_http(server + "/redirect", expect_final_url=server + "/ok")["status"] == "PASS"
+    r = probe_http(server + "/redirect", expect_final_url=server + "/elsewhere")
+    assert r["status"] == "FAIL" and "final URL" in r["detail"]
+
+
+def test_cli_expect_header_validation(cli, server):
+    res = cli("probe", "http", server + "/ok", "--expect-header", "bad header=x")
+    assert res.code == 2
+    res = cli("probe", "http", server + "/ok", "--expect-header", "X-Frame-Options=DENY", "--json")
+    assert res.code == 0

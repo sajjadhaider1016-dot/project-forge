@@ -2,6 +2,14 @@
 
 Working notes so the next maintainer session can continue without repeating work. Newest first.
 
+## 2026-12-19: release-candidate round (same branch, local; not pushed)
+
+- Added opt-in format/audit/package checks, git-clean and other release requirements, 8 review
+  rules with impact text, probe header and final-URL checks, scanner fix for quoted sentences.
+- Docs: WORKFLOW.md, EVIDENCE-SCHEMA.md, MAINTAINERS.md, RELEASE-CHECKLIST.md with real statuses,
+  FINAL-IMPLEMENTATION-REPORT.md (recommendation: release candidate only).
+- Tests: 528 passed on Python 3.11, 3.12 and 3.13 (Linux).
+
 ## 2026-12-19: 0.2.0 work (branch `forge-v0.2`, local; not pushed)
 
 Built on the trust and adoption round (pull request #4, branch `launch-readiness`).

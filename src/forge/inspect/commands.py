@@ -20,7 +20,9 @@ from typing import Any
 from forge.inspect.detect import npm_manifest, python_dependencies
 from forge.paths import read_text_capped
 
-KINDS = ("test", "build", "lint", "typecheck")
+KINDS = ("test", "build", "lint", "typecheck", "format", "audit", "package")
+# Kinds run when the user does not choose: the others are opt-in (audit contacts registries).
+DEFAULT_KINDS = ("test", "build", "lint", "typecheck")
 _NPM_PLACEHOLDER_TEST = re.compile(r"no test specified", re.I)
 
 
@@ -115,6 +117,20 @@ def discover(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
         )
     if "ruff" in tool or (root / "ruff.toml").is_file() or (root / ".ruff.toml").is_file():
         cmds.append(_cmd("lint", ["ruff", "check", "."], "tool-convention", "ruff configuration present"))
+    if "ruff" in tool or (root / "ruff.toml").is_file() or (root / ".ruff.toml").is_file():
+        cmds.append(_cmd("format", ["ruff", "format", "--check", "."], "tool-convention", "ruff configuration present"))
+    elif "black" in tool:
+        cmds.append(_cmd("format", ["black", "--check", "."], "tool-convention", "pyproject.toml [tool.black]"))
+    if "pip-audit" in pydeps:
+        cmds.append(
+            _cmd(
+                "audit",
+                ["pip-audit"],
+                "tool-convention",
+                f"{pydeps['pip-audit']} lists pip-audit",
+                "audits the active environment and contacts the vulnerability database over the network",
+            )
+        )
     if "mypy" in tool or (root / "mypy.ini").is_file():
         cmds.append(_cmd("typecheck", ["mypy"], "tool-convention", "mypy configuration present"))
     if pyproject.is_file() or (root / "setup.py").is_file():
@@ -146,6 +162,10 @@ def discover(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
             "type-check": "typecheck",
             "tsc": "typecheck",
             "check": "typecheck",
+            "format:check": "format",
+            "fmt:check": "format",
+            "prettier:check": "format",
+            "audit": "audit",
         }
         seen_kinds: set[str] = set()
         for script, kind in mapping.items():
@@ -167,6 +187,26 @@ def discover(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
                     "tool-convention",
                     "tsconfig.json present, no typecheck script",
                     "uses the project's installed TypeScript; --no-install stops npx from downloading anything",
+                )
+            )
+        if "audit" not in seen_kinds and (root / "package-lock.json").is_file():
+            cmds.append(
+                _cmd(
+                    "audit",
+                    ["npm", "audit", "--audit-level=high"],
+                    "tool-convention",
+                    "package-lock.json present",
+                    "contacts the npm registry; fails on high or critical advisories",
+                )
+            )
+        if pkg.get("private") is not True and pkg.get("name"):
+            cmds.append(
+                _cmd(
+                    "package",
+                    [runner if runner in {"npm", "pnpm"} else "npm", "pack", "--dry-run"],
+                    "tool-convention",
+                    "package.json has a name and is not private",
+                    "lists what would be published; writes and publishes nothing",
                 )
             )
         if not (root / "node_modules").is_dir():
@@ -193,7 +233,19 @@ def discover(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
                 "Cargo.toml",
                 "needs the clippy component (rustup component add clippy)",
             ),
+            _cmd("format", ["cargo", "fmt", "--check"], "tool-convention", "Cargo.toml", "needs rustfmt"),
         ]
+        cargo_text, _ = read_text_capped(root / "Cargo.toml")
+        if re.search(r"^\[package\]", cargo_text or "", re.M):
+            cmds.append(
+                _cmd(
+                    "package",
+                    ["cargo", "package", "--list", "--allow-dirty"],
+                    "tool-convention",
+                    "Cargo.toml [package]",
+                    "lists the files that would be packaged; publishes nothing",
+                )
+            )
     if (root / "pom.xml").is_file():
         if (root / ("mvnw.cmd" if os.name == "nt" else "mvnw")).is_file():
             cmds.append(
@@ -216,6 +268,7 @@ def discover(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
         cmds += [
             _cmd("test", ["dotnet", "test"], "tool-convention", ".sln/.csproj present"),
             _cmd("build", ["dotnet", "build"], "tool-convention", ".sln/.csproj present"),
+            _cmd("format", ["dotnet", "format", "--verify-no-changes"], "tool-convention", ".sln/.csproj present"),
         ]
     if (root / "Gemfile").is_file() and (root / "spec").is_dir():
         cmds.append(_cmd("test", ["bundle", "exec", "rspec"], "repository-script", "Gemfile + spec/"))
@@ -277,7 +330,7 @@ def discover(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
     makefile = root / "Makefile"
     if makefile.is_file():
         targets = _make_targets(makefile)
-        for kind in KINDS:
+        for kind in DEFAULT_KINDS:
             if kind in targets and not any(c["kind"] == kind for c in cmds):
                 cmds.append(_cmd(kind, ["make", kind], "repository-script", f"Makefile target '{kind}'"))
     if not cmds:

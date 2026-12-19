@@ -24,7 +24,9 @@ limitation that is not listed, please open an issue: an undocumented limitation 
 | Isolation | `forge verify --execute` runs project code with your privileges. Forge is not a sandbox | Unsupported (sandbox mode planned) |
 | Execution policy | Applies to commands Forge launches, not to what a test suite does internally | By design |
 | Secret detection | Regex patterns: custom formats, encoded or split secrets, and git history are missed; plain lowercase words are not reported | By design |
-| Code review | Line-level heuristics on added lines; no data-flow or semantic analysis; false positives and negatives | Experimental |
+| Code review | Line-level heuristics on added lines; no data-flow or semantic analysis; false positives and negatives (rules also match code that only mentions a pattern, such as a test for it) | Experimental |
+| Passphrases | A secret made only of plain lowercase words (`correct horse battery staple`) is not detected | By design (too many false positives otherwise) |
+| Audit checks | `pip-audit` and `npm audit` contact online vulnerability databases and inspect the installed environment; offline they return `ERROR` | Supported where the tools are installed |
 | Framework detection | Only from common manifests (`package.json`, `pyproject.toml`, `requirements*.txt`, `go.mod`, `Cargo.toml`, Maven, Gradle, …) | Supported for listed manifests |
 | Ecosystems | Python, Node/TypeScript, Go, Rust, Java/Kotlin, .NET, Ruby, PHP, Swift, Dart/Flutter, C/C++ (CMake), Terraform and Helm are detected and their commands planned; only Python, Node, Go and Rust results are parsed into test counts. See [ECOSYSTEMS.md](ECOSYSTEMS.md) | Mixed: see that page |
 | GitHub Action | `action.yml` is tested by simulating its steps locally and by a self-test workflow; it has not run in anyone else's repository yet | Experimental |
