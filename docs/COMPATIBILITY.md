@@ -55,7 +55,7 @@ Once the repository is published, the ecosystem installer can install the skills
 70+ agents:
 
 ```bash
-npx skills add <owner>/<repo>
+npx skills add sajjadhaider1016-dot/project-forge
 ```
 
 This path has **not been tested** with Forge. It requires Node 22.20+ and, unless

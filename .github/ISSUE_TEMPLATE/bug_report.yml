@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in forge or a skill behaves incorrectly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran and its actual output (use --json if useful). Remove any real secrets.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: forge version and platform
+      placeholder: "forge 0.1.0, Windows 11, Python 3.12"
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: forge doctor --json output (optional)
+      render: json

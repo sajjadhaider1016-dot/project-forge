@@ -27,4 +27,4 @@ not done. Publishing steps require the maintainer's explicit decision.
 ## After release
 
 - [ ] `pip install project-forge==X.Y.Z` in a clean environment; run `forge doctor`.
-- [ ] `npx skills add <owner>/<repo>` installs the skills (if supported).
+- [ ] `npx skills add sajjadhaider1016-dot/project-forge` installs the skills (if supported).
