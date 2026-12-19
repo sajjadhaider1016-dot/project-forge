@@ -57,6 +57,8 @@ def probe_http(
     method: str = "GET",
     follow_redirects: bool = True,
     max_body: int = 1024 * 1024,
+    expect_headers: dict[str, str | None] | None = None,
+    expect_final_url: str | None = None,
 ) -> dict[str, Any]:
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
@@ -137,6 +139,22 @@ def probe_http(
         problems.append(f"status {code} not in expected {expect_status or '200-399'}")
     if contains is not None and method == "GET" and contains not in text:
         problems.append(f"response body does not contain {contains!r}")
+    header_results: dict[str, str] = {}
+    for name, want in (expect_headers or {}).items():
+        got = headers.get(name.lower())
+        if got is None:
+            header_results[name] = "missing"
+            problems.append(f"header {name} is missing")
+        elif want is not None and want.lower() not in got.lower():
+            header_results[name] = "mismatch"
+            problems.append(f"header {name} does not contain {want!r}")
+        else:
+            header_results[name] = "ok"
+    if header_results:
+        # Values of headers outside SAFE_HEADERS are never recorded; only whether they matched.
+        result["expected_headers"] = header_results
+    if expect_final_url is not None and final_url.rstrip("/") != expect_final_url.rstrip("/"):
+        problems.append(f"final URL {final_url} is not the expected {expect_final_url}")
     if parsed.scheme == "https" and "strict-transport-security" not in headers:
         result["notes"] = ["no Strict-Transport-Security header (informational)"]
     result["status"] = Status.FAIL.value if problems else Status.PASS.value

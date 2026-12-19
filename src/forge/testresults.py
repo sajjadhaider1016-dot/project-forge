@@ -102,8 +102,13 @@ def parse_tap(text: str) -> dict[str, Any]:
     return _result(passed + failed + skipped, passed, failed, 0, skipped, "tap", failures)
 
 
+# The final pytest summary line. With -q it has no "=" decoration ("1 passed in 0.01s"); without -q it
+# is framed ("==== 1 passed in 0.01s ===="). Anchored to a whole line so text such as an assertion
+# "assert x == 3" followed by the summary is never mistaken for it.
 _PYTEST_SUMMARY = re.compile(
-    r"=+ (?P<body>[^=]*?\b(?:passed|failed|error|errors|skipped|no tests ran|deselected)[^=]*?) in [\d.]+s"
+    r"^(?:=+ )?(?P<body>(?:\d+ (?:passed|failed|errors?|skipped|xfailed|xpassed|deselected|warnings?|rerun)(?:, )?)+"
+    r"|no tests ran) in [\d.]+s(?: \([^)\n]*\))?(?: =+)?[ \t]*$",
+    re.M,
 )
 _PYTEST_PART = re.compile(r"(\d+) (passed|failed|errors?|skipped|xfailed|xpassed|deselected|warnings?)")
 _JEST_TESTS = re.compile(r"^Tests:\s+(.*)$", re.M)
@@ -119,6 +124,8 @@ def _count(pattern: str, text: str) -> int:
 
 def parse_summary_text(text: str) -> dict[str, Any] | None:
     """Best-effort parse of runner console output. Returns None if nothing recognisable."""
+    # Windows runners print CRLF; line-anchored patterns below expect plain LF.
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     pytest_matches = list(_PYTEST_SUMMARY.finditer(text))
     m = pytest_matches[-1] if pytest_matches else None
     if m:

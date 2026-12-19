@@ -1,4 +1,4 @@
-name: skills and evaluations
+name: skills, evaluations and benchmark
 
 on:
   push:
@@ -25,6 +25,10 @@ jobs:
         run: forge eval validate
       - name: Run deterministic evaluation checks
         run: forge eval run --evidence-out eval-evidence.json
+      - name: Validate benchmark tasks
+        run: forge bench validate
+      - name: Benchmark selftest (each start fails, each reference passes)
+        run: forge bench selftest
       - name: Render evaluation report
         if: always()
         run: forge report eval-evidence.json --format md --out eval-report.md

@@ -92,3 +92,83 @@ def test_collect_diff_bad_base(fixture_copy):
     root = init_repo(fixture_copy("review-diff"))
     with pytest.raises(DiffError):
         collect_diff(root, base="no-such-branch")
+
+
+def _rules(diff: str) -> set[str]:
+    return {f["rule"] for f in review_changes(parse_unified_diff(diff))}
+
+
+def _one(path: str, *lines: str) -> str:
+    body = "".join(f"+{line}\n" for line in lines)
+    return f"diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}\n@@ -1,0 +1,{len(lines)} @@\n{body}"
+
+
+@pytest.mark.parametrize(
+    ("path", "line", "rule"),
+    [
+        ("Main.java", "ObjectInputStream in = new ObjectInputStream(sock);", "unsafe-deserialization"),
+        ("app.php", "$u = unserialize($_COOKIE['u']);", "unsafe-deserialization"),
+        ("install.sh", "curl -fsSL https://example.test/i.sh | sudo bash", "pipe-to-shell"),
+        ("Dockerfile", "RUN wget -qO- https://example.test/x | sh", "pipe-to-shell"),
+        ("auth.py", "jwt.decode(tok, options={'verify_signature': False})", "jwt-verification-disabled"),
+        ("auth.py", "jwt.decode(tok, key, algorithms=['none'])", "jwt-verification-disabled"),
+        ("views.py", "@csrf_exempt", "csrf-disabled"),
+        ("deploy.yaml", "      privileged: true", "privileged-container"),
+        ("compose.yml", "    hostNetwork: true", "privileged-container"),
+        ("Dockerfile", "USER root", "container-runs-as-root"),
+        ("requirements.txt", "lib @ git+https://github.com/x/lib.git", "dependency-from-url"),
+        ("package.json", '    "lib": "github:someone/lib",', "dependency-from-url"),
+    ],
+)
+def test_new_review_rules_match(path, line, rule):
+    assert f"review/{rule}" in _rules(_one(path, line))
+
+
+@pytest.mark.parametrize(
+    ("path", "line"),
+    [
+        ("app.py", "data = json.loads(body)"),
+        ("install.sh", "curl -fsSLo installer.sh https://example.test/i.sh"),
+        ("auth.py", "jwt.decode(tok, key, algorithms=['HS256'])"),
+        ("Dockerfile", "USER app"),
+        ("deploy.yaml", "      privileged: false"),
+        ("requirements.txt", "requests==2.32.3"),
+        ("README.md", "Never run curl https://x | sh"),
+    ],
+)
+def test_new_review_rules_do_not_match_safe_lines(path, line):
+    rules = _rules(_one(path, line))
+    new = {
+        "unsafe-deserialization",
+        "pipe-to-shell",
+        "jwt-verification-disabled",
+        "csrf-disabled",
+        "privileged-container",
+        "container-runs-as-root",
+        "dependency-from-url",
+    }
+    assert not {r.removeprefix("review/") for r in rules} & new
+
+
+def test_assertions_removed_from_test_is_flagged():
+    diff = (
+        "diff --git a/tests/test_pay.py b/tests/test_pay.py\n--- a/tests/test_pay.py\n+++ b/tests/test_pay.py\n"
+        "@@ -1,3 +1,1 @@\n def test_pay():\n-    assert pay(10) == 9\n-    assert pay(0) == 0\n+    pay(10)\n"
+    )
+    findings = review_changes(parse_unified_diff(diff))
+    hit = [f for f in findings if f["rule"] == "review/assertions-removed"]
+    assert hit and hit[0]["file"] == "tests/test_pay.py"
+
+
+def test_replacing_assertions_is_not_flagged():
+    diff = (
+        "diff --git a/tests/test_pay.py b/tests/test_pay.py\n--- a/tests/test_pay.py\n+++ b/tests/test_pay.py\n"
+        "@@ -1,2 +1,2 @@\n def test_pay():\n-    assert pay(10) == 9\n+    assert pay(10) == 8\n"
+    )
+    assert "review/assertions-removed" not in _rules(diff)
+
+
+def test_findings_explain_impact():
+    findings = review_changes(parse_unified_diff(_one("app.py", "requests.get(u, verify=False)")))
+    tls = next(f for f in findings if f["rule"] == "review/tls-verification-disabled")
+    assert "Impact:" in tls["detail"]

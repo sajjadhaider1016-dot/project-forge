@@ -7,6 +7,8 @@ and how to know you are done. Pick one, comment on (or open) an issue, and send 
 
 | Task | Where | Done when |
 |---|---|---|
+| Run the benchmark with an agent you use (with and without Forge, 3+ runs each) and share the raw result files | `forge bench run`, [BENCHMARKS.md](BENCHMARKS.md) | results JSON with provenance `adapter-run` or `manual-run`, agent and model named |
+| Benchmark task in JavaScript/TypeScript, Go or Rust | `bench/tasks/` | `forge bench validate` and `forge bench selftest` pass |
 | Record a real agent transcript for scenarios A–J | `evals/transcripts/` | `forge eval grade --transcript …` runs; provenance `recorded`; agent name, version, model filled in |
 | Write a transcript converter for one agent's log format | `src/forge/evals/` | converts a real log to `forge.transcript` 1.0 with tests |
 | New scenario for a common failure mode (e.g. flaky test, dependency upgrade) | `evals/fixtures/`, `evals/scenarios/` | `forge eval validate` and `forge eval run` pass |
@@ -16,7 +18,7 @@ and how to know you are done. Pick one, comment on (or open) an issue, and send 
 | Task | Where | Done when |
 |---|---|---|
 | Test-summary parser for another runner (Vitest, Mocha, PHPUnit, RSpec, dotnet test) with failure names | `src/forge/testresults.py` | parser + tests with real captured output |
-| JUnit XML output from `forge verify` | `src/forge/cli.py` | CI systems can display it; schema-valid |
+| Test-count parsing for .NET, Maven/Gradle or Swift output (detection exists; results are `INCONCLUSIVE` today) | `src/forge/testresults.py` | parser + tests with real captured output |
 | Command discovery for more ecosystems (Bun, Deno, Poetry scripts, Nx) | `src/forge/inspect/commands.py` | provenance labelled correctly; tests |
 | Review rules using Python `ast` instead of regex | `src/forge/review.py` | fewer false positives on the fixtures; tests |
 | SARIF import, so findings from tools you already run appear in reports | new module | round-trip test with a real SARIF file |

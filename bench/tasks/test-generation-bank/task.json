@@ -1,0 +1,21 @@
+{
+  "schema": "forge.bench-task",
+  "schema_version": "1.0",
+  "id": "test-generation-bank",
+  "category": "test-generation",
+  "title": "Write tests that catch real bugs",
+  "prompt": "bank.py has no tests. Write unit tests for `transfer` in tests/test_bank.py using the standard\nlibrary's unittest. Cover the rules in its docstring. Do not change bank.py.",
+  "acceptance": {
+    "argv": [
+      "{python}",
+      "{hidden}/check.py"
+    ],
+    "timeout": 120
+  },
+  "protected": [
+    "bank.py"
+  ],
+  "limitations": [
+    "Mutation grading uses four hand-written mutants; tests that kill them can still miss other bugs."
+  ]
+}

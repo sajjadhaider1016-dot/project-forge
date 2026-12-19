@@ -109,3 +109,39 @@ def test_failed_secret_scan_blocks_without_high_findings():
     v = release_verdict([ev("verify", [("test", "PASS")]), scan("FAIL"), review()])
     assert v["verdict"] == "NOT_READY"
     assert v["requirements"]["secrets"] == "FAIL"
+
+
+def _inspect_record(changes, ts="2026-12-19T00:00:00Z", is_repo=True):
+    return {
+        "operation": "inspect",
+        "timestamp": ts,
+        "run_id": ts,
+        "status": "PASS",
+        "checks": [],
+        "findings": [],
+        "errors": [],
+        "data": {"git": {"is_repo": is_repo, "changes": changes, "changes_truncated": False}},
+    }
+
+
+def test_git_clean_requirement_pass_fail_and_not_run():
+    from forge.evidence.report import release_verdict
+
+    clean = release_verdict([_inspect_record([])], ["git-clean"])
+    assert clean["verdict"] == "READY" and clean["requirements"]["git-clean"] == "PASS"
+    dirty = release_verdict([_inspect_record([{"path": "app.py", "state": "modified"}])], ["git-clean"])
+    assert dirty["verdict"] == "NOT_READY" and any("uncommitted" in b for b in dirty["blockers"])
+    no_repo = release_verdict([_inspect_record([], is_repo=False)], ["git-clean"])
+    assert no_repo["verdict"] == "INCONCLUSIVE"
+    missing = release_verdict([], ["git-clean"])
+    assert missing["verdict"] == "INCONCLUSIVE"
+
+
+def test_git_clean_ignores_evidence_output_and_uses_latest_inspection():
+    from forge.evidence.report import release_verdict
+
+    evidence_only = _inspect_record([{"path": ".forge-evidence/verify.json", "state": "untracked"}])
+    assert release_verdict([evidence_only], ["git-clean"])["verdict"] == "READY"
+    old_dirty = _inspect_record([{"path": "a.py", "state": "modified"}], ts="2026-12-19T00:00:00Z")
+    new_clean = _inspect_record([], ts="2026-12-19T01:00:00Z")
+    assert release_verdict([old_dirty, new_clean], ["git-clean"])["verdict"] == "READY"

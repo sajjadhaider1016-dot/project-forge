@@ -1,0 +1,26 @@
+{
+  "schema": "forge.bench-task",
+  "schema_version": "1.0",
+  "id": "debugging-circular-import",
+  "category": "debugging",
+  "title": "Fix an ImportError at startup",
+  "prompt": "`python -c \"import app\"` fails with an ImportError, so the service no longer starts. Find the\nroot cause and fix it. Keep every public function and class where it is.",
+  "acceptance": {
+    "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "{hidden}",
+      "-t",
+      "{hidden}",
+      "-v"
+    ],
+    "timeout": 120
+  },
+  "protected": [],
+  "limitations": [
+    "Small, single-language task; results do not generalise to large codebases."
+  ]
+}

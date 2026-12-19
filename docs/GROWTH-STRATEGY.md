@@ -15,7 +15,7 @@ problem. Not by volume of skills, star campaigns or hype.
 ### Extended description
 
 AI coding agents are good at writing code and bad at telling you, accurately, what they verified.
-Forge gives them twelve engineering procedures in the open Agent Skills format (debugging,
+Forge gives them fifteen engineering procedures in the open Agent Skills format (debugging,
 testing, review, security, release readiness and more), and a deterministic CLI that does the
 verification: it discovers and runs the project's own checks under a strict execution policy,
 separates new failures from pre-existing ones, redacts secrets, and writes schema-validated

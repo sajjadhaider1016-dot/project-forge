@@ -1,6 +1,6 @@
 # CLI Reference
 
-`forge` (also installed as `project-forge`, and runnable as `python -m forge`) — version 0.1.0.
+`forge` (also installed as `forgecheck` and `project-forge`, and runnable as `python -m forge`) — version 0.2.0.
 
 ## Conventions
 
@@ -48,12 +48,17 @@ discovered commands with their provenance. Runs only read-only git subcommands.
 ## `forge verify`
 
 ```
-forge verify [PATH] [--check test|build|lint|typecheck]... [--execute]
-             [--allow-repo-scripts] [--allow-install] [--timeout SECONDS]
+forge verify [PATH] [--check test|build|lint|typecheck|format|audit|package]... [--execute]
+             [--allow-repo-scripts] [--allow-install] [--baseline REF] [--timeout SECONDS]
 forge verify [PATH] --execute [--kind LABEL] --cmd -- PROGRAM [ARGS...]
 ```
 
 - Without `--execute`: prints the plan; every check is `NOT_RUN`; exit 4.
+- Default kinds are `test`, `build`, `lint` and `typecheck`. `format` (check-only formatters such as
+  `ruff format --check`, `cargo fmt --check`), `audit` (`pip-audit` when declared, `npm audit`;
+  these contact a vulnerability database) and `package` (`npm pack --dry-run`,
+  `cargo package --list`; nothing is published) run only when asked with `--check` or in
+  `forge.toml`.
 - With `--execute`: runs each discovered command (argv list, no shell, default timeout 600 s,
   stdout/stderr each capped at 256 KiB with the tail kept, process tree killed on timeout).
 - Commands defined by repository files (npm scripts, Makefile targets) are `NOT_RUN` unless
@@ -111,7 +116,8 @@ XML with `DOCTYPE`/`ENTITY` declarations is rejected. Zero tests, or all skipped
 ## `forge probe`
 
 ```
-forge probe http URL [--expect-status CODES] [--contains TEXT] [--head] [--no-follow] [--timeout S]
+forge probe http URL [--expect-status CODES] [--contains TEXT] [--expect-header NAME[=TEXT]]...
+                 [--expect-final-url URL] [--head] [--no-follow] [--timeout S]
 forge probe dns HOST [--timeout S]
 forge probe tls HOST[:PORT] [--timeout S] [--warn-days N]
 ```
@@ -120,6 +126,9 @@ Only targets you name are contacted. HTTP uses GET (or HEAD), refuses URLs with 
 credentials, and bypasses proxies for loopback addresses. Wrong status, refused connection,
 DNS failure or certificate error is `FAIL`; a timeout is `INCONCLUSIVE`. TLS reports the
 certificate subject, issuer, expiry and protocol; expiry within `--warn-days` (default 21) fails.
+`--expect-header` fails when a header is missing or does not contain TEXT (case-insensitive); only
+the match result is recorded, never the value of a header outside a short safe list.
+`--expect-final-url` fails when redirects end anywhere else.
 
 ## `forge validate TARGET [--kind evidence|scenario|transcript|skill] [--strict]`
 Validates a file against its schema (kind is inferred from the `schema` field when omitted), or a
@@ -130,12 +139,28 @@ Appends a labelled statement to an existing evidence file. `BASIS` is one of `ob
 `user-provided`, `assumption`, `hypothesis`, `action`, `test-result`, `verified`, `uncertainty`.
 Notes are always reported as *not verified by Forge*, whatever the basis says.
 
-## `forge report EVIDENCE... [--format md|text|json] [--release] [--require LIST] [--out FILE]`
+## `forge report EVIDENCE... [--format FORMAT] [--release] [--require LIST] [--block-on SEVERITY] [--project DIR] [--out FILE]`
 Combines evidence files or directories into one report. Output ordering is deterministic.
-With `--release`, computes a verdict from the requirements (default `test,secrets,review`;
-others: `build`, `lint`, `typecheck`, `http`, `dns`, `tls`):
 
-- `NOT_READY` (exit 1) if any required check failed or errored, or any critical/high finding exists;
+Formats:
+
+| Format | Use |
+|---|---|
+| `md` (default), `text` | People: pull request comments, job summaries, terminals |
+| `json` | Machines: the combined evidence plus the verdict |
+| `junit` | CI test views. Each check is a test case; `NOT_RUN` and `INCONCLUSIVE` become *skipped*, never passed; `FAIL` is a failure, `ERROR` an error |
+| `sarif` | Code scanning (SARIF 2.1.0). Findings only; critical/high → `error`, medium → `warning`, low/info → `note` |
+| `github` | GitHub Actions workflow commands (`::error` etc.), escaped so evidence text cannot inject commands |
+
+With `--release`, computes a verdict from the requirements (default `test,secrets,review`;
+others: `build`, `lint`, `typecheck`, `format`, `audit`, `package`, `regression`, `git-clean`,
+`http`, `dns`, `tls`). `git-clean` is read from the most recent `forge inspect` record: uncommitted
+changes outside `.forge/` and `.forge-evidence/` block the release. Requirements and the
+blocking severity (`--block-on`, default `high`) come from the flags, else from the project's
+configuration (see [CONFIGURATION.md](CONFIGURATION.md)), else from the defaults. The verdict
+records which source applied.
+
+- `NOT_READY` (exit 1) if any required check failed or errored, or any finding at or above the blocking severity exists;
 - `INCONCLUSIVE` (exit 4) if a required check is missing, not run or inconclusive;
 - `READY` (exit 0) only if every requirement has a recorded `PASS`.
 
@@ -165,3 +190,27 @@ forge eval grade    [--dir DIR] [--scenario ID]... [--transcript FILE]
 ```
 
 See [EVALUATIONS.md](EVALUATIONS.md).
+
+## `forge bench`
+
+The agent benchmark: realistic tasks graded by hidden tests. See [BENCHMARKS.md](BENCHMARKS.md).
+
+| Command | What it does |
+|---|---|
+| `forge bench list` | List the bundled tasks (10, one per category) |
+| `forge bench validate [--bench-dir DIR]` | Check task definitions: schema, directories, no symlinks, protected paths inside the repo |
+| `forge bench selftest` | For each task, check that the starting state fails and the reference solution passes |
+| `forge bench prepare TASK DIR [--with-forge AGENT]` | Create a git repository for a manual agent run; with `--with-forge`, export the skills into it first |
+| `forge bench grade DIR --agent NAME [--model NAME] [--notes TEXT] [--out FILE]` | Grade a prepared directory after the agent worked in it |
+| `forge bench run TASK --agent NAME [--with-forge AGENT] [--repeat N] [--execute] --agent-cmd -- ARGV` | Prepare, run an agent command, grade; dry run without `--execute`. `{prompt}`, `{prompt_file}` and `{workdir}` are substituted in the agent command |
+| `forge bench summarize RESULTS_DIR` | Compare results by task and condition. A pass rate is shown only with at least three runs |
+
+Grading copies the hidden tests in only after the agent finishes, rejects runs that changed
+protected files, and records provenance (`adapter-run`, `manual-run`, or `reference-solution`
+for selftest) so results from different sources are never mixed up.
+
+## Configuration
+
+`forge verify` and `forge report --release` read `forge.toml` or `[tool.forge]` in
+`pyproject.toml`. Configuration can only select built-in behaviour; it can never add commands.
+See [CONFIGURATION.md](CONFIGURATION.md).

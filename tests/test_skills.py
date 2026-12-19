@@ -8,6 +8,9 @@ from forge.skills.frontmatter import parse
 from forge.skills.validate import default_skills_dir, find_skill_dirs, validate_skill, validate_tree
 
 EXPECTED_SKILLS = {
+    "architecture-decisions",
+    "dependency-review",
+    "incident-investigation",
     "project-discovery",
     "requirements-engineering",
     "implementation-planning",

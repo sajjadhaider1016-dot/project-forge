@@ -36,6 +36,8 @@ release (tagging, publishing, deploying) — those need explicit user action.
    gets a state and evidence reference.
 4. **Compute the verdict from evidence**:
    `forge report .forge-evidence/*.json --release --require test,build,secrets,review --out RELEASE-ASSESSMENT.md`.
+   For a release candidate also require `git-clean` (needs a fresh
+   `forge inspect` record) and `package` (`forge verify --execute --check package`).
    Forge returns NOT_READY on any failing check or critical/high finding,
    INCONCLUSIVE when a required area has no conclusive evidence, READY only
    when every required area passed.

@@ -123,6 +123,24 @@ def _is_placeholder(value: str) -> bool:
     return "|" in value and "\\" in value
 
 
+_SENTENCE = re.compile(r"""(?P<q>["'])(?P<body>[^"'\n]*)(?P=q)""")
+
+
+def _is_quoted_sentence(text: str, start: int) -> bool:
+    """True when the value opens a quoted English sentence ("Anyone with access can ... .").
+
+    Five or more words ending in sentence punctuation is prose, not a passphrase. Shorter quoted
+    phrases, including multi-word passphrases, are still reported.
+    """
+    if start == 0 or text[start - 1] not in "\"'":
+        return False
+    m = _SENTENCE.match(text, start - 1)
+    if not m:
+        return False
+    body = m.group("body").strip()
+    return len(body.split()) >= 5 and body[-1:] in ".!?"
+
+
 def find_secrets(text: str) -> Iterator[SecretMatch]:
     """Yield non-overlapping secret spans (value only, where a group is defined)."""
     spans: list[SecretMatch] = []
@@ -132,7 +150,7 @@ def find_secrets(text: str) -> Iterator[SecretMatch]:
             if start < 0:
                 continue
             value = text[start:end]
-            if pat.id == "assignment" and _is_placeholder(value):
+            if pat.id == "assignment" and (_is_placeholder(value) or _is_quoted_sentence(text, start)):
                 continue
             if pat.id in {"bearer-token", "url-credentials"} and _is_placeholder(value):
                 continue

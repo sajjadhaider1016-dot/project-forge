@@ -5,8 +5,8 @@ means nothing ran, zero tests were collected, or a failure was waved away as "un
 
 I've released Project Forge, an open-source toolkit for that gap:
 
-• 12 engineering skills (debugging, testing, code review, security, release readiness…) that work
-  across Claude Code, Codex, Gemini CLI, Cursor and GitHub Copilot
+• 15 engineering skills (debugging, testing, code review, security, release readiness…) that
+  install into Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot and Windsurf
 • a local CLI that runs your project's own checks safely and records what really happened:
   PASS, FAIL, INCONCLUSIVE, NOT_RUN or ERROR, never blended into a score
 • regression attribution: which failures did this change introduce, and which were already there?

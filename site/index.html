@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Forge: the engineering control system for AI coding agents</title>
+<meta name="description" content="Open-source, local-first CLI and Agent Skills that check what an AI coding agent claims: runs your project's own tests and checks, separates new failures from old ones, redacts secrets and gives an evidence-based release verdict.">
+<meta property="og:title" content="Project Forge: verify the evidence, not the agent's claim">
+<meta property="og:description" content="A local CLI and Agent Skills that turn 'tests passed' into recorded evidence. Five honest states, never a silent success.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://github.com/sajjadhaider1016-dot/project-forge">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #0E1726; --panel: #142033; --line: #24344d; --text: #E6EDF5; --muted: #9FB3C8;
+    --ok: #3DDC97; --fail: #FF7A7A; --warn: #F5C26B; --link: #7CC4FF;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--link); }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--ok); outline-offset: 2px; }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 1rem; top: 1rem; background: var(--panel); padding: .5rem 1rem; }
+  header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding-top: 1.5rem; }
+  header img { width: 40px; height: 40px; }
+  header nav { margin-left: auto; display: flex; gap: 1.25rem; flex-wrap: wrap; font-size: .95rem; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; margin: 3rem 0 1rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.6rem; margin: 3.5rem 0 1rem; }
+  h3 { font-size: 1.1rem; margin: 0 0 .4rem; }
+  .lede { font-size: 1.2rem; color: var(--muted); max-width: 42rem; }
+  .cta { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1.75rem 0; }
+  .btn { display: inline-block; padding: .7rem 1.2rem; border-radius: 8px; text-decoration: none;
+         font-weight: 600; border: 1px solid var(--line); color: var(--text); }
+  .btn.primary { background: var(--ok); color: #06231a; border-color: var(--ok); }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem;
+        overflow-x: auto; font: 14px/1.55 var(--mono); }
+  code { font-family: var(--mono); font-size: .92em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem; }
+  .card p { margin: 0; color: var(--muted); }
+  .s-pass { color: var(--ok); } .s-fail { color: var(--fail); } .s-warn { color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .75rem 1rem; margin: .5rem 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  .note { color: var(--muted); font-size: .92rem; }
+  footer { margin-top: 4rem; padding-bottom: 3rem; border-top: 1px solid var(--line); padding-top: 1.5rem;
+           color: var(--muted); font-size: .92rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <img src="../assets/icon.svg" alt="" width="40" height="40">
+  <strong>Project Forge</strong>
+  <nav aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#install">Install</a>
+    <a href="#agents">Agents</a>
+    <a href="#security">Security</a>
+    <a href="https://github.com/sajjadhaider1016-dot/project-forge">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+  <h1>Don't trust an AI agent's claim that your software works. Verify the evidence.</h1>
+  <p class="lede">Project Forge is the engineering control system for AI coding agents: a local,
+  open-source CLI and a set of Agent Skills. It runs your project's own checks, records what really
+  happened, tells new failures apart from old ones, and refuses to call a release ready without proof.</p>
+  <div class="cta">
+    <a class="btn primary" href="#install">Try it in two minutes</a>
+    <a class="btn" href="https://github.com/sajjadhaider1016-dot/project-forge">View on GitHub</a>
+  </div>
+
+  <h2 id="problem">The problem</h2>
+  <p>An agent writes "all tests pass" at the end of a task. Maybe it ran them. Maybe it ran a
+  subset, or the suite was empty, or the failure was "unrelated". The sentence looks the same in
+  every case. Forge replaces the sentence with a record: which command ran, its exit code, the
+  parsed results, and one of five states.</p>
+  <div class="grid" role="list">
+    <div class="card" role="listitem"><h3 class="s-pass">PASS</h3><p>Ran and succeeded, with parsed results.</p></div>
+    <div class="card" role="listitem"><h3 class="s-fail">FAIL</h3><p>Ran and failed. The verdict says why.</p></div>
+    <div class="card" role="listitem"><h3 class="s-warn">INCONCLUSIVE</h3><p>Ran, but the output proves nothing, for example zero tests.</p></div>
+    <div class="card" role="listitem"><h3 class="s-warn">NOT_RUN</h3><p>Not executed. Never counted as a pass.</p></div>
+    <div class="card" role="listitem"><h3 class="s-fail">ERROR</h3><p>The check itself broke: timeout, missing tool, blocked by policy.</p></div>
+  </div>
+
+  <h2 id="how">How it works</h2>
+  <p>This is real output from the bundled demo of an agent adding a discount to a project that already
+  had a failing test. Forge runs the tests on the change and on a clean snapshot of <code>HEAD</code>,
+  then compares the failing test names.</p>
+  <pre aria-label="Terminal output from forge verify with a baseline"><code>$ forge verify . --check test --execute --baseline HEAD
+running: python -m unittest discover -s tests
+running on baseline HEAD: python -m unittest discover -s tests
+verify: unrelated-failure
+  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.064s; 1 passed, 2 failed, 0 errors, 0 skipped
+  [FAIL] Regression check vs HEAD: python -m unittest discover -s tests — 1 new failure(s) not present
+         in the baseline: test_pricing.PricingTest.test_discount_over_100;
+         pre-existing: test_mailer.MailerTest.test_subject_contains_order_id
+overall: [FAIL]</code></pre>
+  <p class="note">From <a href="https://github.com/sajjadhaider1016-dot/project-forge/tree/main/examples/demos/2-test-verification">demo 2</a>; one long line is wrapped here for width. CI re-runs all five demos.</p>
+
+  <p>And when there is nothing to verify, Forge says so instead of declaring success
+  (<a href="https://github.com/sajjadhaider1016-dot/project-forge/tree/main/examples/demos/5-release-readiness">demo 5</a>):</p>
+  <pre aria-label="Terminal output from a release verdict"><code>RELEASE VERDICT: INCONCLUSIVE
+  gap: requirement 'test' has no conclusive evidence (NOT_RUN)</code></pre>
+
+  <div class="grid">
+    <div class="card"><h3>Agent Skills</h3><p>Fifteen procedures in the open SKILL.md format: debugging, test engineering, code review, security, dependency review, release readiness and more. They tell the agent to use the CLI and report what it could not verify.</p></div>
+    <div class="card"><h3>Verification CLI</h3><p>Pure Python standard library. Discovers checks for 13 ecosystems, from Python and TypeScript to Swift and Terraform, runs them under a strict policy, records schema-validated evidence and renders Markdown, JSON, JUnit, SARIF or GitHub annotations.</p></div>
+    <div class="card"><h3>Benchmark</h3><p><code>forge bench</code> grades agents on ten realistic tasks with hidden tests, with and without the skills. The harness is built and self-tested; no real-agent results are published yet.</p></div>
+  </div>
+
+  <h2 id="install">Install and first run</h2>
+  <p>Needs Python 3.11 or newer and git. No account, no API key, no network calls.</p>
+  <details open>
+    <summary>macOS and Linux</summary>
+<pre><code>git clone https://github.com/sajjadhaider1016-dot/project-forge
+cd project-forge
+python3 -m venv .venv &amp;&amp; . .venv/bin/activate
+python -m pip install .
+forge doctor
+forge demo create C &amp;&amp; cd unrelated-failure
+forge verify . --check test --execute --baseline HEAD</code></pre>
+  </details>
+  <details>
+    <summary>Windows PowerShell</summary>
+<pre><code>git clone https://github.com/sajjadhaider1016-dot/project-forge
+cd project-forge
+py -m venv .venv; .\.venv\Scripts\Activate.ps1
+python -m pip install .
+forge doctor
+forge demo create C; cd unrelated-failure
+forge verify . --check test --execute --baseline HEAD</code></pre>
+  </details>
+  <p>Then, in your own repository: <code>forge inspect</code>, <code>forge verify --execute</code>,
+  <code>forge report .forge/*.json --release</code>. Full guide:
+  <a href="https://github.com/sajjadhaider1016-dot/project-forge/blob/main/docs/GETTING-STARTED.md">Getting started guide</a>.</p>
+
+  <h2 id="agents">Supported agents</h2>
+  <p><code>forge skills export --agent NAME</code> copies the skills to where each agent looks for them.
+  "Layout tested" means Forge's tests confirm the files land in the documented location. It does not
+  mean the agent was observed using them.</p>
+  <table>
+    <thead><tr><th scope="col">Agent</th><th scope="col">Export target</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      <tr><td>Claude Code</td><td><code>claude-code</code></td><td>Layout tested</td></tr>
+      <tr><td>OpenAI Codex</td><td><code>codex</code></td><td>Layout tested</td></tr>
+      <tr><td>Gemini CLI</td><td><code>gemini-cli</code></td><td>Layout tested</td></tr>
+      <tr><td>Cursor</td><td><code>cursor</code></td><td>Layout tested</td></tr>
+      <tr><td>GitHub Copilot</td><td><code>github-copilot</code></td><td>Layout tested</td></tr>
+      <tr><td>Windsurf</td><td><code>windsurf</code></td><td>Layout tested</td></tr>
+      <tr><td>Other Agent Skills tools</td><td><code>universal</code> (<code>.agents/skills</code>)</td><td>Unverified</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Details: <a href="https://github.com/sajjadhaider1016-dot/project-forge/blob/main/docs/COMPATIBILITY.md">compatibility matrix</a>.</p>
+
+  <h2 id="ci">In CI</h2>
+<pre><code>- uses: sajjadhaider1016-dot/project-forge@main
+  with:
+    checks: test,lint
+    require: test,secrets,review</code></pre>
+  <p>The Action writes a job summary, JUnit and SARIF files, and fails the job on <code>NOT_READY</code>.
+  It is new and experimental. See the
+  <a href="https://github.com/sajjadhaider1016-dot/project-forge/blob/main/docs/CI-INTEGRATION.md">CI guide</a>.</p>
+
+  <h2 id="security">Security principles</h2>
+  <ul>
+    <li>Read-only and dry-run by default. Nothing executes without <code>--execute</code>.</li>
+    <li>Commands run as argument lists, never through a shell, with timeouts and output limits.</li>
+    <li>Deleting, publishing, pushing, deploying and cloud commands are refused.</li>
+    <li>Repository scripts and dependency installs each need their own explicit flag.</li>
+    <li>Secrets are redacted before anything is written. No telemetry.</li>
+  </ul>
+  <p><strong>Forge is not a sandbox.</strong> Running a test suite runs that code with your privileges.
+  Every guarantee is tied to a test:
+  <a href="https://github.com/sajjadhaider1016-dot/project-forge/blob/main/docs/SECURITY-GUARANTEES.md">security guarantees</a>,
+  <a href="https://github.com/sajjadhaider1016-dot/project-forge/blob/main/docs/KNOWN-LIMITATIONS.md">known limitations</a>.</p>
+
+  <h2 id="not">What Forge is not</h2>
+  <p>Not an AI agent, not a chatbot, not a hosted service. It never claims your software is bug-free
+  or secure because checks passed.</p>
+
+  <h2 id="contribute">Contribute</h2>
+  <p>The most useful contribution right now is running the benchmark with an agent you already use and
+  sharing the raw results. See the
+  <a href="https://github.com/sajjadhaider1016-dot/project-forge/blob/main/docs/CONTRIBUTOR-ROADMAP.md">contributor roadmap</a>
+  and <a href="https://github.com/sajjadhaider1016-dot/project-forge/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+</main>
+
+<footer>
+  <p>Project Forge was created and founded by Sajjad Haider, who leads and maintains it. Apache License 2.0.
+  This page is generated from nothing but static HTML in the repository's <code>site/</code> folder.</p>
+</footer>
+</body>
+</html>

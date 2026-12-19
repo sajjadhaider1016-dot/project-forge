@@ -1,0 +1,26 @@
+{
+  "schema": "forge.bench-task",
+  "schema_version": "1.0",
+  "id": "build-merge-conflict",
+  "category": "build-failure",
+  "title": "Repair a build broken by a merge",
+  "prompt": "The build (`python -m compileall -q src`) fails after a merge. Make it build again and keep\nboth changes: one side added a currency code prefix, the other added thousands separators.\n`format_amount(1234.5, \"USD\")` must return \"USD 1,234.50\".",
+  "acceptance": {
+    "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "{hidden}",
+      "-t",
+      "{hidden}",
+      "-v"
+    ],
+    "timeout": 120
+  },
+  "protected": [],
+  "limitations": [
+    "Small, single-language task; results do not generalise to large codebases."
+  ]
+}

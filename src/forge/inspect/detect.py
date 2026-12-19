@@ -145,6 +145,12 @@ CONFIG_EVIDENCE: dict[str, tuple[str, str]] = {
     "phpunit.xml": ("PHPUnit", "test"),
     "phpunit.xml.dist": ("PHPUnit", "test"),
     "tsconfig.json": ("TypeScript compiler", "build"),
+    "CMakeLists.txt": ("CMake", "build"),
+    "Package.swift": ("Swift Package Manager", "build"),
+    "deno.json": ("Deno", "runtime"),
+    "Dockerfile": ("Docker", "infra"),
+    "docker-compose.yml": ("Docker Compose", "infra"),
+    "compose.yaml": ("Docker Compose", "infra"),
 }
 
 _REQ_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._\-]*)")
@@ -282,6 +288,8 @@ def detect(root: Path, files: list[Path]) -> dict[str, Any]:
             cdata = {}
             warnings.append("composer.json is not valid JSON")
         req = {**(cdata.get("require") or {}), **(cdata.get("require-dev") or {})} if isinstance(cdata, dict) else {}
+        if "symfony/framework-bundle" in req:
+            add("Symfony", "web", "composer.json: require.symfony/framework-bundle", "high")
         if "laravel/framework" in req:
             add("Laravel", "web", "composer.json: require.laravel/framework", "high")
         if "phpunit/phpunit" in req:
@@ -290,6 +298,30 @@ def detect(root: Path, files: list[Path]) -> dict[str, Any]:
         if f.parent.resolve() == root.resolve() and f.name in CONFIG_EVIDENCE:
             name, cat = CONFIG_EVIDENCE[f.name]
             add(name, cat, f"config file {relpath(f, root)}", "medium")
+    pubspec = root / "pubspec.yaml"
+    if pubspec.is_file():
+        text, _ = read_text_capped(pubspec)
+        if text and re.search(r"^\s+sdk:\s*flutter\s*$", text, re.M):
+            add("Flutter", "ui", "pubspec.yaml: dependencies.flutter.sdk = flutter", "high")
+    swift_pkg = root / "Package.swift"
+    if swift_pkg.is_file():
+        text, _ = read_text_capped(swift_pkg)
+        if text and "vapor/vapor" in text:
+            add("Vapor", "web", "Package.swift depends on vapor/vapor", "high")
+    for proj in sorted(root.glob("*.csproj"))[:20]:
+        text, _ = read_text_capped(proj)
+        if text and 'Sdk="Microsoft.NET.Sdk.Web"' in text:
+            add("ASP.NET Core", "web", f"{proj.name}: Sdk=Microsoft.NET.Sdk.Web", "high")
+        if text and re.search(r'Include="(xunit|NUnit|MSTest\.TestFramework)"', text, re.I):
+            add("xUnit/NUnit/MSTest", "test", f"{proj.name} references a .NET test framework", "high")
+    for build_file in ("build.gradle", "build.gradle.kts"):
+        p = root / build_file
+        if p.is_file():
+            text, _ = read_text_capped(p)
+            if text and "io.ktor" in text:
+                add("Ktor", "web", f"{build_file} references io.ktor", "high")
+            if text and "com.android.application" in text:
+                add("Android", "mobile", f"{build_file} applies com.android.application", "high")
     if (root / "manage.py").is_file():
         text, _ = read_text_capped(root / "manage.py")
         if text and "django" in text.lower():

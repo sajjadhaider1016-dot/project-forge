@@ -3,15 +3,15 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "project-forge"
-version = "0.1.0"
-description = "Evidence-driven engineering toolkit for AI coding agents: skills, a verification CLI and structured evidence."
+name = "forgecheck"
+version = "0.2.0rc1"
+description = "Project Forge: the engineering control system for AI coding agents. A verification CLI, Agent Skills and structured evidence."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-authors = [{ name = "sajjad" }]
-maintainers = [{ name = "sajjad" }]
+authors = [{ name = "Sajjad Haider" }]
+maintainers = [{ name = "Sajjad Haider" }]
 keywords = ["agent-skills", "ai-agents", "verification", "evidence", "developer-tools"]
 classifiers = [
   "Development Status :: 3 - Alpha",
@@ -22,6 +22,7 @@ classifiers = [
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Software Development :: Quality Assurance",
   "Topic :: Software Development :: Testing",
 ]
@@ -39,14 +40,15 @@ Changelog = "https://github.com/sajjadhaider1016-dot/project-forge/blob/main/CHA
 [project.scripts]
 forge = "forge.cli:main"
 project-forge = "forge.cli:main"
+forgecheck = "forge.cli:main"
 
 [tool.setuptools]
 # The canonical skills/ and evals/ directories at the repository root are shipped inside the
 # wheel as the forge_skills and forge_evals packages, so there is exactly one source of truth.
-package-dir = { "" = "src", "forge_skills" = "skills", "forge_evals" = "evals" }
+package-dir = { "" = "src", "forge_skills" = "skills", "forge_evals" = "evals", "forge_bench" = "bench" }
 packages = [
   "forge", "forge.inspect", "forge.evidence", "forge.skills", "forge.evals", "forge.data", "forge.data.schemas",
-  "forge_skills", "forge_evals",
+  "forge_skills", "forge_evals", "forge_bench",
 ]
 include-package-data = false
 
@@ -54,10 +56,12 @@ include-package-data = false
 "forge.data.schemas" = ["*.json"]
 forge_skills = ["**/*.md", "**/*.py"]
 forge_evals = ["**/*", "**/.*", "**/.*/**/*"]
+forge_bench = ["**/*"]
 
 [tool.setuptools.exclude-package-data]
 forge_skills = ["**/__pycache__/*"]
 forge_evals = ["**/__pycache__/*", "**/*.pyc"]
+forge_bench = ["**/__pycache__/*", "**/*.pyc"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

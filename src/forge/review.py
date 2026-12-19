@@ -205,7 +205,98 @@ LINE_RULES: list[tuple[str, str, str, str, re.Pattern[str], set[str] | None, str
         "Pin third-party actions to a full commit SHA.",
         "high",
     ),
+    (
+        "unsafe-deserialization",
+        "medium",
+        "security",
+        "Deserialization that can execute code or build arbitrary objects",
+        re.compile(
+            r"\bObjectInputStream\b|\bBinaryFormatter\b|\bunserialize\s*\(|\bMarshal\.load\b|"
+            r"\bmarshal\.loads?\s*\(|\bjsonpickle\.decode\s*\(|\bshelve\.open\s*\("
+        ),
+        None,
+        "Only deserialize trusted data; prefer JSON with an explicit schema.",
+        "medium",
+    ),
+    (
+        "pipe-to-shell",
+        "high",
+        "security",
+        "Remote script piped straight into a shell",
+        re.compile(r"\b(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z|da)?sh\b"),
+        None,
+        "Download to a file, verify a checksum or signature, then run it.",
+        "high",
+    ),
+    (
+        "jwt-verification-disabled",
+        "high",
+        "security",
+        "Token signature verification disabled",
+        re.compile(
+            r"[\"']verify_signature[\"']\s*:\s*False|algorithms\s*=\s*\[\s*[\"']none[\"']|"
+            r"jwt\.decode\([^)]*verify\s*=\s*False"
+        ),
+        None,
+        "Always verify token signatures with an explicit algorithm allow-list.",
+        "medium",
+    ),
+    (
+        "csrf-disabled",
+        "medium",
+        "security",
+        "CSRF protection disabled",
+        re.compile(r"@csrf_exempt\b|csrf\(\)\s*\.\s*disable\(\)|WTF_CSRF_ENABLED\s*=\s*False"),
+        None,
+        "Keep CSRF protection on for state-changing endpoints that use cookies.",
+        "medium",
+    ),
+    (
+        "privileged-container",
+        "high",
+        "deployment",
+        "Container or pod granted host-level privileges",
+        re.compile(
+            r"\bprivileged:\s*true\b|\ballowPrivilegeEscalation:\s*true\b|\bhost(Network|PID|IPC):\s*true\b|"
+            r"--privileged\b"
+        ),
+        None,
+        "Drop the privilege; grant only the specific capabilities the workload needs.",
+        "high",
+    ),
+    (
+        "container-runs-as-root",
+        "medium",
+        "deployment",
+        "Container explicitly runs as root",
+        re.compile(r"^\s*USER\s+(root|0)(:\S+)?\s*$|\brunAsUser:\s*0\b|\brunAsNonRoot:\s*false\b"),
+        None,
+        "Run as an unprivileged user.",
+        "high",
+    ),
+    (
+        "dependency-from-url",
+        "medium",
+        "dependencies",
+        "Dependency installed from a VCS or direct URL",
+        re.compile(r"git\+(https?|ssh)://|\bhttps?://\S+\.(tar\.gz|tgz|zip|whl)\b|[\"']github:[\w.-]+/"),
+        {".txt", ".json", ".toml", ".cfg", ".in", ""},
+        "Prefer a pinned registry release; if a URL is required, pin a commit or a hash.",
+        "medium",
+    ),
 ]
+
+IMPACT = {
+    "security": "If the input is attacker-controlled this can lead to code execution, data exposure or a bypassed control.",
+    "secrets": "Anyone with read access to the repository or its history can use the credential.",
+    "testing": "Regressions could reach users without a failing test.",
+    "ci": "A compromised or misconfigured pipeline can leak secrets or ship unverified code.",
+    "deployment": "A compromised workload gets more access to the host or cluster than it needs.",
+    "dependencies": "Unreviewed code enters the build and every environment that installs it.",
+    "correctness": "The code may not build, or may behave differently from what was reviewed.",
+    "maintainability": "Harder to review and maintain; debug code may ship.",
+}
+ASSERTION = re.compile(r"\bassert\w*\b|\bexpect\s*\(|\bshould\b|\bt\.(Error|Fatal)f?\s*\(|\bassert_\w+!")
 
 LOCKFILES = {
     "package-lock.json",
@@ -257,7 +348,7 @@ def _finding(
             "file": file,
             "line": line,
             "evidence": redact_text(evidence)[0][:240],
-            "detail": detail,
+            "detail": f"{detail} Impact: {IMPACT[category]}" if category in IMPACT else detail,
             "remediation": remediation,
             "confidence": confidence,
         }
@@ -327,7 +418,7 @@ def review_changes(files: list[FileChange]) -> list[dict[str, Any]]:
                 idx = (sf.get("line") or 1) - 1
                 sf["line"] = line_map[idx] if 0 <= idx < len(line_map) else None
                 findings.append(sf)
-        if suffix in DOC_SUFFIXES:
+        if suffix in DOC_SUFFIXES and not name.startswith(("requirements", "constraints")):
             continue
         for lineno, content in fc.added_lines:
             for rule, sev, cat, title, rx, suffixes, remediation, conf in LINE_RULES:
@@ -355,6 +446,25 @@ def review_changes(files: list[FileChange]) -> list[dict[str, Any]]:
                         remediation,
                         conf,
                     )
+    for fc in files:
+        if fc.status == "deleted" or not is_test_path(fc.path):
+            continue
+        removed = sum(1 for line in fc.removed_lines if ASSERTION.search(line))
+        added = sum(1 for _, line in fc.added_lines if ASSERTION.search(line))
+        if removed > added:
+            _finding(
+                findings,
+                "assertions-removed",
+                "medium",
+                "testing",
+                "Test assertions removed",
+                fc.path,
+                None,
+                f"{removed} assertion line(s) removed, {added} added",
+                "The change removes more assertions than it adds, which can weaken the test.",
+                "Confirm each removed assertion is obsolete or covered elsewhere.",
+                "medium",
+            )
     changed = [f for f in files if f.status != "deleted"]
     code_changed = [
         f for f in changed if PurePosixPath(f.path).suffix.lower() in CODE_SUFFIXES and not is_test_path(f.path)

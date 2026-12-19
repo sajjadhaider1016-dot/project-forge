@@ -83,3 +83,22 @@ workflow was split for clarity, not size.
 | Issue labels from the brief | Planned; created only with maintainer approval (they change the live repository) |
 | FUNDING.yml | **Not added:** it must name real funding accounts the maintainer owns; an empty or invented one would be a placeholder |
 | Discussions | Needs a settings change by the maintainer |
+
+## Audit 2 (version 0.2 work, 2026-12-19)
+
+A second pass at commit `9ffe147` (the trust and adoption round), against the product goal
+"the engineering verification layer for AI coding agents". Method: re-read the CLI and engine,
+ran every command against the fixtures and against Forge itself, compared the docs with `--help`,
+and checked the name against PyPI, npm and existing developer tools.
+
+| Finding | Severity | Action |
+|---|---|---|
+| A passing `pytest -q` run (summary without `=` framing) was reported `INCONCLUSIVE`, and failing runs were parsed only by accident | High (wrong result for the most common Python setup) | **Fixed**, with regression tests |
+| No way to measure whether the skills help a real agent; only synthetic transcripts | High (the main claim was unproven) | **Built** `forge bench`: 10 tasks with hidden tests, tamper checks, adapter. **Open:** no real-agent runs yet |
+| CI systems could not display Forge results natively | Medium | **Fixed:** JUnit, SARIF, GitHub annotations, a composite GitHub Action, example workflows |
+| Release requirements were hard-coded | Medium | **Fixed:** `forge.toml` / `[tool.forge]`, `--block-on` |
+| Ecosystem detection covered seven ecosystems | Medium | **Extended** to Swift, Dart/Flutter, C/C++ (CMake), PHP tests, Terraform, Helm and more frameworks; parsing still limited (see [ECOSYSTEMS.md](ECOSYSTEMS.md)) |
+| No skills for dependency review, incident investigation or architecture decisions | Medium | **Added**, each with a script or template and an evaluation scenario |
+| Windsurf supports Agent Skills but had no export target | Low | **Added** |
+| The PyPI name `project-forge` belongs to an unrelated project; `forge` is also the command of Foundry and ForgeCode | High for distribution | **Open:** evidence and options in [NAME-EVALUATION.md](NAME-EVALUATION.md); needs the maintainer's decision |
+| No release automation | Medium | **Added** a build/check workflow; publishing is manual and gated |

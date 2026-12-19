@@ -37,7 +37,7 @@ you provide a JUnit XML report. Parsers for more runners are a good first contri
 Because exit 0 with zero tests collected, or with output Forge cannot read, proves nothing.
 
 **The name clashes with Foundry's `forge`.**
-Yes. Use `project-forge` or `python -m forge` for now; a rename is under consideration.
+Yes. Use `forgecheck` (installed alongside `forge`) or `python -m forge`.
 
 **How can I help?**
 Record a real agent run on one of the scenarios and share the graded transcript. See

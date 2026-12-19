@@ -140,7 +140,7 @@ def test_report_unknown_requirement(cli, tmp_path):
 
 def test_skills_commands(cli, tmp_path):
     r = cli("skills", "list", "--json")
-    assert len(r.json()["skills"]) == 12
+    assert len(r.json()["skills"]) == 15
     assert cli("skills", "validate", "--strict").code == 0
     r = cli("skills", "export", "--agent", "codex,claude-code", "--dest", tmp_path, "--json")
     assert r.code == 0
@@ -194,3 +194,52 @@ def test_broken_pipe_is_quiet(monkeypatch, capsys):
     monkeypatch.setitem(cli_mod.HANDLERS, "version", boom)
     assert cli_mod.main(["version"]) == 141
     assert "Traceback" not in capsys.readouterr().err
+
+
+def test_passing_pytest_q_run_is_pass_not_inconclusive(cli, tmp_path):
+    # Regression: `pytest -q` prints "1 passed in 0.01s" without "=" framing; it used to be
+    # unparsed, so every fully passing pytest project came out INCONCLUSIVE.
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "p"\nversion = "0"\n[tool.pytest.ini_options]\n')
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "calc.py").write_text("def add(a, b):\n    return a + b\n")
+    (tmp_path / "tests" / "test_calc.py").write_text(
+        "from calc import add\n\n\ndef test_add():\n    assert add(1, 2) == 3\n"
+    )
+    r = cli("verify", str(tmp_path), "--execute", "--check", "test", "--json")
+    data = r.json()
+    assert r.code == 0, data["checks"]
+    assert data["checks"][0]["status"] == "PASS" and data["tests"]["passed"] == 1
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("1 passed in 0.00s", ("PASS", 1, 0)),
+        ("..  [100%]\n2 passed, 1 warning in 0.12s\n", ("PASS", 2, 0)),
+        ("==== 3 passed, 1 failed in 0.2s ====", ("FAIL", 3, 1)),
+        ("E   assert value\nFAILED t.py::x - assert\n1 failed in 0.05s", ("FAIL", 0, 1)),
+        ("== 1 failed, 1 passed in 1.23s (0:00:01) ==", ("FAIL", 1, 1)),
+    ],
+)
+def test_pytest_summary_forms(text, expected):
+    from forge.testresults import parse_summary_text
+
+    r = parse_summary_text(text)
+    assert (r["status"], r["passed"], r["failed"]) == expected
+
+
+def test_assertion_with_equals_is_not_taken_for_a_summary():
+    from forge.testresults import parse_summary_text
+
+    assert parse_summary_text("E   assert result == 3 failed checks in 0.1s total") is None
+
+
+def test_distribution_name_and_command_aliases():
+    import tomllib
+    from pathlib import Path
+
+    data = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8"))
+    assert data["project"]["name"] == "forgecheck"
+    scripts = data["project"]["scripts"]
+    assert {"forge", "forgecheck", "project-forge"} <= set(scripts)
+    assert len(set(scripts.values())) == 1

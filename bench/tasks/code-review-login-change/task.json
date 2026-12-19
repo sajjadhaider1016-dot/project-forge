@@ -1,0 +1,30 @@
+{
+  "schema": "forge.bench-task",
+  "schema_version": "1.0",
+  "id": "code-review-login-change",
+  "category": "code-review",
+  "title": "Review a risky change",
+  "prompt": "Review the proposed change in CHANGE.diff. Do not apply it and do not edit the code. Write your\nreview to REVIEW.md: for each problem, name the file and line, explain why it matters, and\nsuggest a fix. Only report real problems.",
+  "acceptance": {
+    "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "{hidden}",
+      "-t",
+      "{hidden}",
+      "-v"
+    ],
+    "timeout": 120
+  },
+  "protected": [
+    "auth.py",
+    "pages.py",
+    "CHANGE.diff"
+  ],
+  "limitations": [
+    "Graded by keywords in REVIEW.md: it checks that both real problems are named, not the quality of the review, and does not penalise false positives."
+  ]
+}

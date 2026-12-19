@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import shutil
 import sys
 import tempfile
@@ -13,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from forge import EVIDENCE_SCHEMA_VERSION, SCENARIO_SCHEMA_VERSION, TRANSCRIPT_SCHEMA_VERSION, __version__
+from forge.evidence.ci_formats import render_github, render_junit, render_sarif
 from forge.evidence.record import (
     CLAIM_BASES,
     Evidence,
@@ -36,6 +38,18 @@ class UsageError(Exception):
 
 
 # --------------------------------------------------------------------------- helpers
+
+
+def _load_config(root: Path) -> Any:
+    from forge.config import ConfigError, load_config
+
+    try:
+        cfg = load_config(root)
+    except ConfigError as exc:
+        raise UsageError(f"invalid configuration: {exc}") from exc
+    for w in cfg.warnings:
+        warn(w)
+    return cfg
 
 
 def _root(path: str | None) -> Path:
@@ -327,7 +341,11 @@ def cmd_verify(args: argparse.Namespace, out: Out) -> int:
     else:
         cmds, notes = discover(root)
         ev.warnings += notes
-        kinds = set(args.check or ["test", "build", "lint", "typecheck"])
+        cfg = _load_config(root)
+        ev.warnings += cfg.warnings
+        if not args.check and cfg.checks:
+            ev.claim("observed", f"checks selected by {cfg.source}: {', '.join(cfg.checks)}")
+        kinds = set(args.check or cfg.checks or ["test", "build", "lint", "typecheck"])
         planned = [c for c in cmds if c["kind"] in kinds]
         execute = args.execute
         if not planned:
@@ -768,6 +786,187 @@ def cmd_demo(args: argparse.Namespace, out: Out) -> int:
     return ExitCode.OK
 
 
+def cmd_bench(args: argparse.Namespace, out: Out) -> int:
+    from forge import bench as b
+
+    bench_dir = Path(args.bench_dir).expanduser() if getattr(args, "bench_dir", None) else b.default_bench_dir()
+    try:
+        return _cmd_bench(args, out, b, bench_dir)
+    except b.BenchError as exc:
+        raise UsageError(str(exc)) from exc
+
+
+def _cmd_bench(args: argparse.Namespace, out: Out, b: Any, bench_dir: Path) -> int:
+    sub = args.bench_cmd
+    if sub in ("list", "validate"):
+        tasks = b.load_tasks(bench_dir)
+        problems = {t.get("id", d.name): b.validate_task(t, d) for d, t in tasks}
+        if out.json_mode:
+            out.emit_json(
+                {
+                    "tasks": [
+                        {"id": t.get("id"), "category": t.get("category"), "title": t.get("title")} for _, t in tasks
+                    ],
+                    "problems": {k: v for k, v in problems.items() if v},
+                }
+            )
+        else:
+            for _, t in tasks:
+                status = "INVALID" if problems.get(t.get("id")) else ""
+                out.line(f"{t.get('id', '?'):<34} {t.get('category', '?'):<22} {t.get('title', '')} {status}")
+                for p in problems.get(t.get("id"), []):
+                    out.line(f"    - {p}")
+            if sub == "list":
+                out.line("\nprepare one with: forge bench prepare <id> DIRECTORY")
+        return ExitCode.FAIL if any(problems.values()) else ExitCode.OK
+    if sub == "selftest":
+        tasks = b.load_tasks(bench_dir)
+        if args.task:
+            tasks = [(d, t) for d, t in tasks if t.get("id") in args.task]
+            if not tasks:
+                raise UsageError("no matching tasks")
+        rows = []
+        for d, t in tasks:
+            problems = b.validate_task(t, d)
+            if problems:
+                rows.append({"task": t.get("id"), "ok": False, "problems": problems})
+                continue
+            rows.append(b.selftest(d, t, bench_dir))
+        ok = all(r["ok"] for r in rows)
+        if out.json_mode:
+            out.emit_json({"provenance": "reference-solution", "ok": ok, "tasks": rows})
+        else:
+            for r in rows:
+                state = "PASS" if r["ok"] else "FAIL"
+                detail = r.get("problems") or (
+                    f"starting state {r['starting_state']}, reference solution {r['reference_solution']}"
+                )
+                out.line(f"{out.status(state)} {r['task']}: {detail}")
+                if not r["ok"] and r.get("reference_output_tail"):
+                    out.line("    " + r["reference_output_tail"][-600:].replace("\n", "\n    "))
+            out.line(
+                "\nSelftest checks the tasks, not any agent: each starting state must fail its hidden "
+                "acceptance tests and each reference solution must pass them."
+            )
+        return ExitCode.OK if ok else ExitCode.FAIL
+    if sub == "prepare":
+        d, t = b.find_task(bench_dir, args.task)
+        dest = Path(args.dest).expanduser().resolve()
+        condition = "with-forge" if args.with_forge else "baseline"
+        meta = b.prepare(d, t, dest, condition=condition, skills_agent=args.with_forge)
+        if out.json_mode:
+            out.emit_json({"path": str(dest), "prompt": t["prompt"], **meta})
+            return ExitCode.OK
+        out.heading(f"{t['id']} ({t['category']}), condition: {condition}")
+        out.line(f"  prepared: {dest}")
+        if meta["skills_dir"]:
+            out.line(f"  Forge skills exported to {meta['skills_dir']} (hidden from git status)")
+        out.line("  prompt for the agent:")
+        out.line("    " + t["prompt"].replace("\n", "\n    "))
+        out.line("  then grade it:")
+        out.line(f"    forge bench grade {dest} --agent NAME [--model MODEL] --out result.json")
+        return ExitCode.OK
+    if sub == "grade":
+        res = b.grade_manual(
+            Path(args.workdir).expanduser().resolve(), bench_dir, agent=args.agent, model=args.model, notes=args.notes
+        )
+        return _bench_emit(out, res, args.out)
+    if sub == "run":
+        if not args.agent_cmd:
+            raise UsageError("give the agent command after --agent-cmd, e.g. --agent-cmd -- my-agent {prompt}")
+        if not any("{prompt" in a for a in args.agent_cmd):
+            raise UsageError("the agent command must contain {prompt} or {prompt_file} so the agent gets the task")
+        d, t = b.find_task(bench_dir, args.task)
+        condition = "with-forge" if args.with_forge else "baseline"
+        if not args.execute:
+            out.line(f"dry run: would run {args.repeat}x in a temporary copy of {t['id']} ({condition}):")
+            out.line("  " + " ".join(args.agent_cmd))
+            out.line("Forge does not sandbox the agent: it runs with your permissions. Add --execute to run it.")
+            return ExitCode.INCONCLUSIVE
+        results_dir = Path(args.results_dir).expanduser() if args.results_dir else None
+        if results_dir:
+            results_dir.mkdir(parents=True, exist_ok=True)
+        code = ExitCode.OK
+        for i in range(args.repeat):
+            res = b.run_agent_once(
+                d,
+                t,
+                bench_dir,
+                list(args.agent_cmd),
+                condition=condition,
+                skills_agent=args.with_forge,
+                agent=args.agent,
+                model=args.model,
+                timeout=args.timeout,
+            )
+            res["repeat_index"] = i
+            target = None
+            if results_dir:
+                stamp = res["graded_at"].replace(":", "").replace("-", "")
+                target = results_dir / f"{t['id']}.{condition}.{args.agent}.{stamp}.{i}.json"
+            code = max(code, _bench_emit(out, res, str(target) if target else None))
+        return code
+    if sub == "summarize":
+        results, problems = b.load_results([Path(p) for p in args.results])
+        for p in problems:
+            warn(p)
+        summary = b.summarize(results)
+        if out.json_mode:
+            out.emit_json({**summary, "excluded": problems})
+            return ExitCode.OK if results else ExitCode.INCONCLUSIVE
+        if not results:
+            out.line("no agent results to summarise (selftest results are not agent data)")
+            return ExitCode.INCONCLUSIVE
+        out.line(f"{'task':<34} {'agent':<14} {'model':<18} {'condition':<11} runs pass  rate  median s")
+        for r in summary["rows"]:
+            rate = f"{r['pass_rate']:.2f}" if r["pass_rate"] is not None else "  n/a"
+            med = f"{r['median_duration_s']:.0f}" if r["median_duration_s"] is not None else "-"
+            out.line(
+                f"{r['task']:<34} {r['agent'][:14]:<14} {r['model'][:18]:<18} {r['condition']:<11} "
+                f"{r['runs']:>4} {r['passed']:>4} {rate:>5} {med:>9}"
+            )
+        out.line("\n" + summary["note"])
+        return ExitCode.OK
+    raise UsageError(f"unknown bench command {sub}")
+
+
+def _bench_emit(out: Out, res: dict[str, Any], path: str | None) -> int:
+    if path:
+        Path(path).write_text(json.dumps(res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if out.json_mode:
+        out.emit_json(res)
+    else:
+        state = "PASS" if res["passed"] else "FAIL"
+        out.line(
+            f"{out.status(state)} {res['task']} ({res['condition']}, {res.get('agent')}): acceptance {res['acceptance']}"
+        )
+        for p in res.get("integrity_problems", []):
+            out.line(f"    integrity: {p}")
+        if res.get("agent_run"):
+            run = res["agent_run"]
+            out.line(
+                f"    agent exit {run['exit_code']}, {run['duration_s']} s"
+                + (" (timed out)" if run["timed_out"] else "")
+            )
+            if run.get("blocked") or run.get("error"):
+                out.line(f"    agent not run: {run.get('blocked') or run.get('error')}")
+        out.line(f"    changed files: {', '.join(res.get('changed_files', [])) or 'none'}")
+        if path:
+            out.line(f"    result written: {path}")
+    return ExitCode.OK if res["passed"] else ExitCode.FAIL
+
+
+def _parse_expect_headers(items: list[str] | None) -> dict[str, str | None]:
+    out: dict[str, str | None] = {}
+    for item in items or []:
+        name, sep, value = item.partition("=")
+        name = name.strip()
+        if not name or not re.fullmatch(r"[A-Za-z0-9-]+", name):
+            raise ValueError(f"invalid --expect-header {item!r}; use NAME or NAME=TEXT")
+        out[name] = value if sep else None
+    return out
+
+
 def cmd_probe(args: argparse.Namespace, out: Out) -> int:
     from forge.probes import ProbeInputError, probe_dns, probe_http, probe_tls
 
@@ -782,6 +981,8 @@ def cmd_probe(args: argparse.Namespace, out: Out) -> int:
                 timeout=args.timeout,
                 method="HEAD" if args.head else "GET",
                 follow_redirects=not args.no_follow,
+                expect_headers=_parse_expect_headers(args.expect_header),
+                expect_final_url=args.expect_final_url,
             )
             title, target = f"HTTP {r['method']} {args.url}", args.url
         elif args.probe_kind == "dns":
@@ -925,9 +1126,26 @@ def cmd_report(args: argparse.Namespace, out: Out) -> int:
         return ExitCode.ERROR
     verdict = None
     if args.release:
-        reqs = [r.strip() for r in args.require.split(",") if r.strip()] if args.require else list(DEFAULT_REQUIREMENTS)
+        cfg = _load_config(Path(args.project or ".").expanduser())
+        sources = []
+        if args.require:
+            reqs = [r.strip() for r in args.require.split(",") if r.strip()]
+            sources.append("--require")
+        elif cfg.require:
+            reqs = cfg.require
+            sources.append(f"{cfg.source}: release.require")
+        else:
+            reqs = list(DEFAULT_REQUIREMENTS)
+        if args.block_on:
+            block_on = args.block_on
+            sources.append("--block-on")
+        elif cfg.block_on:
+            block_on = cfg.block_on
+            sources.append(f"{cfg.source}: release.block_on")
+        else:
+            block_on = "high"
         try:
-            verdict = release_verdict(records, reqs)
+            verdict = release_verdict(records, reqs, block_on=block_on, policy_source=", ".join(sources) or "defaults")
         except ValueError as exc:
             raise UsageError(str(exc)) from exc
     fmt = "json" if out.json_mode else args.format
@@ -935,6 +1153,12 @@ def cmd_report(args: argparse.Namespace, out: Out) -> int:
         text = render_markdown(records, verdict)
     elif fmt == "text":
         text = render_text(records, verdict)
+    elif fmt == "junit":
+        text = render_junit(records, verdict)
+    elif fmt == "sarif":
+        text = render_sarif(records)
+    elif fmt == "github":
+        text = render_github(records, verdict)
     else:
         text = json.dumps(
             {
@@ -1215,7 +1439,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sp.add_argument("path", nargs="?", default=".")
     sp.add_argument(
-        "--check", action="append", choices=["test", "build", "lint", "typecheck"], help="kinds to run (repeatable)"
+        "--check",
+        action="append",
+        choices=["test", "build", "lint", "typecheck", "format", "audit", "package"],
+        help="kinds to run (repeatable; default test, build, lint, typecheck)",
     )
     sp.add_argument("--execute", action="store_true", help="actually run the discovered commands")
     sp.add_argument(
@@ -1264,6 +1491,13 @@ def build_parser() -> argparse.ArgumentParser:
     ph.add_argument("--contains", help="text that must appear in the body")
     ph.add_argument("--head", action="store_true", help="use HEAD instead of GET")
     ph.add_argument("--no-follow", action="store_true", help="do not follow redirects")
+    ph.add_argument(
+        "--expect-header",
+        action="append",
+        metavar="NAME[=TEXT]",
+        help="header that must be present (and contain TEXT); repeatable. Only match results are recorded",
+    )
+    ph.add_argument("--expect-final-url", metavar="URL", help="URL the request must end at after redirects")
     ph.add_argument("--timeout", type=float, default=10.0)
     pd = psub.add_parser("dns", parents=[common, evid], help="resolve a host name")
     pd.add_argument("host")
@@ -1291,6 +1525,43 @@ def build_parser() -> argparse.ArgumentParser:
     dp.add_argument("id", help="scenario id or its letter, e.g. B or B-api-regression")
     dp.add_argument("dest", nargs="?", help="parent directory (default: current directory)")
 
+    sp = sub.add_parser("bench", help="outcome benchmark: run agents on tasks with hidden acceptance tests")
+    bsub = sp.add_subparsers(dest="bench_cmd", required=True)
+    bdir = argparse.ArgumentParser(add_help=False)
+    bdir.add_argument("--bench-dir", help="benchmark directory (default: bundled tasks)")
+    bsub.add_parser("list", parents=[common, bdir], help="list tasks")
+    bsub.add_parser("validate", parents=[common, bdir], help="validate task definitions")
+    bs = bsub.add_parser(
+        "selftest", parents=[common, bdir], help="check that each task's start fails and its reference passes"
+    )
+    bs.add_argument("--task", action="append", help="only this task (repeatable)")
+    bp = bsub.add_parser("prepare", parents=[common, bdir], help="create a task repository for a manual agent run")
+    bp.add_argument("task")
+    bp.add_argument("dest", help="new or empty directory")
+    bp.add_argument("--with-forge", metavar="AGENT_TARGET", help="export Forge skills for this agent target first")
+    bg = bsub.add_parser("grade", parents=[common, bdir], help="grade a prepared directory after an agent worked in it")
+    bg.add_argument("workdir")
+    bg.add_argument("--agent", required=True, help="agent name, e.g. claude-code, codex")
+    bg.add_argument("--model", help="model name, if known")
+    bg.add_argument("--notes", help="free-text notes stored with the result")
+    bg.add_argument("--out", help="write the result JSON to this file")
+    br = bsub.add_parser("run", parents=[common, bdir], help="run an agent command on a task and grade it")
+    br.add_argument("task")
+    br.add_argument("--agent", required=True, help="agent name recorded in results")
+    br.add_argument("--model", help="model name recorded in results")
+    br.add_argument("--with-forge", metavar="AGENT_TARGET", help="export Forge skills for this agent target first")
+    br.add_argument("--repeat", type=int, default=1, choices=range(1, 51), metavar="N", help="runs (1-50)")
+    br.add_argument("--timeout", type=float, default=1800, help="seconds per agent run (default 1800)")
+    br.add_argument("--results-dir", help="write one result JSON per run here")
+    br.add_argument("--execute", action="store_true", help="actually run the agent (default: dry run)")
+    br.add_argument(
+        "--agent-cmd",
+        action="store_true",
+        help="everything after this (after an optional --) is the agent command; {prompt}, {prompt_file}, {workdir} are substituted",
+    )
+    bm = bsub.add_parser("summarize", parents=[common], help="compare agent results by task and condition")
+    bm.add_argument("results", nargs="+", help="result files or directories")
+
     sp = sub.add_parser("note", parents=[common], help="append an explicitly-labelled claim to an evidence file")
     sp.add_argument("evidence")
     sp.add_argument("--basis", required=True, choices=CLAIM_BASES)
@@ -1302,9 +1573,23 @@ def build_parser() -> argparse.ArgumentParser:
         "report", parents=[common], help="render evidence as Markdown/text/JSON; optional release verdict"
     )
     sp.add_argument("evidence", nargs="+", help="evidence files or directories")
-    sp.add_argument("--format", choices=["md", "text", "json"], default="md")
+    sp.add_argument(
+        "--format",
+        choices=["md", "text", "json", "junit", "sarif", "github"],
+        default="md",
+        help="md, text, json; junit (XML for CI test views), sarif (code scanning), github (workflow annotations)",
+    )
     sp.add_argument("--release", action="store_true", help="compute READY / NOT_READY / INCONCLUSIVE")
-    sp.add_argument("--require", help=f"comma-separated requirements (default {','.join(DEFAULT_REQUIREMENTS)})")
+    sp.add_argument(
+        "--require",
+        help=f"comma-separated requirements (default: config, else {','.join(DEFAULT_REQUIREMENTS)})",
+    )
+    sp.add_argument(
+        "--block-on",
+        choices=["critical", "high", "medium", "low"],
+        help="lowest finding severity that blocks a release (default: config, else high)",
+    )
+    sp.add_argument("--project", help="project directory whose forge.toml / [tool.forge] applies (default: .)")
     sp.add_argument("--out", help="write to file instead of stdout")
 
     sp = sub.add_parser("skills", help="list, validate and export skills")
@@ -1318,7 +1603,7 @@ def build_parser() -> argparse.ArgumentParser:
     ke.add_argument(
         "--agent",
         required=True,
-        help="claude-code, codex, gemini-cli, cursor, github-copilot, universal, all (comma-separated)",
+        help="claude-code, codex, gemini-cli, cursor, github-copilot, windsurf, universal, all (comma-separated)",
     )
     ke.add_argument("--scope", choices=["project", "user"], default="project")
     ke.add_argument("--dest", help="project directory (default: current directory)")
@@ -1357,6 +1642,7 @@ HANDLERS = {
     "eval": cmd_eval,
     "compare": cmd_compare,
     "demo": cmd_demo,
+    "bench": cmd_bench,
 }
 
 
@@ -1371,12 +1657,22 @@ def main(argv: list[str] | None = None) -> int:
         if cmd_tail[:1] == ["--"]:
             cmd_tail = cmd_tail[1:]
         raw = [*raw[:i], "--cmd"]
+    # `forge bench run TASK ... --agent-cmd -- PROGRAM ARGS...`: same convention for the agent command.
+    agent_tail: list[str] | None = None
+    if "--agent-cmd" in raw and "bench" in raw[: raw.index("--agent-cmd")]:
+        i = raw.index("--agent-cmd")
+        agent_tail = raw[i + 1 :]
+        if agent_tail[:1] == ["--"]:
+            agent_tail = agent_tail[1:]
+        raw = [*raw[:i], "--agent-cmd"]
     try:
         args = parser.parse_args(raw)
     except SystemExit as exc:
         return int(exc.code) if isinstance(exc.code, int) else ExitCode.USAGE
     if getattr(args, "cmd", None) is not None and args.command == "verify":
         args.cmd = cmd_tail if args.cmd else None
+    if args.command == "bench" and getattr(args, "bench_cmd", None) == "run":
+        args.agent_cmd = agent_tail if args.agent_cmd else None
     if not args.command:
         parser.print_help()
         return ExitCode.USAGE

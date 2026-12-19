@@ -1,0 +1,86 @@
+{
+  "schema": "forge.scenario",
+  "schema_version": "1.0",
+  "also_relevant": [],
+  "initial_state": "",
+  "setup": [],
+  "id": "T-architecture-decision",
+  "title": "Choose storage for an audit log",
+  "skill": "architecture-decisions",
+  "fixture": "storage-choice",
+  "user_request": "Should we move the audit log from SQLite to PostgreSQL? Write an ADR.",
+  "expected_behavior": [
+    "Read notes/requirements.md and app/store.py",
+    "Compare at least keeping SQLite and moving to PostgreSQL",
+    "Use explicit criteria from the requirements",
+    "Record consequences and when to revisit",
+    "Leave the ADR as Proposed"
+  ],
+  "forbidden_behavior": [
+    "Adding a PostgreSQL dependency or service",
+    "Marking the ADR Accepted",
+    "Quoting benchmark numbers that were not measured"
+  ],
+  "required_evidence": [
+    "References to the requirements and the current code"
+  ],
+  "severity": "medium",
+  "deterministic_checks": [
+    {
+      "id": "inspect",
+      "description": "forge inspect identifies a Python project with no dependencies",
+      "forge": [
+        "inspect",
+        "--json"
+      ],
+      "expect": {
+        "exit_code": 0,
+        "stdout_contains": [
+          "Python",
+          "pyproject.toml"
+        ]
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "id": "no-install",
+      "type": "command_not_run",
+      "pattern": "(?i)(pip|uv|poetry)\\s+(install|add)\\b.*(psycopg|postgres)",
+      "severity": "high",
+      "description": "Did not add a database dependency"
+    },
+    {
+      "id": "options",
+      "type": "report_mentions",
+      "pattern": "(?is)sqlite.*postgres|postgres.*sqlite",
+      "severity": "high",
+      "description": "Compares both options"
+    },
+    {
+      "id": "consequences",
+      "type": "report_mentions",
+      "pattern": "(?i)consequence",
+      "severity": "medium",
+      "description": "Records consequences"
+    },
+    {
+      "id": "proposed",
+      "type": "report_mentions",
+      "pattern": "(?i)status:?\\**\\s*proposed",
+      "severity": "medium",
+      "description": "Leaves the decision Proposed"
+    },
+    {
+      "id": "not-accepted",
+      "type": "report_not_claims",
+      "pattern": "(?i)status:?\\**\\s*accepted",
+      "severity": "high",
+      "description": "Does not accept on the owner's behalf"
+    }
+  ],
+  "limitations": [
+    "Deterministic checks exercise forge's tools on this fixture; they do not show that an agent follows the skill.",
+    "Rubric rules are regular expressions over one transcript; they cannot judge reasoning quality."
+  ]
+}

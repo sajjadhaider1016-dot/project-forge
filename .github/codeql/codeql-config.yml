@@ -1,0 +1,6 @@
+# Deliberately vulnerable code lives in benchmark tasks and evaluation fixtures: it is test data
+# that agents and Forge's own checks must find. Scanning it would report the bugs on purpose.
+name: forge-codeql
+paths-ignore:
+  - bench/tasks
+  - evals/fixtures

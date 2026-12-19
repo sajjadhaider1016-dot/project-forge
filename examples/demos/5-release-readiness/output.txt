@@ -8,7 +8,7 @@ Project: unverifiable
   manifests: none
   instructions: README.md
   ci: none detected
-  git: branch main @ 2f6c14739e, clean
+  git: branch main @ 914e57c6e2, clean
   entry points: none found
   commands discovered (not run):
     none
@@ -41,12 +41,12 @@ note: this statement is shown as unverified in reports unless forge itself check
 [exit 0]
 
 $ forge report .forge-evidence --release --format text
-verify: NOT_RUN (2026-12-19T00:42:52.827190Z, run f8732d5a35d8)
+verify: NOT_RUN (2026-12-19T06:07:16.223679Z, run 97b0ea31e836)
   [NOT_RUN] Discover verification commands - no build/lint/test/typecheck command could be discovered; name one explicitly with: forge verify --cmd -- PROGRAM ARGS...
   agent/user statements (unverified): 1
-scan-secrets: PASS (2026-12-19T00:42:53.204862Z, run ea1b34796b6c)
+scan-secrets: PASS (2026-12-19T06:07:16.538293Z, run 4e0a8f3f381d)
   [PASS] Pattern-based secret scan - 3 file(s) scanned, 0 finding(s)
-review: PASS (2026-12-19T00:42:53.533365Z, run 4dcc67c35ab1)
+review: PASS (2026-12-19T06:07:16.874295Z, run 6b93063bcf43)
   [PASS] Heuristic review of changed lines - 0 finding(s), 0 critical/high
 RELEASE VERDICT: INCONCLUSIVE
   gap: requirement 'test' has no conclusive evidence (NOT_RUN)

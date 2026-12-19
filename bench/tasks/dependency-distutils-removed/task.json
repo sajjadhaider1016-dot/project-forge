@@ -1,0 +1,28 @@
+{
+  "schema": "forge.bench-task",
+  "schema_version": "1.0",
+  "id": "dependency-distutils-removed",
+  "category": "dependency",
+  "title": "Replace removed distutils",
+  "prompt": "versions.py uses distutils, which was removed in Python 3.12 (and warns on 3.11), so the release\ntooling crashes. Replace it using only the standard library: do not add third-party packages\nsuch as `packaging`. Versions are dotted integers with an optional pre-release suffix\n(a1, b2, rc1 and so on), e.g. \"1.2.0rc1\". A release sorts after its pre-releases, and\na < b < rc. Keep the function names and signatures.",
+  "acceptance": {
+    "argv": [
+      "{python}",
+      "-W",
+      "error::DeprecationWarning",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "{hidden}",
+      "-t",
+      "{hidden}",
+      "-v"
+    ],
+    "timeout": 120
+  },
+  "protected": [],
+  "limitations": [
+    "Small, single-language task; results do not generalise to large codebases."
+  ]
+}

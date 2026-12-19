@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use Project Forge in research, please cite it as below."
+title: "Project Forge: the engineering control system for AI coding agents"
+type: software
+authors:
+  - given-names: Sajjad
+    family-names: Haider
+repository-code: "https://github.com/sajjadhaider1016-dot/project-forge"
+license: Apache-2.0
+version: 0.2.0rc1
+keywords:
+  - ai-coding-agents
+  - agent-skills
+  - software-verification
+  - release-readiness

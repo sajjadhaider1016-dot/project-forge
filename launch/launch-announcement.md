@@ -6,9 +6,12 @@ failures were "unrelated".
 
 **Project Forge** is an open-source, local-first toolkit for that gap:
 
-- **12 engineering skills** in the open Agent Skills format: debugging, testing, code review,
-  security, CI/CD, deployment, documentation and release readiness, among others. They work with
-  Claude Code, Codex, Gemini CLI, Cursor and Copilot.
+- **15 engineering skills** in the open Agent Skills format: debugging, testing, code review,
+  security, dependency review, incident investigation, CI/CD, deployment and release readiness,
+  among others. They install into Claude Code, Codex, Gemini CLI, Cursor, Copilot and Windsurf.
+- **CI output** as JUnit, SARIF or GitHub annotations, and a GitHub Action (experimental).
+- **`forge bench`**, a benchmark harness for measuring an agent with and without the skills.
+  No real-agent results yet.
 - **`forge`, a small CLI** (Python standard library only) that runs the project's own checks under
   a strict execution policy and records the results as structured, redacted evidence.
 

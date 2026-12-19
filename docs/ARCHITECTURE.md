@@ -48,6 +48,9 @@ ruff, mypy) are optional extras.
 | `skills/validate.py` | Agent Skills spec checks + Forge quality and security lint. |
 | `skills/export.py` | Agent adapters: copy skills into documented discovery paths. |
 | `evals/` | Scenario schema/validation, fixture materialisation, deterministic checks, transcript grading. |
+| `evidence/ci_formats.py` | JUnit XML, SARIF 2.1.0 and GitHub annotation renderers for CI systems. |
+| `config.py` | Reads `forge.toml` / `[tool.forge]`. Untrusted input: can only select built-in check kinds, requirements and severities. |
+| `bench.py` | Agent benchmark: task validation, task repository preparation, hidden-test grading, agent adapter, summaries. Tasks ship as the `forge_bench` package (from `bench/`). |
 | `data/schemas/*.json` | Versioned JSON Schemas (evidence 1.0, scenario 1.0, transcript 1.0). |
 
 ## Data flow for a typical workflow
@@ -61,6 +64,9 @@ ruff, mypy) are optional extras.
    records its own conclusions, explicitly labelled.
 6. `forge report .forge/*.json --release --out RELEASE.md` — the report
    separates *Verified by Forge* from *Agent-reported (not verified)*.
+7. In CI, the same evidence is rendered as JUnit, SARIF or annotations
+   (`forge report --format junit|sarif|github`), or the bundled GitHub Action
+   (`action.yml`) runs steps 1, 3, 4 and 6 and fails the job on the verdict.
 
 ## Design decisions
 

@@ -3,8 +3,9 @@
 </p>
 
 <p align="center">
-  <strong>The evidence-driven engineering toolkit for AI coding agents.</strong><br>
-  Build, debug, test and ship software with evidence, not assumptions.
+  <strong>The engineering control system for AI coding agents.</strong><br>
+  Make AI-generated engineering work verifiable, repeatable and accountable.<br>
+  <sub>Created and founded by Sajjad Haider.</sub>
 </p>
 
 <p align="center">
@@ -15,10 +16,12 @@
   <img alt="Runtime dependencies: none" src="https://img.shields.io/badge/runtime%20dependencies-none-brightgreen.svg">
 </p>
 
-**What it is.** Twelve open [Agent Skills](https://github.com/agentskills/agentskills) that give
-coding agents (Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot) disciplined engineering
-procedures, plus `forge`, a small local CLI that actually runs the checks and records what happened
-as structured, redacted evidence.
+**What it is.** `forge`, a small local CLI that actually runs your project's checks and records
+what happened as structured, redacted evidence, plus fifteen open
+[Agent Skills](https://github.com/agentskills/agentskills) that give coding agents (Claude Code,
+Codex, Gemini CLI, Cursor, GitHub Copilot, Windsurf) disciplined engineering procedures. It plugs
+into CI as a GitHub Action or any pipeline, and ships a benchmark for measuring whether an agent
+really finishes engineering tasks.
 
 **The problem.** Agents say "all tests pass" when nothing ran, count skipped checks as success,
 "fix" failures that were already there, and paste secrets into reports. Reviewers are left
@@ -37,8 +40,8 @@ forge demo create B && cd api-regression     # a small API with a real regressio
 forge verify . --check test --execute        # FAIL: 2 passed, 1 failed, recorded as evidence
 ```
 
-> Status: 0.1.0, pre-release, not on PyPI yet. The skills have not yet been evaluated inside real
-> agents; see [what is and isn't tested](#tested-supported-experimental).
+> Status: 0.2.0, pre-release, not on PyPI yet. The benchmark harness is ready, but no real-agent
+> results have been published yet; see [what is and isn't tested](#tested-supported-experimental).
 
 ## Contents
 
@@ -46,26 +49,32 @@ forge verify . --check test --execute        # FAIL: 2 passed, 1 failed, recorde
 - [Install](#install)
 - [Quick start](#quick-start)
 - [Demos](#demos)
+- [Use it in CI](#use-it-in-ci)
+- [Benchmark: does it help agents?](#benchmark-does-it-help-agents)
 - [CLI](#cli)
+- [Configuration](#configuration)
+- [Supported ecosystems](#supported-ecosystems)
 - [Skills](#skills)
 - [Supported agents](#supported-agents)
 - [How it works](#how-it-works)
 - [Security](#security)
 - [Tested, supported, experimental](#tested-supported-experimental)
 - [How Forge compares](#how-forge-compares)
-- [Contributing](#contributing) · [Roadmap](#roadmap) · [License](#license)
+- [Contributing](#contributing) · [Roadmap](#roadmap) · [Founder and maintainer](#founder-and-maintainer) · [License](#license)
 
 ## What you get
 
 | | |
 |---|---|
-| **Engineering skills** | 12 agent-independent procedures: discovery, requirements, planning, development, systematic debugging, testing, code review, security, CI/CD, deployment, documentation, release readiness |
+| **Engineering skills** | 15 agent-independent procedures: discovery, requirements, architecture decisions, planning, development, systematic debugging, testing, code review, security, dependency review, CI/CD, deployment, incident investigation, documentation, release readiness |
 | **Safe verification** | `forge verify` plans by default and runs only with `--execute`; argv only, no shell; timeouts and output caps; deploy, publish, push and delete commands are refused |
 | **Regression attribution** | `forge verify --baseline HEAD` re-runs the tests on a snapshot of `HEAD` and separates new failures from pre-existing ones |
 | **Evidence** | Versioned JSON schema, Markdown/text reports, secrets redacted before anything is written; agent statements kept in a separate "not verified" section |
-| **Release verdict** | `READY` / `NOT_READY` / `INCONCLUSIVE`, computed only from recorded checks |
+| **Release verdict** | `READY` / `NOT_READY` / `INCONCLUSIVE`, computed only from recorded checks; requirements and blocking severity configurable in `forge.toml` |
+| **CI integration** | A GitHub Action, JUnit XML, SARIF for code scanning, GitHub annotations, exit codes for any CI |
 | **Review and security** | Heuristic diff review with `file:line` evidence and fixes; a secret scanner that never prints values |
-| **Evaluations** | 17 scenarios on 16 practice repositories, 32 deterministic checks, a grader for recorded agent transcripts |
+| **Evaluations** | 20 scenarios on 19 practice repositories, 37 deterministic checks, a grader for recorded agent transcripts |
+| **Benchmark** | 10 engineering tasks with hidden acceptance tests; run any agent with and without Forge and compare outcomes |
 
 What it is **not**: an AI agent, a chatbot, a replacement for developers, a sandbox, or a complete
 security audit. See [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md).
@@ -80,12 +89,15 @@ Python 3.11 or newer.
 | Windows PowerShell | `py -3 -m venv .venv; .venv\Scripts\Activate.ps1; pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git` |
 | From a clone | `git clone https://github.com/sajjadhaider1016-dot/project-forge.git; cd project-forge; pip install .` |
 
+The commands `forge`, `forgecheck` and `project-forge` are the same program; use `forgecheck` if
+another `forge` (Foundry, ForgeCode) is on your `PATH`. On PyPI the package will be `forgecheck`.
+
 Then check the install and give the skills to your agent:
 
 ```bash
 forge doctor                                  # Python, git, schemas, bundled skills
 cd /path/to/your/project
-forge skills export --agent claude-code       # or codex, gemini-cli, cursor, github-copilot
+forge skills export --agent claude-code       # or codex, gemini-cli, cursor, github-copilot, windsurf
 ```
 
 Details, uninstall and troubleshooting: [docs/INSTALLATION.md](docs/INSTALLATION.md).
@@ -128,6 +140,50 @@ verify: unrelated-failure
 overall: [FAIL]
 ```
 
+## Use it in CI
+
+The repository is also a GitHub Action. On a pull request it runs the discovered checks (with
+`baseline: "true"` it also tells new failures from old ones), scans for secrets, reviews the diff,
+writes a job summary, annotations, JUnit XML and SARIF, and fails only on `NOT_READY` by default:
+
+```yaml
+- uses: sajjadhaider1016-dot/project-forge@<COMMIT-SHA>   # pin a reviewed commit
+  with:
+    checks: test,lint
+    baseline: "true"
+```
+
+Without the action, any CI can call the CLI and use its exit codes:
+
+```bash
+forge report evidence --release --format junit --out forge-junit.xml   # test view in CI
+forge report evidence --format sarif --out forge.sarif                 # code scanning
+forge report evidence --release --format github                        # PR annotations
+```
+
+Ready-to-copy workflows for GitHub (including SARIF upload) and GitLab: [examples/ci/](examples/ci/).
+Guide: [docs/CI-INTEGRATION.md](docs/CI-INTEGRATION.md).
+
+## Benchmark: does it help agents?
+
+Skill collections often claim to make agents better without measuring it. `forge bench` measures
+outcomes: each task is a small repository with **hidden acceptance tests** that are copied in only
+after the agent finishes. A run passes only if those tests pass **and** the files the task
+protects (usually the existing tests) are unchanged.
+
+```bash
+forge bench list          # 10 tasks: bug fix, feature, regression, test writing, security, ...
+forge bench selftest      # proves each task is valid: the start fails, the reference solution passes
+forge bench run bug-fix-discount --agent my-agent --repeat 5 --execute --results-dir results \
+    --agent-cmd -- my-agent-cli {prompt}
+forge bench run bug-fix-discount --agent my-agent --repeat 5 --execute --results-dir results \
+    --with-forge claude-code --agent-cmd -- my-agent-cli {prompt}
+forge bench summarize results   # pass rate per condition, shown only with 3+ runs
+```
+
+**No real-agent results are published yet.** Running agents costs API credits, so none have been
+run; the harness, methodology and manual-run process are ready: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+
 ## CLI
 
 | Command | Purpose |
@@ -140,13 +196,53 @@ overall: [FAIL]
 | `forge scan secrets`, `forge redact` | Find secrets without printing them; redact files or stdin |
 | `forge tests collect` | Normalise JUnit XML, TAP and runner summaries |
 | `forge probe http`, `dns`, `tls` | Post-deployment checks against targets you name |
-| `forge note`, `forge report` | Record labelled agent statements; render reports and the release verdict |
+| `forge note`, `forge report` | Record labelled agent statements; render reports (Markdown, text, JSON, JUnit, SARIF, GitHub annotations) and the release verdict |
 | `forge skills list`, `validate`, `export` | Validate skills (with injection lint) and install them for an agent |
 | `forge demo list`, `create` | Create practice repositories |
 | `forge eval list`, `validate`, `run`, `grade` | Run evaluation scenarios; grade agent transcripts |
+| `forge bench list`, `selftest`, `run`, `prepare`, `grade`, `summarize` | Outcome benchmark for agents, with and without Forge |
 
 Every command supports `--json`. Exit codes: `0` PASS, `1` FAIL, `2` usage, `3` ERROR,
 `4` INCONCLUSIVE/NOT_RUN, `5` blocked by policy. Full reference: [docs/CLI-REFERENCE.md](docs/CLI-REFERENCE.md).
+
+## Configuration
+
+Optional. Put a `forge.toml` in the project (or `[tool.forge]` in `pyproject.toml`):
+
+```toml
+[release]
+require = ["test", "lint", "secrets", "review"]   # what must be PASS for READY
+block_on = "high"                                 # findings at this severity or worse block
+
+[verify]
+checks = ["test", "lint"]                         # what `forge verify` runs by default
+```
+
+Configuration can only choose among built-in behaviour; it can never add a command to run. The
+effective policy and where it came from are printed in every release report, so a weakened gate is
+visible. Reference: [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
+## Supported ecosystems
+
+Forge discovers checks from each ecosystem's own conventions and says so when it cannot.
+
+| Ecosystem | Test | Build | Lint / typecheck |
+|---|---|---|---|
+| Python | pytest, unittest | `compileall` (syntax only) | ruff, mypy (when configured) |
+| JavaScript / TypeScript (React, Next.js, Vue, Angular, ...) | npm / pnpm / yarn / bun scripts | scripts | scripts, `tsc --noEmit` |
+| Go | `go test ./...` | `go build ./...` | `go vet ./...` |
+| Rust | `cargo test` | `cargo build` | `cargo clippy` |
+| Java / Kotlin | Maven, Gradle (wrappers preferred) | | |
+| C# / .NET | `dotnet test` | `dotnet build` | |
+| C / C++ | `ctest` (configured CMake builds), `make test` | `cmake --build`, `make build` | |
+| Ruby | RSpec, minitest via rake | | |
+| PHP | PHPUnit, `composer test` | | |
+| Swift | `swift test` | `swift build` | |
+| Dart / Flutter | `dart test`, `flutter test` | | `dart analyze`, `flutter analyze` |
+| Terraform, Helm | | | `terraform fmt -check`, `helm lint` |
+
+Command discovery for every row is covered by unit tests; only Python commands are executed end to
+end in Forge's own CI. Details: [docs/ECOSYSTEMS.md](docs/ECOSYSTEMS.md).
 
 ## Skills
 
@@ -154,14 +250,17 @@ Every command supports `--json`. Exit codes: `0` PASS, `1` FAIL, `2` usage, `3` 
 |---|---|
 | [`project-discovery`](skills/project-discovery/SKILL.md) | Map an unfamiliar repository with evidence for every claim |
 | [`requirements-engineering`](skills/requirements-engineering/SKILL.md) | Turn a vague request into testable requirements |
+| [`architecture-decisions`](skills/architecture-decisions/SKILL.md) | Compare real options against explicit criteria and record an ADR |
 | [`implementation-planning`](skills/implementation-planning/SKILL.md) | Write small ordered plans naming files, tests and verification commands |
 | [`software-development`](skills/software-development/SKILL.md) | Change code in the project's own style without touching user work |
 | [`systematic-debugging`](skills/systematic-debugging/SKILL.md) | Reproduce → hypotheses → root cause → minimal fix → regression test |
 | [`test-engineering`](skills/test-engineering/SKILL.md) | Discover the real test tooling first, then write tests |
 | [`code-review`](skills/code-review/SKILL.md) | Report findings with severity, `file:line`, evidence and remediation |
 | [`security-engineering`](skills/security-engineering/SKILL.md) | Defensive review: secrets, auth, injection, dependencies, configuration |
+| [`dependency-review`](skills/dependency-review/SKILL.md) | Lockfiles, unpinned and git dependencies, install hooks, committed secrets files |
 | [`ci-cd-engineering`](skills/ci-cd-engineering/SKILL.md) | Inspect and fix pipelines across CI providers |
 | [`deployment-engineering`](skills/deployment-engineering/SKILL.md) | Prepare and verify deployments; never deploy unasked |
+| [`incident-investigation`](skills/incident-investigation/SKILL.md) | Timeline from logs and changes, trigger versus root cause, blameless report |
 | [`documentation-engineering`](skills/documentation-engineering/SKILL.md) | Check docs against the real commands and interfaces |
 | [`release-readiness`](skills/release-readiness/SKILL.md) | Give an evidence-based READY / NOT_READY / INCONCLUSIVE verdict |
 
@@ -180,6 +279,8 @@ documents. The ecosystem installer should also work (`npx skills add sajjadhaide
 | Gemini CLI | `.gemini/skills/` | Experimental: export tested, agent behaviour not yet evaluated |
 | Cursor | `.cursor/skills/` | Experimental: export tested, agent behaviour not yet evaluated |
 | GitHub Copilot | `.github/skills/` | Experimental: export tested, agent behaviour not yet evaluated |
+| Windsurf / Devin Desktop | `.windsurf/skills/` | Experimental: export tested, agent behaviour not yet evaluated |
+| Continue and other clients | `.agents/skills/` via `--agent universal` | Unverified: depends on the client reading `.agents/skills` |
 
 Sources and differences: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
@@ -196,6 +297,8 @@ Sources and differences: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
                        forge note (agent claims: kept separate, never affect the verdict)
 ```
 
+Which stages a task needs, from a docs fix to a release: [docs/WORKFLOW.md](docs/WORKFLOW.md).
+Evidence fields: [docs/EVIDENCE-SCHEMA.md](docs/EVIDENCE-SCHEMA.md).
 Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What counts as verified:
 [docs/VERIFICATION-METHODOLOGY.md](docs/VERIFICATION-METHODOLOGY.md).
 
@@ -221,8 +324,11 @@ What is guaranteed and what is not: [docs/SECURITY-GUARANTEES.md](docs/SECURITY-
 | CLI on a real Windows 11 PC (Python 3.14) | **Tested** once, 2026-12-19 | [implementation report](docs/IMPLEMENTATION-REPORT.md) |
 | Clean wheel install | **Tested** in CI | `clean-install` job |
 | Skill validity, evaluation scenarios, demos | **Tested** in CI | skills and documentation workflows |
-| Skills export layout for 5 agents | **Tested** | `tests/test_skills.py` |
-| Skills improving real agent behaviour | **Not yet tested** | [docs/EVALUATIONS.md](docs/EVALUATIONS.md) |
+| Skills export layout for 6 agents | **Tested** | `tests/test_skills.py` |
+| GitHub Action (READY and NOT_READY paths) | **Tested** locally; CI job on Linux and Windows | [action workflow](.github/workflows/action.yml) |
+| Benchmark tasks are valid (start fails, reference passes) | **Tested** in CI | `forge bench selftest` |
+| Command discovery for 12 ecosystems | **Tested** (discovery only) | `tests/test_ecosystems.py` |
+| Skills improving real agent behaviour | **Not yet measured** | [docs/BENCHMARKS.md](docs/BENCHMARKS.md) |
 | `npx skills add` installation | **Untested** | |
 | PyPI package | **Planned** | [ROADMAP.md](ROADMAP.md) |
 
@@ -243,11 +349,25 @@ scenario, or a recorded transcript of a real agent run. Start with
 [CONTRIBUTING.md](CONTRIBUTING.md) and the [contributor roadmap](docs/CONTRIBUTOR-ROADMAP.md).
 Questions go to [SUPPORT.md](SUPPORT.md). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
+Tutorials for common tasks are in [docs/tutorials](docs/tutorials/README.md); a static project
+page lives in [`site/`](site/index.html).
+
 ## Roadmap
 
-Next: real-agent evaluations, a decision on the name (it collides with Foundry's `forge`), a PyPI
-release and native plugin packaging. Full list: [ROADMAP.md](ROADMAP.md).
+Next: published real-agent benchmark results, a PyPI release as `forgecheck` (see
+[docs/NAME-EVALUATION.md](docs/NAME-EVALUATION.md)) and native
+plugin packaging. Full list: [ROADMAP.md](ROADMAP.md).
+
+## Founder and maintainer
+
+Project Forge was created and founded by **Sajjad Haider**
+([@sajjadhaider1016-dot](https://github.com/sajjadhaider1016-dot)), who leads its development,
+owns the repository and maintains it. He sets the product direction: an engineering control system
+that makes AI-generated work verifiable instead of taken on trust.
+
+Contributions are welcome and credited in the [changelog](CHANGELOG.md) and the GitHub
+contributor list. See [MAINTAINERS.md](MAINTAINERS.md) for how decisions are made.
 
 ## License
 
-[Apache License 2.0](LICENSE). Copyright 2026 sajjad ([@sajjadhaider1016-dot](https://github.com/sajjadhaider1016-dot)).
+[Apache License 2.0](LICENSE). Copyright 2026 Sajjad Haider.

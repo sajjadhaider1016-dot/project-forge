@@ -141,3 +141,58 @@ def test_healthcheck_against_local_server(status, expected):
             "5",
         )
     assert r.returncode == expected, r.stdout + r.stderr
+
+
+def test_dep_inventory_flags_supply_chain_risks(tmp_path):
+    (tmp_path / "package.json").write_text(
+        json.dumps(
+            {
+                "dependencies": {"x": "git+https://example.invalid/x.git#main", "y": "*", "z": "^1.2.0"},
+                "scripts": {"postinstall": "node setup.js"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / ".env").write_text("API_TOKEN=do-not-print-me\n", encoding="utf-8")
+    (tmp_path / ".env.example").write_text("API_TOKEN=\n", encoding="utf-8")
+    r = run_script("dependency-review/scripts/dep_inventory.py", str(tmp_path))
+    assert r.returncode == 1
+    data = json.loads(r.stdout)
+    messages = " ".join(f["message"] for f in data["flags"])
+    assert "non-registry source" in messages and "unbounded range" in messages
+    assert "postinstall" in messages and "no lockfile" in messages
+    assert data["secret_bearing_files"] == [".env"]
+    assert "do-not-print-me" not in r.stdout
+    assert "z" not in {m.split()[0] for m in messages.split(";")}
+
+
+def test_dep_inventory_clean_project(tmp_path):
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "x"\ndependencies = ["requests==2.32.0"]\n')
+    (tmp_path / "uv.lock").write_text("")
+    r = run_script("dependency-review/scripts/dep_inventory.py", str(tmp_path))
+    assert r.returncode == 0, r.stdout
+    assert json.loads(r.stdout)["flags"] == []
+
+
+def test_log_timeline_orders_converts_and_masks(tmp_path):
+    a = tmp_path / "a.log"
+    b = tmp_path / "b.log"
+    a.write_text("2026-12-19T14:02:11Z ERROR db password=hunter2\nnot a timestamp\n", encoding="utf-8")
+    b.write_text(
+        "2026-12-19 14:00:03,120 INFO deploy a1b2c3\n2026-12-19T15:00:00+01:00 WARN slow\n"
+        "2026-12-19T09:00:00Z INFO early\n",
+        encoding="utf-8",
+    )
+    r = run_script("incident-investigation/scripts/log_timeline.py", "--since", "2026-12-19T13:00:00Z", str(a), str(b))
+    assert r.returncode == 0, r.stdout
+    data = json.loads(r.stdout)
+    assert [e["source"] for e in data["events"]] == ["b.log:2", "b.log:1", "a.log:1"]
+    assert "hunter2" not in r.stdout and data["values_masked"] == 1
+    assert data["lines_without_timestamp"] == 1
+
+
+def test_log_timeline_bad_input(tmp_path):
+    r = run_script("incident-investigation/scripts/log_timeline.py", str(tmp_path / "missing.log"))
+    assert r.returncode == 2
+    r = run_script("incident-investigation/scripts/log_timeline.py", "--since", "yesterday", str(tmp_path))
+    assert r.returncode == 2

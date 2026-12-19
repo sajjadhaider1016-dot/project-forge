@@ -1,0 +1,72 @@
+name: github-action
+
+# Runs this repository's own composite action (action.yml) against two small generated projects,
+# one that should be READY and one that should be NOT_READY, on Linux and Windows.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    name: action selftest (${{ matrix.os }}, ${{ matrix.case }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        case: [passing, failing]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Create a two-commit sample project
+        shell: bash
+        env:
+          CASE: ${{ matrix.case }}
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet pytest
+          mkdir sample && cd sample
+          git init -q -b main
+          git config user.name ci && git config user.email ci@example.invalid
+          printf '[project]\nname = "sample"\nversion = "0"\n[tool.pytest.ini_options]\n' > pyproject.toml
+          mkdir tests
+          printf 'def add(a, b):\n    return a + b\n' > calc.py
+          printf 'from calc import add\n\n\ndef test_add():\n    assert add(1, 2) == 3\n' > tests/test_calc.py
+          git add -A && git commit -qm one
+          if [ "$CASE" = failing ]; then
+            printf 'def add(a, b):\n    return a + b + 1\n' > calc.py
+          else
+            printf '"""Calculator."""\n\n\ndef add(a, b):\n    return a + b\n' > calc.py
+          fi
+          printf 'from calc import add\n\n\ndef test_add():\n    assert add(1, 2) == 3\n\n\ndef test_zero():\n    assert add(0, 0) == 0\n' > tests/test_calc.py
+          git add -A && git commit -qm two
+      - id: forge
+        uses: ./
+        with:
+          path: sample
+          checks: test
+          base: HEAD~1
+          baseline: "true"
+          fail-on: never
+      - name: Check the verdict
+        shell: bash
+        env:
+          VERDICT: ${{ steps.forge.outputs.verdict }}
+          CASE: ${{ matrix.case }}
+          DIR: ${{ steps.forge.outputs.evidence-dir }}
+        run: |
+          set -euo pipefail
+          expected=READY
+          [ "$CASE" = failing ] && expected=NOT_READY
+          echo "verdict=$VERDICT expected=$expected"
+          test "$VERDICT" = "$expected"
+          for f in report.md junit.xml forge.sarif verify.json secrets.json review.json; do test -s "$DIR/$f"; done

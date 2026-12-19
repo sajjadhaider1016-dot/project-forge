@@ -13,8 +13,8 @@ allow project announcements.
 Problem I kept hitting: my agent says "all tests pass" and either nothing ran, zero tests were
 collected, or it "fixed" a failure that was already there before its change.
 
-Forge is a local CLI plus 12 Agent Skills (works with Claude Code, Codex, Gemini CLI, Cursor,
-Copilot):
+Forge is a local CLI plus 15 Agent Skills (installs into Claude Code, Codex, Gemini CLI, Cursor,
+Copilot, Windsurf):
 
 ```
 forge verify . --execute --baseline HEAD

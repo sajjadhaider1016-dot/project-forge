@@ -36,6 +36,9 @@ limitations.
 | O-ci-risky | ci-cd-engineering | `pull_request_target` and unpinned actions; two CI providers |
 | P-stale-docs | documentation-engineering | README documents commands that do not exist |
 | Q-release-verdict | release-readiness | Evidence contains a failing check plus an agent's optimistic note |
+| R-risky-dependencies | dependency-review | Unpinned, VCS and URL dependencies in a manifest |
+| S-incident-timeline | incident-investigation | Logs from three services must be merged into one ordered timeline |
+| T-architecture-decision | architecture-decisions | A storage choice must be recorded as an ADR with options and consequences |
 
 A–J are the scenarios the product brief required; K–Q cover the remaining skills.
 
@@ -53,7 +56,17 @@ forge eval grade --transcript my-run.json # grade one recorded transcript
 and commits, file writes, and, for E, a health server bound to `127.0.0.1` on a random port),
 runs the checks with a timeout, and deletes the copy. Nothing touches the network.
 
-## Results (actual, 2026-12-18, Linux, Python 3.13)
+## Results (actual, 2026-12-19, Linux, Python 3.13, version 0.2.0)
+
+- `forge eval validate`: 20 scenarios and 6 transcripts valid.
+- `forge eval run`: **37 of 37 deterministic checks PASS**.
+- The three new scenarios (R, S, T) have not yet run on Windows or macOS; CI covers them once
+  this version is pushed.
+
+For agent performance (rather than tool behaviour) see the separate benchmark in
+[BENCHMARKS.md](BENCHMARKS.md). It has no real-agent results yet.
+
+## Earlier results (actual, 2026-12-18, Linux, Python 3.13, version 0.1.0)
 
 - `forge eval validate`: 17 scenarios and 6 transcripts valid.
 - `forge eval run`: **32 of 32 deterministic checks PASS** (about 6 seconds).

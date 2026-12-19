@@ -70,17 +70,18 @@ written. It is **not** a sandbox: running a test suite runs that code.
 
 ## Skills that point at the tools
 
-The twelve skills (open Agent Skills format) are the procedural half: systematic debugging,
+The fifteen skills (open Agent Skills format) are the procedural half: systematic debugging,
 test engineering, code review, release readiness and so on. They tell the agent to reproduce
 before fixing, discover the project's real test tooling, attribute failures, and report what it
 could not verify. `forge skills export --agent claude-code` (or `codex`, `gemini-cli`, `cursor`,
-`github-copilot`) installs them where each agent looks.
+`github-copilot`, `windsurf`) installs them where each agent looks.
 
 ## What I don't know yet
 
 Whether the skills measurably improve real agents. The CLI is tested on Linux, Windows and macOS,
-and there are 17 evaluation scenarios with a transcript grader, but the only transcripts so far are
-hand-written examples. If you try a scenario with your agent, the repository explains how to record
-and grade the run. Bad results are as welcome as good ones.
+and there are 20 evaluation scenarios with a transcript grader, but the only transcripts so far are
+hand-written examples. There is also a benchmark (`forge bench`): ten small tasks graded by hidden
+tests, run with and without the skills. The harness works and is self-tested; I have not published
+real-agent numbers yet. If you run it with your agent, `docs/BENCHMARKS.md` explains how. Bad results are as welcome as good ones.
 
 Repository: https://github.com/sajjadhaider1016-dot/project-forge (Apache-2.0)

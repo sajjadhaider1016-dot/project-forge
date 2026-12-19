@@ -6,7 +6,7 @@ Add `--json` to any command to see the full structured result.
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | `forge: command not found` / not recognised | Virtual environment not activated, or scripts directory not on `PATH` | Activate the venv, or run `python -m forge ...` |
-| A different `forge` runs (e.g. Foundry) | Name collision on `PATH` | Use `project-forge` or `python -m forge` |
+| A different `forge` runs (e.g. Foundry) | Name collision on `PATH` | Use `forgecheck` or `python -m forge` |
 | `forge verify` exits 4 and says *planned only* | Dry run is the default | Add `--execute` after reviewing the plan |
 | A check is `NOT_RUN` with "requires --allow-repo-scripts" | The command comes from `package.json` scripts or a Makefile and would run repository code | Read the script; if you trust it, add `--allow-repo-scripts` |
 | Exit 5, "blocked by policy" | The command is destructive, publishes, deploys, installs or uses the network | Run it yourself if you intend to. `--allow-install` permits installers in `--cmd` |

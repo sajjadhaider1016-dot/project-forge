@@ -15,7 +15,7 @@ $ forge verify . --check test --check build --execute --evidence-out .forge-evid
 running: python -m unittest discover -s tests
 running: python -m compileall -q src
 verify: broken-build
-  [PASS] test: python -m unittest discover -s tests — exit 0 in 0.064s; 3 passed, 0 failed, 0 errors, 0 skipped
+  [PASS] test: python -m unittest discover -s tests — exit 0 in 0.065s; 3 passed, 0 failed, 0 errors, 0 skipped
   [PASS] build: python -m compileall -q src — exit 0 in 0.033s
 overall: [PASS]
 evidence written: .forge-evidence/verify.json
@@ -34,12 +34,12 @@ evidence written: .forge-evidence/secrets.json
 [exit 0]
 
 $ forge report .forge-evidence --release --require test,build,secrets,review --format text
-verify: PASS (2026-12-19T00:42:47.958231Z, run 3e82a1c7ef56)
-  [PASS] test: python -m unittest discover -s tests - exit 0 in 0.064s; 3 passed, 0 failed, 0 errors, 0 skipped
+verify: PASS (2026-12-19T06:07:11.325594Z, run f3f643d001cb)
+  [PASS] test: python -m unittest discover -s tests - exit 0 in 0.065s; 3 passed, 0 failed, 0 errors, 0 skipped
   [PASS] build: python -m compileall -q src - exit 0 in 0.033s
-review: PASS (2026-12-19T00:42:48.372733Z, run 8a30b492b752)
+review: PASS (2026-12-19T06:07:11.756010Z, run 3e092a83f51c)
   [PASS] Heuristic review of changed lines - 0 finding(s), 0 critical/high
-scan-secrets: PASS (2026-12-19T00:42:48.839300Z, run 2a54a2a57dbe)
+scan-secrets: PASS (2026-12-19T06:07:12.229729Z, run 1c7b024c7a43)
   [PASS] Pattern-based secret scan - 6 file(s) scanned, 0 finding(s)
 RELEASE VERDICT: READY
 [exit 0]
