@@ -7,12 +7,19 @@ Priorities are ordered. Nothing here is implemented yet unless it says so.
 1. **Run CI on Windows and macOS.** Done 2026-12-19; the first run passed on both.
 2. **Real agent evaluations.** Record transcripts for scenarios A–J with at least two agents,
    several runs each, with and without the skills; publish raw transcripts and counts.
-3. **Agent integration tests** for each agent in [COMPATIBILITY.md](COMPATIBILITY.md): confirm
+3. **Agent integration tests** for each agent in [COMPATIBILITY.md](docs/COMPATIBILITY.md): confirm
    discovery and activation, record versions.
 4. **Name.** "forge" collides with Foundry's `forge` binary and ForgeCode's `.forge/` directory.
    Decide on a distinct distribution and command name before the first public release.
 5. **Publishing** to PyPI and making the repository installable with `npx skills add`
    (needs the maintainer's decision and credentials).
+
+## Done in 0.1.x
+
+- Regression attribution: `forge verify --baseline REF` and `forge compare`.
+- `forge demo` practice repositories and five recorded demos.
+- CI split into tests (3 OS × Python 3.11–3.14), lint, security (adversarial tests, secret scan,
+  pip-audit, CodeQL), skills/evals and documentation workflows.
 
 ## Later
 

@@ -10,7 +10,7 @@ recorded on 2026-12-19. Nothing has been released or published to PyPI. Where so
 project-forge/
 ├── README.md  LICENSE (Apache-2.0)  CHANGELOG.md  CONTRIBUTING.md  CODE_OF_CONDUCT.md  SECURITY.md
 ├── pyproject.toml                  # package "project-forge"; commands forge, project-forge; no runtime deps
-├── .github/workflows/ci.yml        # Linux/Windows/macOS × py3.11/3.13 + clean wheel install
+├── .github/workflows/              # tests, lint, security, skill-validation, documentation (split after 0.1.0)
 ├── src/forge/
 │   ├── cli.py                      # all commands, exit codes
 │   ├── states.py                   # PASS/FAIL/INCONCLUSIVE/NOT_RUN/ERROR, aggregation, exit codes

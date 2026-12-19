@@ -86,6 +86,7 @@ def test_spans_do_not_overlap():
         '"aws-access-key-id": (re.compile(r"\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b"), "high"),',
         "- Tokens: signature verified, `alg` pinned.",
         "detects `password=`-style assignments",
+        "check out with `persist-credentials: false`, and never",
     ],
 )
 def test_code_and_prose_are_not_secrets(line):

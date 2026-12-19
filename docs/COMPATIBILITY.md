@@ -47,7 +47,7 @@ Sources:
 - **Cursor.** Cursor's skill documentation now redirects to the Grok Build documentation; the
   paths above come from that page.
 - **Native plugins.** Forge ships no Claude Code plugin, Codex plugin or Gemini extension
-  manifest. Those are on the [roadmap](ROADMAP.md).
+  manifest. Those are on the [roadmap](../ROADMAP.md).
 
 ## Installing with the `skills` CLI instead
 

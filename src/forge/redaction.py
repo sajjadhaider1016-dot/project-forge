@@ -107,7 +107,9 @@ class SecretMatch:
 
 
 def _is_placeholder(value: str) -> bool:
-    value = value.strip().strip("\"'")
+    if value.strip()[:1] in "([`":
+        return True  # inline code, tuples and lists are code, not literal secrets
+    value = value.strip().strip("\"'`")
     if _PLACEHOLDER.match(value):
         return True
     # Function calls, type subscripts, tuples/lists and inline code are code, not literal secrets.
