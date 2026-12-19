@@ -8,10 +8,10 @@ For GitHub Discussions (Announcements) when 0.2.0 is released. Not posted.
 
 Thanks to everyone who has tried Forge. 0.2.0 is about using it where decisions are made:
 
-- `forge report --format junit|sarif|github` so your CI shows Forge's results natively.
+- `forgecheck report --format junit|sarif|github` so your CI shows Forge's results natively.
 - An experimental GitHub Action that fails a pull request on `NOT_READY`.
 - `forge.toml` to set which checks a release needs.
-- `forge bench`, so we can measure agents with and without the skills instead of guessing.
+- `forgecheck bench`, so we can measure agents with and without the skills instead of guessing.
 
 One fix matters if you use pytest: passing `pytest -q` runs were reported `INCONCLUSIVE` in
 0.1.0. Please re-run.

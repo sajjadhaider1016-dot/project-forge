@@ -2,7 +2,7 @@
 
 Every Forge command that can write evidence (`--evidence-out FILE`) produces one JSON record that
 validates against `forge.evidence` 1.0 (`src/forge/data/schemas/evidence-1.0.json`). Validate any
-file with `forge validate FILE --kind evidence`. Records are written atomically (temporary file,
+file with `forgecheck validate FILE --kind evidence`. Records are written atomically (temporary file,
 then rename) and redacted before they touch disk.
 
 ## Top-level fields
@@ -46,8 +46,8 @@ then rename) and redacted before they touch disk.
 | Kind of statement | How it is recorded | Counts toward a release verdict? |
 |---|---|---|
 | Tool-verified fact | `checks`, `tests`, `findings`, and claims with `source: forge` | Yes |
-| Agent-reported statement | `forge note --source agent` | No |
-| Human-reported statement | `forge note --source user` | No |
+| Agent-reported statement | `forgecheck note --source agent` | No |
+| Human-reported statement | `forgecheck note --source user` | No |
 | Unverified assumption | any claim with `basis: assumption` or `hypothesis` | No |
 
 Reports render these in separate sections, so an agent's "all tests pass" can never appear next to

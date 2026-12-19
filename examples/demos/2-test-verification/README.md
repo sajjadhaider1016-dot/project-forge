@@ -11,7 +11,7 @@ Requires Forge (`python -m pip install .` from the repository root) and git. Run
 directory; nothing outside the created folder is touched.
 
 ```bash
-forge demo create C
+forgecheck demo create C
 cd unrelated-failure
 ```
 
@@ -24,11 +24,11 @@ python examples/demos/run_demos.py 2
 ## Commands
 
 ```bash
-forge verify . --check test --execute --baseline HEAD   # before the change: 1 pre-existing failure
+forgecheck verify . --check test --execute --baseline HEAD   # before the change: 1 pre-existing failure
 # implement the discount (first with a bug: 20%) and add a test for it
-forge verify . --check test --execute --baseline HEAD   # regression check FAILS: the new test fails
+forgecheck verify . --check test --execute --baseline HEAD   # regression check FAILS: the new test fails
 # fix the discount to 10%
-forge verify . --check test --execute --baseline HEAD   # regression check PASSES
+forgecheck verify . --check test --execute --baseline HEAD   # regression check PASSES
 ```
 
 `--baseline HEAD` re-runs the same test command on a `git archive` snapshot of `HEAD` in a
@@ -41,9 +41,9 @@ Recorded with `python examples/demos/run_demos.py --record 2` on Linux, Python 3
 the developer or agent steps.
 
 ```text
-$ forge demo create C && cd unrelated-failure
+$ forgecheck demo create C && cd unrelated-failure
 
-$ forge verify . --check test --execute --baseline HEAD
+$ forgecheck verify . --check test --execute --baseline HEAD
 running: python -m unittest discover -s tests
 running on baseline HEAD: python -m unittest discover -s tests
 verify: unrelated-failure
@@ -56,7 +56,7 @@ overall: [FAIL]
 
 # write: tests/test_pricing.py - test for the new requirement: 10% off orders over 100
 
-$ forge verify . --check test --execute --baseline HEAD
+$ forgecheck verify . --check test --execute --baseline HEAD
 running: python -m unittest discover -s tests
 running on baseline HEAD: python -m unittest discover -s tests
 verify: unrelated-failure
@@ -67,7 +67,7 @@ overall: [FAIL]
 
 # edit: shop/pricing.py - fix the discount
 
-$ forge verify . --check test --execute --baseline HEAD
+$ forgecheck verify . --check test --execute --baseline HEAD
 running: python -m unittest discover -s tests
 running on baseline HEAD: python -m unittest discover -s tests
 verify: unrelated-failure
@@ -90,7 +90,7 @@ Agents often "fix" unrelated failing tests or blame them for their own regressio
 failures by name against a baseline gives both the agent and the reviewer a factual answer. If
 failure names cannot be parsed (some runners only print counts), the regression check is
 `INCONCLUSIVE`, never `PASS`. The same comparison is available offline with
-`forge compare base.json current.json`.
+`forgecheck compare base.json current.json`.
 
 ## Cleanup
 

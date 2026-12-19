@@ -29,7 +29,7 @@ No targets are set yet: a target before a month of data would be a guess. Revisi
 | Repeat usage | Real usefulness | Voluntary reports in Discussions; repositories that commit `.forge-evidence/` or reference Forge in CI (public code search) | Only public, voluntary signals |
 | External contributors, merged PRs, issues resolved, time to first response | Community health | GitHub API | Public data |
 | Skills used | Which skills matter | Voluntary transcripts; issue/discussion mentions | Voluntary |
-| Evaluation results | Whether skills work | `forge eval grade` on recorded transcripts | Contributors choose what to publish |
+| Evaluation results | Whether skills work | `forgecheck eval grade` on recorded transcripts | Contributors choose what to publish |
 | Documentation engagement | Which docs help | GitHub traffic "popular content" | Aggregate |
 
 ## Not tracked

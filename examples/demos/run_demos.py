@@ -6,11 +6,11 @@ Usage:
     python examples/demos/run_demos.py --record   # also rewrite each demo's output.txt
     python examples/demos/run_demos.py 2          # run only demo 2
 
-Each demo runs in a fresh temporary directory created with `forge demo create`,
+Each demo runs in a fresh temporary directory created with `forgecheck demo create`,
 so nothing outside that directory is touched; the directory is deleted at the end.
 File edits are the "agent" or "developer" steps of the story and are printed as
 `# edit:` lines. Every forge command's exit code is checked against the value the
-demo documents; a mismatch makes this script exit 1. Requires forge on PATH
+demo documents; a mismatch makes this script exit 1. Requires forgecheck (or forge) on PATH
 (or FORGE_CMD, e.g. "python -m forge") and git.
 """
 
@@ -223,7 +223,7 @@ DEMOS: dict[str, dict] = {
 def forge_cmd() -> list[str]:
     if os.environ.get("FORGE_CMD"):
         return shlex.split(os.environ["FORGE_CMD"])
-    exe = shutil.which("forge")
+    exe = shutil.which("forgecheck") or shutil.which("forge")
     return [exe] if exe else [sys.executable, "-m", "forge"]
 
 
@@ -239,7 +239,7 @@ def run_demo(name: str, spec: dict, record: bool) -> bool:
             print(f"[{name}] setup failed: {res.stderr}", file=sys.stderr)
             return False
         repo = base / spec["repo"]
-        lines.append(f"$ forge demo create {spec['scenario']} && cd {spec['repo']}")
+        lines.append(f"$ forgecheck demo create {spec['scenario']} && cd {spec['repo']}")
         for step in spec["steps"]:
             if step[0] == "forge":
                 _, args, expected = step
@@ -254,13 +254,13 @@ def run_demo(name: str, spec: dict, record: bool) -> bool:
                 )
                 shown = " ".join(shlex.quote(a) for a in args)
                 lines.append("")
-                lines.append(f"$ forge {shown}")
+                lines.append(f"$ forgecheck {shown}")
                 text = (res.stdout + res.stderr).replace(str(repo), ".").replace(str(base), "..").rstrip()
                 lines.extend(text.splitlines())
                 lines.append(f"[exit {res.returncode}]")
                 if res.returncode != expected:
                     ok = False
-                    print(f"[{name}] forge {shown}: exit {res.returncode}, expected {expected}", file=sys.stderr)
+                    print(f"[{name}] forgecheck {shown}: exit {res.returncode}, expected {expected}", file=sys.stderr)
             elif step[0] == "edit":
                 _, rel, old, new, note = step
                 p = repo / rel

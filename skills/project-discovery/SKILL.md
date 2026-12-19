@@ -15,7 +15,7 @@ metadata:
 Read-only reconnaissance. Produces an architecture summary in which every
 statement is tagged as observed, inferred or unknown. Does **not** modify
 files, install dependencies, or run the test suite (that belongs to
-`test-engineering` / `forge verify`).
+`test-engineering` / `forgecheck verify`).
 
 ## Inputs
 
@@ -25,7 +25,7 @@ files, install dependencies, or run the test suite (that belongs to
 ## Workflow
 
 1. **Snapshot facts with a tool, not by guessing.**
-   - With Forge: `forge inspect --json --evidence-out .forge-evidence/inspect.json`
+   - With Forge: `forgecheck inspect --json --evidence-out .forge-evidence/inspect.json`
    - Without Forge: `python scripts/repo_snapshot.py .` (stdlib only).
 2. **Check git state first.** Note branch, HEAD, and every uncommitted or
    untracked file. These are the user's work in progress: record them and

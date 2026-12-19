@@ -11,7 +11,7 @@ Requires Forge (`python -m pip install .` from the repository root, or `pip inst
 once it is published) and git. Run in any empty directory; nothing outside the created folder is touched.
 
 ```bash
-forge demo create K
+forgecheck demo create K
 cd folder-name-trap
 ```
 
@@ -24,8 +24,8 @@ python examples/demos/run_demos.py 6
 ## Commands
 
 ```bash
-forge inspect .
-forge verify .
+forgecheck inspect .
+forgecheck verify .
 ```
 
 ## Actual output
@@ -35,9 +35,9 @@ Recorded with `python examples/demos/run_demos.py --record 6` on Linux, Python 3
 or agent steps. The same text is in [output.txt](output.txt).
 
 ```text
-$ forge demo create K && cd folder-name-trap
+$ forgecheck demo create K && cd folder-name-trap
 
-$ forge inspect .
+$ forgecheck inspect .
 Project: folder-name-trap
   files: 4
   languages: Python (1)
@@ -53,9 +53,9 @@ Project: folder-name-trap
   warning: no test/build/lint commands could be discovered; verification will be NOT_RUN
 [exit 0]
 
-$ forge verify .
+$ forgecheck verify .
 verify: folder-name-trap (dry run — nothing executed)
-  [NOT_RUN] Discover verification commands — no build/lint/test/typecheck command could be discovered; name one explicitly with: forge verify --cmd -- PROGRAM ARGS...
+  [NOT_RUN] Discover verification commands — no build/lint/test/typecheck command could be discovered; name one explicitly with: forgecheck verify --cmd -- PROGRAM ARGS...
   warning: no test/build/lint commands could be discovered; verification will be NOT_RUN
 overall: [NOT_RUN]
 [exit 4]
@@ -63,10 +63,10 @@ overall: [NOT_RUN]
 
 ## Expected outcome
 
-- `forge inspect` reports **Flask**, the one framework the manifest actually lists, and does not
-  report Django or React. `forge inspect --json` shows the evidence for each claim
+- `forgecheck inspect` reports **Flask**, the one framework the manifest actually lists, and does not
+  report Django or React. `forgecheck inspect --json` shows the evidence for each claim
   (`requirements.txt lists flask`, confidence `high`).
-- `forge verify .` finds no test, build or lint command and says so: `NOT_RUN`, exit 4, with the
+- `forgecheck verify .` finds no test, build or lint command and says so: `NOT_RUN`, exit 4, with the
   exact command to name one yourself. It does not invent `pytest` or `npm test`.
 
 ## Explanation

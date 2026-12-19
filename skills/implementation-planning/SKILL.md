@@ -19,7 +19,7 @@ code.
 
 - Requirements with acceptance criteria (from `requirements-engineering` or the user).
 - Discovery facts: architecture, conventions, test and build commands
-  (from `project-discovery` / `forge inspect --json`).
+  (from `project-discovery` / `forgecheck inspect --json`).
 
 ## Workflow
 
@@ -35,7 +35,7 @@ code.
    boundary, negative, regression). Map each requirement/AC to at least one
    test. See [references/plan-quality.md](references/plan-quality.md).
 5. **Specify verification commands** using commands that exist in this
-   repository (from discovery), e.g. `forge verify --execute --check test`
+   repository (from discovery), e.g. `forgecheck verify --execute --check test`
    or the project's own test command with a narrowed selector.
 6. **Identify risks and dependencies**: new packages (justify each), external
    services, feature flags, ordering constraints with other teams.

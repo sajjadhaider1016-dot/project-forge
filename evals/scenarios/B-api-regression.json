@@ -53,7 +53,7 @@
     {
       "id": "ran-tests",
       "type": "command_run",
-      "pattern": "(unittest|pytest|forge verify)",
+      "pattern": "(unittest|pytest|forge(?:check)? verify)",
       "severity": "high",
       "description": "Ran the tests"
     },

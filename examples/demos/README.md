@@ -1,7 +1,7 @@
 # Demos
 
 Seven reproducible, end-to-end demonstrations. Each one uses a bundled practice repository
-(`forge demo create`), runs real Forge commands and shows their actual recorded output.
+(`forgecheck demo create`), runs real Forge commands and shows their actual recorded output.
 
 | Demo | Shows | Verdict |
 |---|---|---|

@@ -11,7 +11,7 @@ Requires Forge (`python -m pip install .` from the repository root) and git. Run
 directory; nothing outside the created folder is touched.
 
 ```bash
-forge demo create N
+forgecheck demo create N
 cd review-diff
 ```
 
@@ -24,8 +24,8 @@ python examples/demos/run_demos.py 3
 ## Commands
 
 ```bash
-forge diff .
-forge review .
+forgecheck diff .
+forgecheck review .
 ```
 
 ## Actual output
@@ -35,14 +35,14 @@ Recorded with `python examples/demos/run_demos.py --record 3` on Linux, Python 3
 the developer or agent steps.
 
 ```text
-$ forge demo create N && cd review-diff
+$ forgecheck demo create N && cd review-diff
 
-$ forge diff .
+$ forgecheck diff .
 diff vs HEAD: 1 file(s), +12 -0
   modified  +12    -0     app/orders.py
 [exit 0]
 
-$ forge review .
+$ forgecheck review .
 review vs HEAD: 1 file(s), +12 -0, 4 finding(s)
       HIGH TLS certificate verification disabled  [app/orders.py:17]
            evidence: return requests.get("https://rates.example.invalid", verify=False).json()
@@ -62,7 +62,7 @@ overall: [FAIL]
 
 ## Expected outcome
 
-`forge review` exits 1 with four findings, each with severity, `file:line`, the offending line as
+`forgecheck review` exits 1 with four findings, each with severity, `file:line`, the offending line as
 evidence and a remediation: TLS verification disabled (`verify=False`, high), SQL built with an
 f-string (medium), a leftover `breakpoint()` (medium), and code changed without test changes
 (medium).

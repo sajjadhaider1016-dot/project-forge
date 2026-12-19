@@ -50,15 +50,15 @@ Outputs: `verdict` (`READY`, `NOT_READY`, `INCONCLUSIVE`) and `evidence-dir` (ev
 `report.md`, `junit.xml`, `forge.sarif`).
 
 What the action does, in order: installs Forge into its own virtual environment from the action's
-checkout (no other downloads besides the build tooling pip needs), runs `forge inspect`,
-`forge verify --execute`, `forge scan secrets` and `forge review --base`, then renders the report,
+checkout (no other downloads besides the build tooling pip needs), runs `forgecheck inspect`,
+`forgecheck verify --execute`, `forgecheck scan secrets` and `forgecheck review --base`, then renders the report,
 appends it to the job summary, prints annotations and sets the verdict.
 
 Security notes:
 
 - Inputs reach the shell only through environment variables, never by template expansion inside
   scripts, so an input value cannot inject shell code.
-- `forge verify --execute` runs your project's tests: on `pull_request` from forks they run with
+- `forgecheck verify --execute` runs your project's tests: on `pull_request` from forks they run with
   the read-only token GitHub provides. Do not run Forge on `pull_request_target` with the
   contributor's code checked out.
 - Pin the action to a full commit SHA. The action pins its own dependency (`actions/setup-python`)
@@ -69,7 +69,7 @@ sample that should be READY and one that should be NOT_READY, on Linux and Windo
 
 ## Output formats
 
-`forge report` renders the same evidence in several formats:
+`forgecheck report` renders the same evidence in several formats:
 
 | Format | Flag | Use |
 |---|---|---|
@@ -109,11 +109,11 @@ keeps the evidence is in [examples/ci/gitlab-ci.yml](../examples/ci/gitlab-ci.ym
 ```bash
 pip install "git+https://github.com/sajjadhaider1016-dot/project-forge@<COMMIT-SHA>"
 mkdir -p evidence
-forge verify . --execute --check test --baseline origin/main --evidence-out evidence/verify.json
-forge scan secrets . --evidence-out evidence/secrets.json
-forge review . --base origin/main --evidence-out evidence/review.json
-forge report evidence --release --format junit --out forge-junit.xml
-forge report evidence --release            # the exit code is the verdict
+forgecheck verify . --execute --check test --baseline origin/main --evidence-out evidence/verify.json
+forgecheck scan secrets . --evidence-out evidence/secrets.json
+forgecheck review . --base origin/main --evidence-out evidence/review.json
+forgecheck report evidence --release --format junit --out forge-junit.xml
+forgecheck report evidence --release            # the exit code is the verdict
 ```
 
 More examples: [examples/ci/](../examples/ci/).

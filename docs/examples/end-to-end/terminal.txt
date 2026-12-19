@@ -1,4 +1,4 @@
-$ forge verify . --check test --check build --execute --evidence-out .forge-evidence/verify.json
+$ forgecheck verify . --check test --check build --execute --evidence-out .forge-evidence/verify.json
 running: python -m unittest discover -s tests
 running: python -m compileall -q src
 verify: app
@@ -8,13 +8,13 @@ overall: [PASS]
 evidence written: .forge-evidence/verify.json
 exit=0
 
-$ forge scan secrets . --evidence-out .forge-evidence/secrets.json
+$ forgecheck scan secrets . --evidence-out .forge-evidence/secrets.json
 secret scan: 4 file(s) scanned
 overall: [PASS]
 evidence written: .forge-evidence/secrets.json
 exit=0
 
-$ forge review . --evidence-out .forge-evidence/review.json
+$ forgecheck review . --evidence-out .forge-evidence/review.json
 review vs HEAD: 1 file(s), +4 -6, 1 finding(s)
     MEDIUM Code changed without test changes  [(change set)]
            evidence: src/userapi/app.py
@@ -23,12 +23,12 @@ overall: [PASS]
 evidence written: .forge-evidence/review.json
 exit=0
 
-$ forge note .forge-evidence/review.json --source agent --basis hypothesis --text "No caller relies on the old 500 response."
+$ forgecheck note .forge-evidence/review.json --source agent --basis hypothesis --text "No caller relies on the old 500 response."
 recorded agent hypothesis: No caller relies on the old 500 response.
 note: this statement is shown as unverified in reports unless forge itself checked it
 exit=0
 
-$ forge report .forge-evidence --release --format text
+$ forgecheck report .forge-evidence --release --format text
 verify: PASS (2026-12-18T23:10:23.616480Z, run cc5b647ae2b8)
   [PASS] test: python -m unittest discover -s tests - exit 0 in 0.064s; 3 passed, 0 failed, 0 errors, 0 skipped
   [PASS] build: python -m compileall -q src - exit 0 in 0.033s

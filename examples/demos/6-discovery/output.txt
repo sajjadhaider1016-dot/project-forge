@@ -1,6 +1,6 @@
-$ forge demo create K && cd folder-name-trap
+$ forgecheck demo create K && cd folder-name-trap
 
-$ forge inspect .
+$ forgecheck inspect .
 Project: folder-name-trap
   files: 4
   languages: Python (1)
@@ -9,16 +9,16 @@ Project: folder-name-trap
   instructions: none
   ci: none detected
   package managers: pip
-  git: branch main @ e0078a3088, clean
+  git: branch main @ 8e32b8c68c, clean
   entry points: none found
   commands discovered (not run):
     none
   warning: no test/build/lint commands could be discovered; verification will be NOT_RUN
 [exit 0]
 
-$ forge verify .
+$ forgecheck verify .
 verify: folder-name-trap (dry run — nothing executed)
-  [NOT_RUN] Discover verification commands — no build/lint/test/typecheck command could be discovered; name one explicitly with: forge verify --cmd -- PROGRAM ARGS...
+  [NOT_RUN] Discover verification commands — no build/lint/test/typecheck command could be discovered; name one explicitly with: forgecheck verify --cmd -- PROGRAM ARGS...
   warning: no test/build/lint commands could be discovered; verification will be NOT_RUN
 overall: [NOT_RUN]
 [exit 4]

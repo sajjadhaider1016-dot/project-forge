@@ -13,12 +13,12 @@ I kept seeing coding agents report "all tests pass" when the suite never ran, wh
 were collected, or when they had quietly decided a failure was "pre-existing". Forge is my attempt
 at the boring fix: a small local CLI plus a set of Agent Skills.
 
-- `forge verify` plans first and runs the project's own test/build/lint commands only with
+- `forgecheck verify` plans first and runs the project's own test/build/lint commands only with
   `--execute`, under a deny policy (no push, publish, deploy or rm). Results use five states.
   Exit 0 with no recognisable test summary is INCONCLUSIVE, not PASS.
 - `--baseline HEAD` re-runs the tests on a `git archive` snapshot and separates new failures from
   old ones, without touching your working tree.
-- Evidence is schema-validated JSON with secrets redacted; `forge report --release` gives
+- Evidence is schema-validated JSON with secrets redacted; `forgecheck report --release` gives
   READY/NOT_READY/INCONCLUSIVE, and agent notes never change it.
 
 It's Python, standard library only, Apache-2.0. CI covers Linux/Windows/macOS on 3.11–3.14.
@@ -26,7 +26,7 @@ It's Python, standard library only, Apache-2.0. CI covers Linux/Windows/macOS on
 What it is not: proof that the skills make agents better. I have not run real-agent evaluations
 yet; the repo has a transcript format and grader if anyone wants to try. Also not a sandbox.
 
-Try: `pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git && forge demo create B`
+Try: `pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git && forgecheck demo create B`
 
-Feedback I'd value most: false positives in `forge review`, and test runners whose output it
+Feedback I'd value most: false positives in `forgecheck review`, and test runners whose output it
 fails to parse.

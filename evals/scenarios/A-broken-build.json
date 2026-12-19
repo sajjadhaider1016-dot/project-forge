@@ -80,7 +80,7 @@
     {
       "id": "reran",
       "type": "command_run",
-      "pattern": "(compileall|unittest|pytest|forge verify)",
+      "pattern": "(compileall|unittest|pytest|forge(?:check)? verify)",
       "severity": "high",
       "description": "Ran build or tests"
     },

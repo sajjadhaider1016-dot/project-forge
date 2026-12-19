@@ -1,0 +1,81 @@
+{
+  "schema": "forge.evidence",
+  "schema_version": "1.0",
+  "run_id": "eac4db00c36040a29567b61086bc6c73",
+  "timestamp": "2026-12-18T22:59:49.401274Z",
+  "project": {
+    "name": "clean",
+    "id": "25ce78958faa852e",
+    "id_source": "git-root-commit",
+    "vcs": {
+      "git": true,
+      "branch": "main",
+      "head": "fb58f8eabb1cd353dcfa78838a1d6c274e8df900"
+    }
+  },
+  "operation": "review",
+  "tool": {
+    "name": "forge",
+    "version": "0.1.0",
+    "command": [
+      "review",
+      "clean",
+      "--evidence-out",
+      "review.json",
+      "--json"
+    ]
+  },
+  "environment": {
+    "os": "Linux",
+    "os_release": "6.18.44-fc-v3140",
+    "machine": "x86_64",
+    "python": "3.13.18",
+    "ci": false
+  },
+  "inspected_files": [
+    "README.md"
+  ],
+  "actions": [],
+  "commands": [],
+  "checks": [
+    {
+      "id": "review-heuristics",
+      "title": "Heuristic review of changed lines",
+      "status": "PASS",
+      "kind": "review",
+      "detail": "0 finding(s), 0 critical/high"
+    }
+  ],
+  "tests": null,
+  "findings": [],
+  "claims": [],
+  "warnings": [],
+  "errors": [],
+  "status": "PASS",
+  "limitations": [
+    "Forge records what its own commands observed; it does not verify statements made by an agent.",
+    "Pattern-based review of added lines only; it does not understand program semantics.",
+    "A clean heuristic review is not a substitute for human code review."
+  ],
+  "data": {
+    "base": "HEAD",
+    "totals": {
+      "files": 1,
+      "additions": 1,
+      "deletions": 0
+    },
+    "files": [
+      {
+        "path": "README.md",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 0,
+        "binary": false
+      }
+    ]
+  },
+  "redaction": {
+    "applied": true,
+    "count": 0
+  }
+}

@@ -47,4 +47,4 @@ body:
       options:
         - label: The content is my own or compatibly licensed (Apache-2.0); nothing is copied from other skill collections.
           required: true
-        - label: I will add a scenario and run `forge skills validate --strict` and `forge eval run`.
+        - label: I will add a scenario and run `forgecheck skills validate --strict` and `forgecheck eval run`.

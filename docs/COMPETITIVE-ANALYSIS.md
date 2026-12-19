@@ -32,7 +32,7 @@ cited above; features not described there are marked "–" and may exist.
 | Execution policy (dry-run default, deny list, timeouts) | – | – | – | ◐ ("bounded checks") | ✔ |
 | Skill behaviour evaluations | ✔ (Quorum harness, separate repo) | – | ✔ (eval cases) | ✔ (fault-injection lab) | ✔ (scenarios + transcript grader) |
 | Cross-agent distribution | ✔ (native plugins, many hosts) | ✔ | ✔ (via `npx skills`) | ✔ | ◐ (`npx skills` + offline exporter for 5 agents) |
-| Release go/no-go skill | ◐ (finishing branch) | ✔ (`/ship`) | ✔ | ✔ | ✔ + `forge report --release` |
+| Release go/no-go skill | ◐ (finishing branch) | ✔ (`/ship`) | ✔ | ✔ | ✔ + `forgecheck report --release` |
 
 ## 3. Integration approaches observed
 

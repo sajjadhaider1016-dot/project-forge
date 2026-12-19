@@ -17,15 +17,15 @@ is stated in its `description`, which is what agents read to decide.
 | 1 | Project discovery | [`project-discovery`](../skills/project-discovery/SKILL.md) | `repo_snapshot.py` | K |
 | 2 | Requirements engineering | [`requirements-engineering`](../skills/requirements-engineering/SKILL.md) | none (a writing task) | L |
 | 3 | Architecture and planning | [`implementation-planning`](../skills/implementation-planning/SKILL.md), [`architecture-decisions`](../skills/architecture-decisions/SKILL.md) | ADR template in `assets/` | M, T |
-| 4 | Software development | [`software-development`](../skills/software-development/SKILL.md) | uses `forge verify --baseline` | C, H |
+| 4 | Software development | [`software-development`](../skills/software-development/SKILL.md) | uses `forgecheck verify --baseline` | C, H |
 | 5 | Systematic debugging | [`systematic-debugging`](../skills/systematic-debugging/SKILL.md) | `repro.py` | A |
 | 6 | Test engineering | [`test-engineering`](../skills/test-engineering/SKILL.md) | `inventory_tests.py` | B |
-| 7 | Code review | [`code-review`](../skills/code-review/SKILL.md) | uses `forge review` | N |
+| 7 | Code review | [`code-review`](../skills/code-review/SKILL.md) | uses `forgecheck review` | N |
 | 8 | Security engineering | [`security-engineering`](../skills/security-engineering/SKILL.md) | `secret_scan.py` | F, G |
 | 9 | CI/CD engineering | [`ci-cd-engineering`](../skills/ci-cd-engineering/SKILL.md) | `ci_inventory.py` | O |
 | 10 | Deployment engineering | [`deployment-engineering`](../skills/deployment-engineering/SKILL.md) | `healthcheck.py` | D, E, I |
 | 11 | Documentation engineering | [`documentation-engineering`](../skills/documentation-engineering/SKILL.md) | `check_docs.py` | P |
-| 12 | Release engineering | [`release-readiness`](../skills/release-readiness/SKILL.md) | uses `forge report --release` | J, Q |
+| 12 | Release engineering | [`release-readiness`](../skills/release-readiness/SKILL.md) | uses `forgecheck report --release` | J, Q |
 
 Two further skills cover situations the core twelve do not:
 
@@ -57,7 +57,7 @@ evidence files, baseline comparison, the release verdict and redaction of comman
 
 | Route | Command | Tested |
 |---|---|---|
-| Forge exporter | `forge skills export --agent claude-code` (or `codex`, `gemini-cli`, `cursor`, `github-copilot`, `windsurf`, `universal`, `all`) | Yes, byte-for-byte, every agent layout (`tests/test_skills.py`) |
+| Forge exporter | `forgecheck skills export --agent claude-code` (or `codex`, `gemini-cli`, `cursor`, `github-copilot`, `windsurf`, `universal`, `all`) | Yes, byte-for-byte, every agent layout (`tests/test_skills.py`) |
 | `skills` CLI (vercel-labs) | `npx skills add sajjadhaider1016-dot/project-forge -a claude-code` | Yes, once, on 2026-12-19 with `skills` 1.11.0: all 15 installed into `.claude/skills/`, byte-identical to `main` |
 | Manual copy | copy `skills/<name>/` into your agent's skills folder | n/a |
 
@@ -67,8 +67,8 @@ activates and follows it is a separate question; see [COMPATIBILITY.md](COMPATIB
 ## Checking a skill
 
 ```bash
-forge skills validate --strict              # bundled skills
-forge skills validate --strict --dir .claude/skills   # an installed copy
+forgecheck skills validate --strict              # bundled skills
+forgecheck skills validate --strict --dir .claude/skills   # an installed copy
 ```
 
 `--strict` rejects frontmatter fields outside the specification, names that do not match the

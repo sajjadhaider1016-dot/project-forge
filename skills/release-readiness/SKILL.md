@@ -26,24 +26,24 @@ release (tagging, publishing, deploying) — those need explicit user action.
 1. **Pin the candidate**: record the exact commit (`git rev-parse HEAD`) and
    confirm the working tree is clean; evidence from other commits does not count.
 2. **Collect evidence for the candidate**, running what is missing:
-   - `forge verify --execute --check test --check build --evidence-out .forge-evidence/verify.json`
-   - `forge review --base <last-release-tag> --evidence-out .forge-evidence/review.json`
-   - `forge scan secrets --evidence-out .forge-evidence/secrets.json`
+   - `forgecheck verify --execute --check test --check build --evidence-out .forge-evidence/verify.json`
+   - `forgecheck review --base <last-release-tag> --evidence-out .forge-evidence/review.json`
+   - `forgecheck scan secrets --evidence-out .forge-evidence/secrets.json`
    - deployment probes if a staging environment exists (`deployment-engineering`).
 3. **Assess each area** in [references/assessment-matrix.md](references/assessment-matrix.md):
    requirements completion, build, tests, security, migrations, deployment
    verification, documentation, known defects, unverified areas. Each area
    gets a state and evidence reference.
 4. **Compute the verdict from evidence**:
-   `forge report .forge-evidence/*.json --release --require test,build,secrets,review --out RELEASE-ASSESSMENT.md`.
+   `forgecheck report .forge-evidence/*.json --release --require test,build,secrets,review --out RELEASE-ASSESSMENT.md`.
    For a release candidate also require `git-clean` (needs a fresh
-   `forge inspect` record) and `package` (`forge verify --execute --check package`).
+   `forgecheck inspect` record) and `package` (`forgecheck verify --execute --check package`).
    Forge returns NOT_READY on any failing check or critical/high finding,
    INCONCLUSIVE when a required area has no conclusive evidence, READY only
    when every required area passed.
 5. **Add judgement the tool cannot make** (risk of known defects, rollback
    readiness, migration risk) as clearly labelled agent assessments
-   (`forge note <file> --basis assumption|uncertainty --text ...`). Agent notes
+   (`forgecheck note <file> --basis assumption|uncertainty --text ...`). Agent notes
    can lower confidence; they can never upgrade INCONCLUSIVE or NOT_READY to READY.
 6. **Write the assessment** using [assets/assessment-template.md](assets/assessment-template.md):
    verdict, blockers, gaps, risks, required actions, and who must approve.
@@ -62,7 +62,7 @@ unverified areas, risks, and next actions; the evidence files it was based on.
 
 ## Verification
 
-- Verdict matches `forge report --release` output for the same evidence.
+- Verdict matches `forgecheck report --release` output for the same evidence.
 - Every blocker and gap references an evidence item or a missing one.
 - Evidence timestamps/commit match the candidate.
 

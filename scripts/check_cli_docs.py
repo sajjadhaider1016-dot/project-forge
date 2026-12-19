@@ -4,7 +4,7 @@
 Usage: python scripts/check_cli_docs.py [ROOT]
 Scans code blocks and inline code in README.md, CONTRIBUTING.md, docs/, examples/, launch/ and skills/,
 plus CI YAML in examples/ and action.yml, for text such as
-`forge verify --execute` and asks the installed CLI (`python -m forge <cmd> --help`) whether the
+`forgecheck verify --execute` and asks the installed CLI (`python -m forge <cmd> --help`) whether the
 subcommand and each `--flag` exist. Lines containing "planned" or "roadmap" are skipped, so
 future ideas can be described. Exit 0 if everything matches, 1 otherwise.
 """
@@ -18,7 +18,7 @@ from functools import cache
 from pathlib import Path
 
 GROUPS = {"skills", "eval", "probe", "scan", "tests", "demo", "bench"}
-MENTION = re.compile(r"(?:^|[$(\s])forge ([a-z][a-z-]*)((?: [^|\n]*)?)")
+MENTION = re.compile(r"(?:^|[$(\s])forge(?:check)? ([a-z][a-z-]*)((?: [^|\n]*)?)")
 INLINE = re.compile(r"`([^`]+)`")
 FLAG = re.compile(r"(?<![\w-])(--[a-z][a-z-]*)")
 

@@ -16,13 +16,13 @@ Findings only; fixes are made separately and only if requested.
 
 ## Inputs
 
-- The change set: `forge diff --base <ref>` / `git diff <base>...HEAD`, or a PR.
+- The change set: `forgecheck diff --base <ref>` / `git diff <base>...HEAD`, or a PR.
 - Context: requirements/plan, related tests, discovery facts.
 
 ## Workflow
 
-1. **Establish the change set** and its intent. Run `forge diff` for a file
-   summary and `forge review --json --evidence-out .forge-evidence/review.json`
+1. **Establish the change set** and its intent. Run `forgecheck diff` for a file
+   summary and `forgecheck review --json --evidence-out .forge-evidence/review.json`
    for automated heuristic findings (secrets, conflict markers, disabled TLS,
    skipped tests, missing tests…). Treat those as leads to confirm, not as
    conclusions.

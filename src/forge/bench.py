@@ -7,11 +7,11 @@ the files the task protects (usually the visible tests) are unchanged.
 
 Result provenance is always recorded and never mixed:
 
-* ``reference-solution`` / ``starting-state`` — ``forge bench selftest``. Proves the
+* ``reference-solution`` / ``starting-state`` — ``forgecheck bench selftest``. Proves the
   task is valid (the starting state fails, the reference solution passes). Not agent data.
-* ``adapter-run`` — ``forge bench run`` launched the agent command itself.
+* ``adapter-run`` — ``forgecheck bench run`` launched the agent command itself.
 * ``manual-run`` — someone ran an agent by hand in a prepared directory and graded it
-  with ``forge bench grade``. Forge cannot see how the agent was driven.
+  with ``forgecheck bench grade``. Forge cannot see how the agent was driven.
 
 ``summarize`` only aggregates ``adapter-run`` and ``manual-run`` results.
 
@@ -35,6 +35,7 @@ from typing import Any
 
 from forge import __version__
 from forge.paths import PathPolicyError, resolve_within
+from forge.pathsearch import which as safe_which
 from forge.redaction import redact_text
 from forge.runner import run_command, tail
 
@@ -151,7 +152,7 @@ def find_task(bench_dir: Path, task_id: str) -> tuple[Path, dict[str, Any]]:
             if problems:
                 raise BenchError(f"task {task_id} is invalid: {'; '.join(problems)}")
             return d, task
-    raise BenchError(f"unknown task {task_id!r}; see 'forge bench list'")
+    raise BenchError(f"unknown task {task_id!r}; see 'forgecheck bench list'")
 
 
 # ---------------------------------------------------------------- prepare / grade
@@ -181,7 +182,7 @@ def prepare(
         raise BenchError("with-forge needs --agent-target (where the agent discovers skills, e.g. claude-code)")
     if dest.exists() and any(dest.iterdir()):
         raise BenchError(f"destination is not empty: {dest}")
-    if shutil.which("git") is None:
+    if safe_which("git") is None:
         raise BenchError("git is required to prepare a benchmark repository")
     shutil.copytree(task_dir / "repo", dest, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     _git(dest, "init", "-q", "-b", "main")
@@ -193,7 +194,8 @@ def prepare(
         from forge.skills.export import AGENTS, export_skills
         from forge.skills.validate import default_skills_dir
 
-        assert skills_agent is not None
+        if skills_agent is None:
+            raise BenchError("the with-forge condition needs an agent target for the skills")
         if skills_agent not in AGENTS:
             raise BenchError(f"unknown agent target {skills_agent!r}; choose from {', '.join(AGENTS)}")
         result = export_skills(default_skills_dir(), skills_agent, scope="project", dest=dest)
@@ -223,7 +225,7 @@ def _read_meta(workdir: Path) -> dict[str, Any]:
     try:
         return dict(json.loads(p.read_text(encoding="utf-8")))
     except (OSError, json.JSONDecodeError) as exc:
-        raise BenchError(f"{workdir} was not prepared with 'forge bench prepare' ({exc})") from exc
+        raise BenchError(f"{workdir} was not prepared with 'forgecheck bench prepare' ({exc})") from exc
 
 
 def _changed_files(workdir: Path) -> list[str]:

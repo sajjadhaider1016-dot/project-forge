@@ -17,11 +17,11 @@ limitation that is not listed, please open an issue: an undocumented limitation 
 
 | Area | Limitation | Status |
 |---|---|---|
-| Agent behaviour | No evidence yet that the skills improve any real agent's behaviour; bundled transcripts are synthetic. The benchmark (`forge bench`) is built and self-tested, but has no real-agent runs | Experimental |
+| Agent behaviour | No evidence yet that the skills improve any real agent's behaviour; bundled transcripts are synthetic. The benchmark (`forgecheck bench`) is built and self-tested, but has no real-agent runs | Experimental |
 | Benchmark | 10 small Python tasks, one per category. Too few to generalise from; tasks in other languages are planned | Experimental |
-| Manual benchmark runs | With `forge bench prepare`/`grade`, the agent could edit `.git/forge-bench.json`; protected-file digests are taken from the pristine task, but a manual run is only as trustworthy as the person running it | By design |
+| Manual benchmark runs | With `forgecheck bench prepare`/`grade`, the agent could edit `.git/forge-bench.json`; protected-file digests are taken from the pristine task, but a manual run is only as trustworthy as the person running it | By design |
 | Agent integrations | Only the export layout is tested for Claude Code, Codex, Gemini CLI, Cursor, Copilot and Windsurf, plus one `npx skills add` install for Claude Code; no agent has been started to confirm discovery. Continue is unverified | Experimental |
-| Isolation | `forge verify --execute` runs project code with your privileges. Forge is not a sandbox | Unsupported (sandbox mode planned) |
+| Isolation | `forgecheck verify --execute` runs project code with your privileges. Forge is not a sandbox | Unsupported (sandbox mode planned) |
 | Execution policy | Applies to commands Forge launches, not to what a test suite does internally | By design |
 | Secret detection | Regex patterns: custom formats, encoded or split secrets, and git history are missed; plain lowercase words are not reported | By design |
 | Code review | Line-level heuristics on added lines; no data-flow or semantic analysis; false positives and negatives (rules also match code that only mentions a pattern, such as a test for it) | Experimental |
@@ -33,7 +33,7 @@ limitation that is not listed, please open an issue: an undocumented limitation 
 | SARIF / JUnit / annotations | Validated against the formats' structure in tests; not yet seen rendered in GitHub's code-scanning UI | Experimental |
 | Test result parsing | pytest, unittest, Jest, Go, cargo summaries, JUnit XML, TAP. Other runners give `INCONCLUSIVE` unless you supply JUnit XML | Supported for listed formats |
 | Regression attribution | Needs failing test names. Jest names are matched from console `✕` lines; runners that print only counts give `INCONCLUSIVE`. The baseline snapshot lacks untracked files (virtualenvs, `node_modules`) | Experimental |
-| "Not confirmed fixed" | Decided from counts: a failing test that disappears while skips rise or runs fall is not called fixed. A skip added in the same change as an unrelated new test (so counts stay equal) is not caught by the comparison; `forge review` still flags the added skip marker | Supported |
+| "Not confirmed fixed" | Decided from counts: a failing test that disappears while skips rise or runs fall is not called fixed. A skip added in the same change as an unrelated new test (so counts stay equal) is not caught by the comparison; `forgecheck review` still flags the added skip marker | Supported |
 | Infrastructure detection | Kubernetes and CloudFormation are recognised from the first 4 KB of YAML/JSON files in `k8s`, `deploy`, `manifests`-style folders or files named `*template*`; manifests elsewhere are not found | Supported for those locations |
 | Python "build" check | `compileall` proves syntax only | By design |
 | Probes | HTTP GET/HEAD only; no authentication; TLS checks do not verify OCSP/CRL | Supported |

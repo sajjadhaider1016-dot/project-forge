@@ -12,9 +12,9 @@ merged, done before the final completion round. Earlier audits:
 | Unit, integration, CLI, security tests | `python -m pytest -q` | 529 passed, 2 skipped (network test; POSIX non-root permission test) |
 | Lint | `ruff check src tests` / `ruff format --check src tests` | clean |
 | Types | `mypy --platform linux|win32|darwin src` | clean on all three |
-| Skill validation | `forge skills validate --strict` | 15 of 15 PASS |
-| Deterministic evaluations | `forge eval run` | 37 of 37 checks PASS across 20 scenarios |
-| Benchmark validity | `forge bench selftest` | 10 of 10 tasks valid |
+| Skill validation | `forgecheck skills validate --strict` | 15 of 15 PASS |
+| Deterministic evaluations | `forgecheck eval run` | 37 of 37 checks PASS across 20 scenarios |
+| Benchmark validity | `forgecheck bench selftest` | 10 of 10 tasks valid |
 | Demos | `python examples/demos/run_demos.py` | 5 of 5 match their documented exit codes |
 | Cross-platform CI | GitHub Actions on PR #5 | all jobs green on Ubuntu, Windows, macOS, Python 3.11–3.14 |
 | PyPI | | not published (owner's PyPI account still needs two-factor authentication) |

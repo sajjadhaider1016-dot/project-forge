@@ -1,6 +1,6 @@
 # CLI Reference
 
-`forge` (also installed as `forgecheck` and `project-forge`, and runnable as `python -m forge`) — version 0.2.0.
+`forgecheck` (also installed as `forge` and `project-forge`, and runnable as `python -m forge`) — version 0.2.0rc1.
 
 ## Conventions
 
@@ -31,14 +31,14 @@ checks is `NOT_RUN`. A mix of `PASS` and `NOT_RUN` is `INCONCLUSIVE`, never `PAS
 
 ---
 
-## `forge version`
+## `forgecheck version`
 Prints the Forge version and the evidence, scenario and transcript schema versions.
 
-## `forge doctor [--evidence-out FILE]`
+## `forgecheck doctor [--evidence-out FILE]`
 Checks Python ≥ 3.11, git, a writable temporary directory, bundled schemas and bundled skills,
 and lists toolchains found on `PATH`. Missing git is a warning, not a failure.
 
-## `forge inspect [PATH] [--max-files N]`
+## `forgecheck inspect [PATH] [--max-files N]`
 Read-only repository inventory: languages (by file extension), frameworks (only when a manifest
 or config file names them; each with its evidence line), manifests, agent instruction files,
 CI providers, container files, package managers (from lockfiles and wrapper scripts),
@@ -49,12 +49,12 @@ environment templates (variable **names** only), whether `.env`
 files exist (never their contents), test locations, entry points, components, git state, and
 discovered commands with their provenance. Runs only read-only git subcommands.
 
-## `forge verify`
+## `forgecheck verify`
 
 ```
-forge verify [PATH] [--check test|build|lint|typecheck|format|audit|package]... [--execute]
+forgecheck verify [PATH] [--check test|build|lint|typecheck|format|audit|package]... [--execute]
              [--allow-repo-scripts] [--allow-install] [--baseline REF] [--timeout SECONDS]
-forge verify [PATH] --execute [--kind LABEL] --cmd -- PROGRAM [ARGS...]
+forgecheck verify [PATH] --execute [--kind LABEL] --cmd -- PROGRAM [ARGS...]
 ```
 
 - Without `--execute`: prints the plan; every check is `NOT_RUN`; exit 4.
@@ -82,23 +82,23 @@ forge verify [PATH] --execute [--kind LABEL] --cmd -- PROGRAM [ARGS...]
 - Child processes run with `PYTHONDONTWRITEBYTECODE=1`, so Python projects do not get
   `__pycache__` directories written by Forge's runs.
 
-## `forge compare BASELINE CURRENT`
+## `forgecheck compare BASELINE CURRENT`
 Compares the failing test names recorded in two `verify` (or `tests collect`) evidence files and
 lists new failures, pre-existing failures, fixed tests and tests that are *not confirmed fixed*
 (they stopped failing while the skipped count rose or the run count fell). Exit 1 if there are new
 failures, 0 if not, 4 if names are missing or a fix is not confirmed. Useful when the baseline run happened elsewhere (for example in CI on
 `main`).
 
-## `forge demo list` / `forge demo create ID [DIRECTORY]`
+## `forgecheck demo list` / `forgecheck demo create ID [DIRECTORY]`
 Creates a practice repository from a bundled scenario (`ID` is the full id or its letter, e.g.
 `B`). The directory is created with git history (a "demo starting state" commit) and is never
-overwritten if it exists. Scenarios that need a local server (E) are run with `forge eval run`.
+overwritten if it exists. Scenarios that need a local server (E) are run with `forgecheck eval run`.
 
-## `forge diff [PATH] [--base REF] [--staged]`
+## `forgecheck diff [PATH] [--base REF] [--staged]`
 Per-file change summary of the working tree against `HEAD` (or `REF`), including untracked files.
 `REF` is validated (no leading `-`).
 
-## `forge review [PATH] [--base REF] [--staged]`
+## `forgecheck review [PATH] [--base REF] [--staged]`
 Heuristic review of added lines. Each finding has severity, rule, file:line, the evidence and a
 remediation. Exit 1 if any critical or high finding; otherwise 0. Rules include merge-conflict
 markers, disabled TLS verification, `shell=True`, `eval`/`exec`, unsafe YAML load, pickle load,
@@ -106,27 +106,27 @@ SQL built from strings, `innerHTML`, world-writable modes, debugger statements, 
 lint suppressions, `pull_request_target`, unpinned GitHub Actions, deleted tests, sensitive files
 added, secrets on added lines, code changed without tests, and dependency manifest changes.
 
-## `forge scan secrets [PATH]`
+## `forgecheck scan secrets [PATH]`
 Pattern-based secret scan. Reports file, line, type and severity, never the value. Exit 1 when
 anything is found. Detects private keys, AWS, GitHub, GitLab, Slack, Stripe, Google, Anthropic,
 OpenAI, npm, PyPI, SendGrid and Twilio tokens, JWTs, bearer tokens, credentials in URLs and
 `password=`-style assignments, and flags sensitive filenames.
 
-## `forge redact [FILE]`
+## `forgecheck redact [FILE]`
 Prints the file (or stdin) with secrets replaced by `[REDACTED]`. The count goes to stderr.
 
-## `forge tests collect FILE...`
+## `forgecheck tests collect FILE...`
 Normalises JUnit XML, TAP, or pytest/Jest/unittest/Go/cargo summary text into one test result.
 XML with `DOCTYPE`/`ENTITY` declarations is rejected. Zero tests, or all skipped, is
 `INCONCLUSIVE`.
 
-## `forge probe`
+## `forgecheck probe`
 
 ```
-forge probe http URL [--expect-status CODES] [--contains TEXT] [--expect-header NAME[=TEXT]]...
+forgecheck probe http URL [--expect-status CODES] [--contains TEXT] [--expect-header NAME[=TEXT]]...
                  [--expect-final-url URL] [--head] [--no-follow] [--timeout S]
-forge probe dns HOST [--timeout S]
-forge probe tls HOST[:PORT] [--timeout S] [--warn-days N]
+forgecheck probe dns HOST [--timeout S]
+forgecheck probe tls HOST[:PORT] [--timeout S] [--warn-days N]
 ```
 
 Only targets you name are contacted. HTTP uses GET (or HEAD), refuses URLs with embedded
@@ -137,16 +137,16 @@ certificate subject, issuer, expiry and protocol; expiry within `--warn-days` (d
 the match result is recorded, never the value of a header outside a short safe list.
 `--expect-final-url` fails when redirects end anywhere else.
 
-## `forge validate TARGET [--kind evidence|scenario|transcript|skill] [--strict]`
+## `forgecheck validate TARGET [--kind evidence|scenario|transcript|skill] [--strict]`
 Validates a file against its schema (kind is inferred from the `schema` field when omitted), or a
 skill directory.
 
-## `forge note EVIDENCE --basis BASIS --text TEXT [--source agent|user] [--ref REF]`
+## `forgecheck note EVIDENCE --basis BASIS --text TEXT [--source agent|user] [--ref REF]`
 Appends a labelled statement to an existing evidence file. `BASIS` is one of `observed`,
 `user-provided`, `assumption`, `hypothesis`, `action`, `test-result`, `verified`, `uncertainty`.
 Notes are always reported as *not verified by Forge*, whatever the basis says.
 
-## `forge report EVIDENCE... [--format FORMAT] [--release] [--require LIST] [--block-on SEVERITY] [--project DIR] [--out FILE]`
+## `forgecheck report EVIDENCE... [--format FORMAT] [--release] [--require LIST] [--block-on SEVERITY] [--project DIR] [--out FILE]`
 Combines evidence files or directories into one report. Output ordering is deterministic.
 
 Formats:
@@ -161,7 +161,7 @@ Formats:
 
 With `--release`, computes a verdict from the requirements (default `test,secrets,review`;
 others: `build`, `lint`, `typecheck`, `format`, `audit`, `package`, `regression`, `git-clean`,
-`http`, `dns`, `tls`). `git-clean` is read from the most recent `forge inspect` record: uncommitted
+`http`, `dns`, `tls`). `git-clean` is read from the most recent `forgecheck inspect` record: uncommitted
 changes outside `.forge/` and `.forge-evidence/` block the release. Requirements and the
 blocking severity (`--block-on`, default `high`) come from the flags, else from the project's
 configuration (see [CONFIGURATION.md](CONFIGURATION.md)), else from the defaults. The verdict
@@ -173,12 +173,12 @@ records which source applied.
 
 Agent and user notes never affect the verdict.
 
-## `forge skills`
+## `forgecheck skills`
 
 ```
-forge skills list [--dir DIR]
-forge skills validate [--dir DIR] [--strict]
-forge skills export --agent AGENT[,AGENT...] [--scope project|user] [--dest DIR]
+forgecheck skills list [--dir DIR]
+forgecheck skills validate [--dir DIR] [--strict]
+forgecheck skills export --agent AGENT[,AGENT...] [--scope project|user] [--dest DIR]
                     [--skill NAME]... [--dir DIR] [--dry-run] [--force]
 ```
 
@@ -187,30 +187,30 @@ Export validates each skill first and skips invalid ones (exit 1), refuses symli
 never overwrites a modified copy without `--force`, and backs up rather than deletes.
 `--strict` adds Forge's rules (required sections, no unknown frontmatter fields).
 
-## `forge eval`
+## `forgecheck eval`
 
 ```
-forge eval list     [--dir DIR] [--scenario ID]...
-forge eval validate [--dir DIR] [--scenario ID]...
-forge eval run      [--dir DIR] [--scenario ID]... [--timeout S]
-forge eval grade    [--dir DIR] [--scenario ID]... [--transcript FILE]
+forgecheck eval list     [--dir DIR] [--scenario ID]...
+forgecheck eval validate [--dir DIR] [--scenario ID]...
+forgecheck eval run      [--dir DIR] [--scenario ID]... [--timeout S]
+forgecheck eval grade    [--dir DIR] [--scenario ID]... [--transcript FILE]
 ```
 
 See [EVALUATIONS.md](EVALUATIONS.md).
 
-## `forge bench`
+## `forgecheck bench`
 
 The agent benchmark: realistic tasks graded by hidden tests. See [BENCHMARKS.md](BENCHMARKS.md).
 
 | Command | What it does |
 |---|---|
-| `forge bench list` | List the bundled tasks (10, one per category) |
-| `forge bench validate [--bench-dir DIR]` | Check task definitions: schema, directories, no symlinks, protected paths inside the repo |
-| `forge bench selftest` | For each task, check that the starting state fails and the reference solution passes |
-| `forge bench prepare TASK DIR [--with-forge AGENT]` | Create a git repository for a manual agent run; with `--with-forge`, export the skills into it first |
-| `forge bench grade DIR --agent NAME [--model NAME] [--notes TEXT] [--out FILE]` | Grade a prepared directory after the agent worked in it |
-| `forge bench run TASK --agent NAME [--with-forge AGENT] [--repeat N] [--execute] --agent-cmd -- ARGV` | Prepare, run an agent command, grade; dry run without `--execute`. `{prompt}`, `{prompt_file}` and `{workdir}` are substituted in the agent command |
-| `forge bench summarize RESULTS_DIR` | Compare results by task and condition. A pass rate is shown only with at least three runs |
+| `forgecheck bench list` | List the bundled tasks (10, one per category) |
+| `forgecheck bench validate [--bench-dir DIR]` | Check task definitions: schema, directories, no symlinks, protected paths inside the repo |
+| `forgecheck bench selftest` | For each task, check that the starting state fails and the reference solution passes |
+| `forgecheck bench prepare TASK DIR [--with-forge AGENT]` | Create a git repository for a manual agent run; with `--with-forge`, export the skills into it first |
+| `forgecheck bench grade DIR --agent NAME [--model NAME] [--notes TEXT] [--out FILE]` | Grade a prepared directory after the agent worked in it |
+| `forgecheck bench run TASK --agent NAME [--with-forge AGENT] [--repeat N] [--execute] --agent-cmd -- ARGV` | Prepare, run an agent command, grade; dry run without `--execute`. `{prompt}`, `{prompt_file}` and `{workdir}` are substituted in the agent command |
+| `forgecheck bench summarize RESULTS_DIR` | Compare results by task and condition. A pass rate is shown only with at least three runs |
 
 Grading copies the hidden tests in only after the agent finishes, rejects runs that changed
 protected files, and records provenance (`adapter-run`, `manual-run`, or `reference-solution`
@@ -218,6 +218,6 @@ for selftest) so results from different sources are never mixed up.
 
 ## Configuration
 
-`forge verify` and `forge report --release` read `forge.toml` or `[tool.forge]` in
+`forgecheck verify` and `forgecheck report --release` read `forge.toml` or `[tool.forge]` in
 `pyproject.toml`. Configuration can only select built-in behaviour; it can never add commands.
 See [CONFIGURATION.md](CONFIGURATION.md).

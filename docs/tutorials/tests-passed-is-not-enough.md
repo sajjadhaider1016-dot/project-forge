@@ -26,15 +26,15 @@ Demo 5 is a repository with no tests. Its agent's note says the change "is trivi
 Actual output:
 
 ```text
-$ forge verify . --execute --evidence-out .forge-evidence/verify.json
+$ forgecheck verify . --execute --evidence-out .forge-evidence/verify.json
 verify: unverifiable
-  [NOT_RUN] Discover verification commands — no build/lint/test/typecheck command could be discovered; name one explicitly with: forge verify --cmd -- PROGRAM ARGS...
+  [NOT_RUN] Discover verification commands — no build/lint/test/typecheck command could be discovered; name one explicitly with: forgecheck verify --cmd -- PROGRAM ARGS...
 overall: [NOT_RUN]
 
-$ forge note .forge-evidence/verify.json --source agent --basis assumption --text 'The typo fix is trivial, so it works.'
+$ forgecheck note .forge-evidence/verify.json --source agent --basis assumption --text 'The typo fix is trivial, so it works.'
 recorded agent assumption: The typo fix is trivial, so it works.
 
-$ forge report .forge-evidence --release --format text
+$ forgecheck report .forge-evidence --release --format text
 ...
 RELEASE VERDICT: INCONCLUSIVE
   gap: requirement 'test' has no conclusive evidence (NOT_RUN)
@@ -52,9 +52,9 @@ success. It is fixed in 0.2.0, with tests for both summary forms.
 
 ## Protecting the tests themselves
 
-An agent can make tests pass by changing the tests. `forge review` flags tests that were disabled
+An agent can make tests pass by changing the tests. `forgecheck review` flags tests that were disabled
 or skipped in the diff (`@pytest.mark.skip`, `it.skip(`, `t.Skip(`, ...) and code changes that
-come without any test changes. The benchmark (`forge bench`) goes further and fails any run that
+come without any test changes. The benchmark (`forgecheck bench`) goes further and fails any run that
 modifies protected test files, whatever the tests say afterwards.
 
 Read next: [VERIFICATION-METHODOLOGY.md](../VERIFICATION-METHODOLOGY.md).

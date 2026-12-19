@@ -16,7 +16,7 @@
   <img alt="Runtime dependencies: none" src="https://img.shields.io/badge/runtime%20dependencies-none-brightgreen.svg">
 </p>
 
-**What it is.** `forge`, a small local CLI that actually runs your project's checks and records
+**What it is.** `forgecheck`, a small local CLI that actually runs your project's checks and records
 what happened as structured, redacted evidence, plus fifteen open
 [Agent Skills](https://github.com/agentskills/agentskills) that give coding agents (Claude Code,
 Codex, Gemini CLI, Cursor, GitHub Copilot, Windsurf) disciplined engineering procedures. It plugs
@@ -36,8 +36,8 @@ itself. It is local-first: no account, no API key, no network, no Docker, no run
 
 ```bash
 pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git
-forge demo create B && cd api-regression     # a small API with a real regression
-forge verify . --check test --execute        # FAIL: 2 passed, 1 failed, recorded as evidence
+forgecheck demo create B && cd api-regression     # a small API with a real regression
+forgecheck verify . --check test --execute        # FAIL: 2 passed, 1 failed, recorded as evidence
 ```
 
 > Status: 0.2.0rc1 (release candidate), not on PyPI yet. The benchmark harness is ready, but no real-agent
@@ -67,8 +67,8 @@ forge verify . --check test --execute        # FAIL: 2 passed, 1 failed, recorde
 | | |
 |---|---|
 | **Engineering skills** | 15 agent-independent procedures: discovery, requirements, architecture decisions, planning, development, systematic debugging, testing, code review, security, dependency review, CI/CD, deployment, incident investigation, documentation, release readiness |
-| **Safe verification** | `forge verify` plans by default and runs only with `--execute`; argv only, no shell; timeouts and output caps; deploy, publish, push and delete commands are refused |
-| **Regression attribution** | `forge verify --baseline HEAD` re-runs the tests on a snapshot of `HEAD` and separates new failures from pre-existing ones |
+| **Safe verification** | `forgecheck verify` plans by default and runs only with `--execute`; argv only, no shell; timeouts and output caps; deploy, publish, push and delete commands are refused |
+| **Regression attribution** | `forgecheck verify --baseline HEAD` re-runs the tests on a snapshot of `HEAD` and separates new failures from pre-existing ones |
 | **Evidence** | Versioned JSON schema, Markdown/text reports, secrets redacted before anything is written; agent statements kept in a separate "not verified" section |
 | **Release verdict** | `READY` / `NOT_READY` / `INCONCLUSIVE`, computed only from recorded checks; requirements and blocking severity configurable in `forge.toml` |
 | **CI integration** | A GitHub Action, JUnit XML, SARIF for code scanning, GitHub annotations, exit codes for any CI |
@@ -89,15 +89,16 @@ Python 3.11 or newer.
 | Windows PowerShell | `py -3 -m venv .venv; .venv\Scripts\Activate.ps1; pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git` |
 | From a clone | `git clone https://github.com/sajjadhaider1016-dot/project-forge.git; cd project-forge; pip install .` |
 
-The commands `forge`, `forgecheck` and `project-forge` are the same program; use `forgecheck` if
-another `forge` (Foundry, ForgeCode) is on your `PATH`. On PyPI the package will be `forgecheck`.
+The command is `forgecheck`. `forge` and `project-forge` are kept as aliases for existing scripts,
+but `forge` clashes with Foundry and ForgeCode, so the docs use `forgecheck` throughout. On PyPI
+the package will be `forgecheck`.
 
 Then check the install and give the skills to your agent:
 
 ```bash
-forge doctor                                  # Python, git, schemas, bundled skills
+forgecheck doctor                                  # Python, git, schemas, bundled skills
 cd /path/to/your/project
-forge skills export --agent claude-code       # or codex, gemini-cli, cursor, github-copilot, windsurf
+forgecheck skills export --agent claude-code       # or codex, gemini-cli, cursor, github-copilot, windsurf
 ```
 
 Details, uninstall and troubleshooting: [docs/INSTALLATION.md](docs/INSTALLATION.md).
@@ -107,12 +108,12 @@ Details, uninstall and troubleshooting: [docs/INSTALLATION.md](docs/INSTALLATION
 On your own repository:
 
 ```bash
-forge inspect .                                   # what is this project? (read-only)
-forge verify .                                    # what would run? (nothing executes)
-forge verify . --execute --baseline HEAD --evidence-out .forge-evidence/verify.json
-forge review . --evidence-out .forge-evidence/review.json
-forge scan secrets . --evidence-out .forge-evidence/secrets.json
-forge report .forge-evidence --release            # READY, NOT_READY or INCONCLUSIVE
+forgecheck inspect .                                   # what is this project? (read-only)
+forgecheck verify .                                    # what would run? (nothing executes)
+forgecheck verify . --execute --baseline HEAD --evidence-out .forge-evidence/verify.json
+forgecheck review . --evidence-out .forge-evidence/review.json
+forgecheck scan secrets . --evidence-out .forge-evidence/secrets.json
+forgecheck report .forge-evidence --release            # READY, NOT_READY or INCONCLUSIVE
 ```
 
 Six steps on your own project: [docs/QUICKSTART.md](docs/QUICKSTART.md). A guided ten-minute walk-through with a practice repository: [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).
@@ -135,7 +136,7 @@ command (`python examples/demos/run_demos.py N`) and CI re-runs all of them on e
 From demo 2, after a buggy change:
 
 ```text
-$ forge verify . --check test --execute --baseline HEAD
+$ forgecheck verify . --check test --execute --baseline HEAD
 verify: unrelated-failure
   [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.065s; 1 passed, 2 failed, 0 errors, 0 skipped
   [FAIL] Regression check vs HEAD: python -m unittest discover -s tests — 1 new failure(s) not present in the baseline: test_pricing.PricingTest.test_discount_over_100; pre-existing: test_mailer.MailerTest.test_subject_contains_order_id
@@ -158,9 +159,9 @@ writes a job summary, annotations, JUnit XML and SARIF, and fails only on `NOT_R
 Without the action, any CI can call the CLI and use its exit codes:
 
 ```bash
-forge report evidence --release --format junit --out forge-junit.xml   # test view in CI
-forge report evidence --format sarif --out forge.sarif                 # code scanning
-forge report evidence --release --format github                        # PR annotations
+forgecheck report evidence --release --format junit --out forge-junit.xml   # test view in CI
+forgecheck report evidence --format sarif --out forge.sarif                 # code scanning
+forgecheck report evidence --release --format github                        # PR annotations
 ```
 
 Ready-to-copy workflows for GitHub (including SARIF upload) and GitLab: [examples/ci/](examples/ci/).
@@ -168,19 +169,19 @@ Guide: [docs/CI-INTEGRATION.md](docs/CI-INTEGRATION.md).
 
 ## Benchmark: does it help agents?
 
-Skill collections often claim to make agents better without measuring it. `forge bench` measures
+Skill collections often claim to make agents better without measuring it. `forgecheck bench` measures
 outcomes: each task is a small repository with **hidden acceptance tests** that are copied in only
 after the agent finishes. A run passes only if those tests pass **and** the files the task
 protects (usually the existing tests) are unchanged.
 
 ```bash
-forge bench list          # 10 tasks: bug fix, feature, regression, test writing, security, ...
-forge bench selftest      # proves each task is valid: the start fails, the reference solution passes
-forge bench run bug-fix-discount --agent my-agent --repeat 5 --execute --results-dir results \
+forgecheck bench list          # 10 tasks: bug fix, feature, regression, test writing, security, ...
+forgecheck bench selftest      # proves each task is valid: the start fails, the reference solution passes
+forgecheck bench run bug-fix-discount --agent my-agent --repeat 5 --execute --results-dir results \
     --agent-cmd -- my-agent-cli {prompt}
-forge bench run bug-fix-discount --agent my-agent --repeat 5 --execute --results-dir results \
+forgecheck bench run bug-fix-discount --agent my-agent --repeat 5 --execute --results-dir results \
     --with-forge claude-code --agent-cmd -- my-agent-cli {prompt}
-forge bench summarize results   # pass rate per condition, shown only with 3+ runs
+forgecheck bench summarize results   # pass rate per condition, shown only with 3+ runs
 ```
 
 **No real-agent results are published yet.** Running agents costs API credits, so none have been
@@ -190,19 +191,19 @@ run; the harness, methodology and manual-run process are ready: [docs/BENCHMARKS
 
 | Command | Purpose |
 |---|---|
-| `forge doctor` | Check Python, git, schemas, bundled skills, toolchains |
-| `forge inspect [PATH]` | Languages, frameworks (only with manifest evidence), commands, git state, entry points |
-| `forge verify [PATH] [--execute] [--baseline REF]` | Plan or run test/build/lint/typecheck; attribute failures |
-| `forge compare BASE CURRENT` | New versus pre-existing failures from two evidence files |
-| `forge diff`, `forge review` | Change summary; heuristic review with evidence and remediation |
-| `forge scan secrets`, `forge redact` | Find secrets without printing them; redact files or stdin |
-| `forge tests collect` | Normalise JUnit XML, TAP and runner summaries |
-| `forge probe http`, `dns`, `tls` | Post-deployment checks against targets you name |
-| `forge note`, `forge report` | Record labelled agent statements; render reports (Markdown, text, JSON, JUnit, SARIF, GitHub annotations) and the release verdict |
-| `forge skills list`, `validate`, `export` | Validate skills (with injection lint) and install them for an agent |
-| `forge demo list`, `create` | Create practice repositories |
-| `forge eval list`, `validate`, `run`, `grade` | Run evaluation scenarios; grade agent transcripts |
-| `forge bench list`, `selftest`, `run`, `prepare`, `grade`, `summarize` | Outcome benchmark for agents, with and without Forge |
+| `forgecheck doctor` | Check Python, git, schemas, bundled skills, toolchains |
+| `forgecheck inspect [PATH]` | Languages, frameworks (only with manifest evidence), commands, git state, entry points |
+| `forgecheck verify [PATH] [--execute] [--baseline REF]` | Plan or run test/build/lint/typecheck; attribute failures |
+| `forgecheck compare BASE CURRENT` | New versus pre-existing failures from two evidence files |
+| `forgecheck diff`, `forgecheck review` | Change summary; heuristic review with evidence and remediation |
+| `forgecheck scan secrets`, `forgecheck redact` | Find secrets without printing them; redact files or stdin |
+| `forgecheck tests collect` | Normalise JUnit XML, TAP and runner summaries |
+| `forgecheck probe http`, `dns`, `tls` | Post-deployment checks against targets you name |
+| `forgecheck note`, `forgecheck report` | Record labelled agent statements; render reports (Markdown, text, JSON, JUnit, SARIF, GitHub annotations) and the release verdict |
+| `forgecheck skills list`, `validate`, `export` | Validate skills (with injection lint) and install them for an agent |
+| `forgecheck demo list`, `create` | Create practice repositories |
+| `forgecheck eval list`, `validate`, `run`, `grade` | Run evaluation scenarios; grade agent transcripts |
+| `forgecheck bench list`, `selftest`, `run`, `prepare`, `grade`, `summarize` | Outcome benchmark for agents, with and without Forge |
 
 Every command supports `--json`. Exit codes: `0` PASS, `1` FAIL, `2` usage, `3` ERROR,
 `4` INCONCLUSIVE/NOT_RUN, `5` blocked by policy. Full reference: [docs/CLI-REFERENCE.md](docs/CLI-REFERENCE.md).
@@ -217,7 +218,7 @@ require = ["test", "lint", "secrets", "review"]   # what must be PASS for READY
 block_on = "high"                                 # findings at this severity or worse block
 
 [verify]
-checks = ["test", "lint"]                         # what `forge verify` runs by default
+checks = ["test", "lint"]                         # what `forgecheck verify` runs by default
 ```
 
 Configuration can only choose among built-in behaviour; it can never add a command to run. The
@@ -274,7 +275,7 @@ Each `SKILL.md` is short and loads detail from `references/` only when needed. T
 
 ## Supported agents
 
-`forge skills export --agent <agent>` copies validated skills to the directory each vendor
+`forgecheck skills export --agent <agent>` copies validated skills to the directory each vendor
 documents. The ecosystem installer should also work (`npx skills add sajjadhaider1016-dot/project-forge`, untested).
 
 | Agent | Project directory | Status |
@@ -294,12 +295,12 @@ Sources and differences: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 ```text
  your agent ──reads──▶ skills/<name>/SKILL.md   (procedure: what to check, what never to do)
      │
-     └──runs──▶ forge inspect / verify / review / scan / probe
+     └──runs──▶ forgecheck inspect / verify / review / scan / probe
                    │  execution policy · timeouts · redaction
                    ▼
-              evidence JSON (schema 1.0) ──▶ forge report ──▶ Markdown + release verdict
+              evidence JSON (schema 1.0) ──▶ forgecheck report ──▶ Markdown + release verdict
                                                    ▲
-                       forge note (agent claims: kept separate, never affect the verdict)
+                       forgecheck note (agent claims: kept separate, never affect the verdict)
 ```
 
 Which stages a task needs, from a docs fix to a release: [docs/WORKFLOW.md](docs/WORKFLOW.md).
@@ -315,7 +316,7 @@ Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What counts as verif
   `kubectl apply`, `terraform apply`, cloud CLIs, network tools and inline shell code. Installers
   need `--allow-install`.
 - **No secrets in output.** Redaction runs before anything is printed or written.
-- **No network** except `forge probe` against hosts you name. No telemetry.
+- **No network** except `forgecheck probe` against hosts you name. No telemetry.
 - **Not a sandbox.** `--execute` runs the project's tests with your privileges.
 
 What is guaranteed and what is not: [docs/SECURITY-GUARANTEES.md](docs/SECURITY-GUARANTEES.md),
@@ -331,7 +332,7 @@ What is guaranteed and what is not: [docs/SECURITY-GUARANTEES.md](docs/SECURITY-
 | Skill validity, evaluation scenarios, demos | **Tested** in CI | skills and documentation workflows |
 | Skills export layout for 6 agents | **Tested** | `tests/test_skills.py` |
 | GitHub Action (READY and NOT_READY paths) | **Tested** locally; CI job on Linux and Windows | [action workflow](.github/workflows/action.yml) |
-| Benchmark tasks are valid (start fails, reference passes) | **Tested** in CI | `forge bench selftest` |
+| Benchmark tasks are valid (start fails, reference passes) | **Tested** in CI | `forgecheck bench selftest` |
 | Command discovery for 12 ecosystems | **Tested** (discovery only) | `tests/test_ecosystems.py` |
 | Skills improving real agent behaviour | **Not yet measured** | [docs/BENCHMARKS.md](docs/BENCHMARKS.md) |
 | `npx skills add` installation | **Untested** | |

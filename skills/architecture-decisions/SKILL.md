@@ -26,7 +26,7 @@ approaches. Small, easily reversed choices do not need an ADR.
 1. **Frame the decision** in one sentence: "We need to decide X because Y."
    Write down the forces: requirements, constraints and qualities that
    matter (latency, cost, operability, security, team familiarity).
-2. **Read what exists.** Inspect the repository (`forge inspect .`) and any
+2. **Read what exists.** Inspect the repository (`forgecheck inspect .`) and any
    previous ADRs (`docs/adr/`, `docs/decisions/`) so the decision fits or
    explicitly supersedes earlier ones.
 3. **List at least two real options**, including "keep the current

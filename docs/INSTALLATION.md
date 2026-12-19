@@ -22,7 +22,7 @@ cd project-forge
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-forge doctor
+forgecheck doctor
 ```
 
 Windows PowerShell:
@@ -33,7 +33,7 @@ cd project-forge
 py -3 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install .
-forge doctor
+forgecheck doctor
 ```
 
 If PowerShell refuses to run `Activate.ps1`, either run
@@ -55,8 +55,8 @@ scenarios and fixtures (`forge_evals`) and the benchmark tasks (`forge_bench`). 
 tool install.
 
 The distribution is named `forgecheck` (the brand stays Project Forge; `project-forge` on PyPI is an
-unrelated project). It installs three equivalent commands: `forge`, `forgecheck` and
-`project-forge`. Use `forgecheck` if another `forge` (for example Foundry's or ForgeCode's) is
+unrelated project). It installs the command `forgecheck` plus two aliases, `forge` and
+`project-forge`. The docs use `forgecheck`; use it too if another `forge` (for example Foundry's or ForgeCode's) is
 earlier on your `PATH`, or run `python -m forge`.
 
 ## 3. Skills only, through ecosystem tooling
@@ -76,11 +76,11 @@ the project's own commands.
 From the root of the project you want the agent to work on:
 
 ```bash
-forge skills export --agent claude-code      # -> .claude/skills/
-forge skills export --agent codex            # -> .agents/skills/
-forge skills export --agent gemini-cli       # -> .gemini/skills/
-forge skills export --agent cursor           # -> .cursor/skills/
-forge skills export --agent github-copilot   # -> .github/skills/
+forgecheck skills export --agent claude-code      # -> .claude/skills/
+forgecheck skills export --agent codex            # -> .agents/skills/
+forgecheck skills export --agent gemini-cli       # -> .gemini/skills/
+forgecheck skills export --agent cursor           # -> .cursor/skills/
+forgecheck skills export --agent github-copilot   # -> .github/skills/
 ```
 
 Add `--scope user` to install into your home directory instead, `--dry-run` to preview, and
@@ -91,14 +91,14 @@ the skills directory. Nothing is deleted.
 ## 5. Validate the installation
 
 ```bash
-forge version
-forge doctor                     # Python, git, schemas and bundled skills
-forge skills validate --strict   # all 15 should be PASS
-forge eval run                   # 37 deterministic checks against the bundled fixtures
-forge bench selftest             # 10 benchmark tasks: reference solutions pass, starting states fail
+forgecheck version
+forgecheck doctor                     # Python, git, schemas and bundled skills
+forgecheck skills validate --strict   # all 15 should be PASS
+forgecheck eval run                   # 37 deterministic checks against the bundled fixtures
+forgecheck bench selftest             # 10 benchmark tasks: reference solutions pass, starting states fail
 ```
 
-`forge eval run` copies fixtures into a temporary directory and runs `forge` against them. It
+`forgecheck eval run` copies fixtures into a temporary directory and runs `forge` against them. It
 takes around 10–20 seconds and needs no network.
 
 ## Uninstall

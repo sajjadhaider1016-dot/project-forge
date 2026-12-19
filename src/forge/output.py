@@ -60,12 +60,12 @@ class Out:
 
 def err(message: str) -> None:
     _ensure_utf8(sys.stderr)
-    print(f"forge: error: {message}", file=sys.stderr)
+    print(f"forgecheck: error: {message}", file=sys.stderr)
 
 
 def warn(message: str) -> None:
     _ensure_utf8(sys.stderr)
-    print(f"forge: warning: {message}", file=sys.stderr)
+    print(f"forgecheck: warning: {message}", file=sys.stderr)
 
 
 def _ensure_utf8(stream: TextIO) -> None:

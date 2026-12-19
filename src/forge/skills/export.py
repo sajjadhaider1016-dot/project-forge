@@ -123,7 +123,8 @@ def export_skills(
 ) -> dict[str, Any]:
     out_root = target_dir(agent, scope, dest, home)
     base = dest if scope == "project" else (home or Path.home())
-    assert base is not None
+    if base is None:  # pragma: no cover - target_dir always gives one of the two
+        raise ValueError("no base directory for the export")
     rel_target = out_root.relative_to(base)
     out_root = resolve_within(base, rel_target) if out_root.exists() else out_root
     skills = find_skill_dirs(source)

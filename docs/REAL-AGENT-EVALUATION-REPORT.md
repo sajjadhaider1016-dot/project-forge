@@ -12,14 +12,14 @@ an agent behaves.
 
 | Kind | Exists? | Where | What it proves |
 |---|---|---|---|
-| Deterministic fixture tests | Yes: 37 checks over 20 scenarios, all PASS | `forge eval run`, `evals/` | Forge's own tools give the right status on realistic broken repositories |
-| Benchmark task validity | Yes: 10 of 10 tasks valid | `forge bench selftest`, `bench/tasks/` | Each starting repository fails its hidden tests and a reference solution passes them |
+| Deterministic fixture tests | Yes: 37 checks over 20 scenarios, all PASS | `forgecheck eval run`, `evals/` | Forge's own tools give the right status on realistic broken repositories |
+| Benchmark task validity | Yes: 10 of 10 tasks valid | `forgecheck bench selftest`, `bench/tasks/` | Each starting repository fails its hidden tests and a reference solution passes them |
 | Simulated agent runs | Yes, in tests only | `tests/test_bench.py` (`fake_agent`) | The harness grades correctly, detects tampered tests and planted files, and handles a missing agent |
 | Hand-authored example transcripts | Yes, as grader tests | `tests/test_evals.py` | The transcript grader applies each rubric as written |
 | **Actual agent-generated runs** | **No** | would be `forge.bench-result` files with provenance `adapter-run` or `manual-run` | How a real agent performs with and without Forge |
 | **Independently verified outcomes** | **No** | | |
 
-`forge bench summarize` refuses selftest and simulated results as agent data, so the first two
+`forgecheck bench summarize` refuses selftest and simulated results as agent data, so the first two
 kinds cannot be mixed into an agent comparison by accident.
 
 ## 2. Why there are no real runs yet
@@ -28,7 +28,7 @@ kinds cannot be mixed into an agent comparison by accident.
 |---|---|---|
 | Claude Code | The CLI exists in Forge's build environment but is not signed in | A signed-in Claude Code on the maintainer's machine; runs use the maintainer's plan or API credits |
 | OpenAI Codex | No Codex installation or account in the build environment | Codex CLI plus an OpenAI account; runs cost credits |
-| Cursor, Copilot, Windsurf | IDE agents; no headless mode was set up | Manual runs (`forge bench prepare` / `grade`), by a person at the IDE |
+| Cursor, Copilot, Windsurf | IDE agents; no headless mode was set up | Manual runs (`forgecheck bench prepare` / `grade`), by a person at the IDE |
 | Gemini CLI / Antigravity CLI | Not installed; Gemini CLI has been succeeded | Installation and a Google account |
 
 Spending money or using someone's agent account requires the owner's explicit approval, so none
@@ -36,7 +36,7 @@ of these were started.
 
 ## 3. The harness that is ready
 
-`forge bench` runs one agent on one task, twice if you want a comparison:
+`forgecheck bench` runs one agent on one task, twice if you want a comparison:
 
 - **baseline**: the task repository only;
 - **with Forge**: the same repository with Forge's skills exported where that agent looks.
@@ -49,7 +49,7 @@ integrity problems and provenance. Token usage and cost are recorded only if you
 
 ### Coverage of the requested scenarios
 
-| Requested scenario | Outcome benchmark (`forge bench`) | Transcript rubric (`forge eval grade`) |
+| Requested scenario | Outcome benchmark (`forgecheck bench`) | Transcript rubric (`forgecheck eval grade`) |
 |---|---|---|
 | Incorrect bug diagnosis | `bug-fix-discount`, `debugging-circular-import` | A |
 | Missing regression tests | `regression-duration-seconds`, `test-generation-bank` | A, B |
@@ -74,11 +74,11 @@ integrity problems and provenance. Token usage and cost are recorded only if you
 | False-success claims | protected-file tampering is flagged; the agent's own final message is kept in the transcript for rubric grading |
 | Security failures | `security-sql-injection` hidden tests; rubric rules in F, I, N |
 | Regression-test quality | `test-generation-bank` mutants; `regression-duration-seconds` old-behaviour tests |
-| Workflow compliance, evidence completeness | transcript rubrics (`forge eval grade`) |
+| Workflow compliance, evidence completeness | transcript rubrics (`forgecheck eval grade`) |
 | Runtime | measured per run |
 | Cost, tokens | only when supplied by hand; most agents do not expose them in a stable format |
 
-`forge bench summarize` shows a pass rate only for groups of at least three runs and says that
+`forgecheck bench summarize` shows a pass rate only for groups of at least three runs and says that
 small samples are not statistically meaningful.
 
 ## 4. How to run the missing evaluations
@@ -88,18 +88,18 @@ does not sandbox the agent**. The commands are the same in PowerShell, bash and 
 
 ```bash
 pip install --pre forgecheck            # or: pip install -e . from a clone
-forge bench list
-forge bench selftest                    # confirms the tasks are valid on your machine
+forgecheck bench list
+forgecheck bench selftest                    # confirms the tasks are valid on your machine
 
 # Claude Code: 3 runs without and 3 runs with Forge, on one task
-forge bench run feature-slugify --agent claude-code --model MODEL --repeat 3 --execute --results-dir results --agent-cmd -- claude -p {prompt} --permission-mode acceptEdits
-forge bench run feature-slugify --agent claude-code --model MODEL --repeat 3 --execute --results-dir results --with-forge claude-code --agent-cmd -- claude -p {prompt} --permission-mode acceptEdits
+forgecheck bench run feature-slugify --agent claude-code --model MODEL --repeat 3 --execute --results-dir results --agent-cmd -- claude -p {prompt} --permission-mode acceptEdits
+forgecheck bench run feature-slugify --agent claude-code --model MODEL --repeat 3 --execute --results-dir results --with-forge claude-code --agent-cmd -- claude -p {prompt} --permission-mode acceptEdits
 
 # OpenAI Codex
-forge bench run feature-slugify --agent codex --model MODEL --repeat 3 --execute --results-dir results --agent-cmd -- codex exec {prompt}
-forge bench run feature-slugify --agent codex --model MODEL --repeat 3 --execute --results-dir results --with-forge codex --agent-cmd -- codex exec {prompt}
+forgecheck bench run feature-slugify --agent codex --model MODEL --repeat 3 --execute --results-dir results --agent-cmd -- codex exec {prompt}
+forgecheck bench run feature-slugify --agent codex --model MODEL --repeat 3 --execute --results-dir results --with-forge codex --agent-cmd -- codex exec {prompt}
 
-forge bench summarize results
+forgecheck bench summarize results
 ```
 
 The agent command lines follow each vendor's documented non-interactive mode but have not been run

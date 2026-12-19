@@ -17,7 +17,7 @@ Forge is a local CLI plus 15 Agent Skills (installs into Claude Code, Codex, Gem
 Copilot, Windsurf):
 
 ```
-forge verify . --execute --baseline HEAD
+forgecheck verify . --execute --baseline HEAD
   [FAIL] test: ... 1 passed, 2 failed
   [FAIL] Regression check vs HEAD: 1 new failure: test_pricing...test_discount_over_100;
          pre-existing: test_mailer...test_subject_contains_order_id

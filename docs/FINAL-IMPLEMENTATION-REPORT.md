@@ -38,7 +38,7 @@ observation. The two are never merged, and "not run" never becomes "passed".
 | Deployment verification | HTTP status, body text, headers, final URL after redirects, DNS, TLS validity and expiry; a command's exit code is never taken as health | `tests/test_probes.py`, scenario E |
 | Release readiness | `READY`, `NOT_READY`, `INCONCLUSIVE` from 14 requirement types including `git-clean`; configurable blocking severity; every blocker and gap named | `tests/test_report.py`, scenarios J, Q, demos 5, 7 |
 | Reports and CI | Text, Markdown, JSON, JUnit, SARIF, GitHub annotations; composite GitHub Action; example GitHub and GitLab workflows | `tests/test_report.py`, `tests/test_ci_formats.py`, Action self-test in CI |
-| Benchmark | `forge bench`: 10 tasks, hidden tests, protected files, with/without-skills conditions, agent adapter, manual mode | `tests/test_bench.py`, `forge bench selftest` |
+| Benchmark | `forgecheck bench`: 10 tasks, hidden tests, protected files, with/without-skills conditions, agent adapter, manual mode | `tests/test_bench.py`, `forgecheck bench selftest` |
 | Configuration | `forge.toml` / `[tool.forge]`; cannot add commands | `tests/test_ci_formats.py` |
 
 ## 3. CLI capabilities
@@ -57,15 +57,15 @@ documented command and flag against the real parser (0 problems).
 | Project discovery | `project-discovery` | `repo_snapshot.py` |
 | Requirements engineering | `requirements-engineering` | none (writing task) |
 | Architecture and planning | `implementation-planning`, `architecture-decisions` | ADR template |
-| Software development | `software-development` | `forge verify --baseline` |
+| Software development | `software-development` | `forgecheck verify --baseline` |
 | Systematic debugging | `systematic-debugging` | `repro.py` |
 | Test engineering | `test-engineering` | `inventory_tests.py` |
-| Code review | `code-review` | `forge review` |
+| Code review | `code-review` | `forgecheck review` |
 | Security engineering | `security-engineering` | `secret_scan.py` |
 | CI/CD engineering | `ci-cd-engineering` | `ci_inventory.py` |
 | Deployment engineering | `deployment-engineering` | `healthcheck.py` |
 | Documentation engineering | `documentation-engineering` | `check_docs.py` |
-| Release engineering | `release-readiness` | `forge report --release` |
+| Release engineering | `release-readiness` | `forgecheck report --release` |
 | (extra) Dependency review | `dependency-review` | `dep_inventory.py` |
 | (extra) Incident investigation | `incident-investigation` | `log_timeline.py` |
 
@@ -104,12 +104,12 @@ heuristics with false positives and negatives. Full list: [KNOWN-LIMITATIONS.md]
 | `python -m pytest -q` | Linux, Python 3.11, 3.12, 3.13 | 543 passed, 2 skipped on each (one needs the network, one a POSIX non-root user) |
 | `ruff check src tests`, `ruff format --check src tests` | Linux | clean |
 | `mypy --platform linux|win32|darwin src` | Linux | clean, 34 files |
-| `forge skills validate --strict` | Linux | 15/15 PASS |
-| `forge eval run` | Linux | 37/37 PASS (20 scenarios) |
-| `forge bench selftest` | Linux | 10/10 |
+| `forgecheck skills validate --strict` | Linux | 15/15 PASS |
+| `forgecheck eval run` | Linux | 37/37 PASS (20 scenarios) |
+| `forgecheck bench selftest` | Linux | 10/10 |
 | `python examples/demos/run_demos.py` | Linux | 7/7 |
 | Docs: commands and links | Linux | 0 problems, 0 broken links |
-| `forge scan secrets` on shipped folders | Linux | PASS for src, skills, docs, .github, bench/tasks, launch, site, examples |
+| `forgecheck scan secrets` on shipped folders | Linux | PASS for src, skills, docs, .github, bench/tasks, launch, site, examples |
 
 ## 8. Cross-platform results
 
@@ -190,7 +190,7 @@ item 13).
 |---|---|
 | Approve pushing branch `forge-final` as a pull request | Nothing is pushed without your OK |
 | Turn on PyPI two-factor authentication, then approve publishing 0.2.0rc1 | Your account; publishing is permanent |
-| Run `forge bench run` with Claude Code and Codex (commands in the evaluation report), or approve running them on your PC | Your agent accounts and credits |
+| Run `forgecheck bench run` with Claude Code and Codex (commands in the evaluation report), or approve running them on your PC | Your agent accounts and credits |
 | Set the repository description to "Project Forge: the engineering control system for AI coding agents. Created by Sajjad Haider." | Repository settings |
 | Enable Discussions and Pages; upload `assets/social-preview.png`; create the issue labels | Repository settings |
 | Review and post the launch drafts in `launch/` | Public statements under your name |

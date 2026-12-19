@@ -7,8 +7,8 @@ it runs). Neither depends on a particular agent.
 
 ```bash
 cd /path/to/your/project
-forge skills export --agent claude-code     # writes .claude/skills/<skill>/
-forge skills export --agent codex           # writes .agents/skills/<skill>/
+forgecheck skills export --agent claude-code     # writes .claude/skills/<skill>/
+forgecheck skills export --agent codex           # writes .agents/skills/<skill>/
 ```
 
 Use `--scope user` to install for every project instead (`~/.claude/skills`, `~/.agents/skills`),
@@ -25,11 +25,11 @@ Install Forge in the environment the agent's shell uses:
 
 ```bash
 pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git
-forge doctor
+forgecheck doctor
 ```
 
-The skills tell the agent to run, for example, `forge verify --execute --baseline HEAD` before
-claiming a fix works, and `forge report --release` before saying something is ready. If `forge` is
+The skills tell the agent to run, for example, `forgecheck verify --execute --baseline HEAD` before
+claiming a fix works, and `forgecheck report --release` before saying something is ready. If `forge` is
 not installed, the skills fall back to the bundled stdlib scripts or plain commands.
 
 If another tool on the machine already provides a `forge` command (Foundry and ForgeCode both
@@ -40,10 +40,10 @@ do), use the `forgecheck` command, which is the same program.
 Ask the agent to finish with:
 
 ```bash
-forge report .forge-evidence --release
+forgecheck report .forge-evidence --release
 ```
 
-and paste the verdict. Statements the agent records with `forge note` are shown separately as
+and paste the verdict. Statements the agent records with `forgecheck note` are shown separately as
 "not verified by Forge" and never change the verdict.
 
 ## Does it actually help?

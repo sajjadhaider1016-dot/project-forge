@@ -117,10 +117,65 @@ def _is_placeholder(value: str) -> bool:
         return True
     # A single plain lowercase word ("critical", "signature") has far too little entropy to be a
     # credential worth reporting; real secrets almost always mix case, digits or symbols.
-    if re.fullmatch(r"[a-z]+(?:[-_][a-z]+)*", value) and len(value) < 20:
+    if re.fullmatch(r"_?[a-z]+(?:[-_][a-z]+)*", value) and len(value) < 20:
+        return True
+    # Colours ("#a61717") and version ranges ("3.0-3.12") in style tables and manifests.
+    if re.fullmatch(r"#[0-9A-Fa-f]{3,8}|\d+(?:\.\d+)*(?:-\d+(?:\.\d+)*)?", value):
         return True
     # Regular-expression source (alternations of escaped tokens) is code.
     return "|" in value and "\\" in value
+
+
+_PEM_BODY = re.compile(r"[A-Za-z0-9+/=]{16,}")
+_IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_.]*")
+_BUILTIN_TYPES = frozenset(
+    "bytes bytearray str int float bool dict list tuple set frozenset object Any None Optional Union "
+    "SecretStr Callable Sequence Mapping Iterable Literal".split()
+)
+
+
+def _is_code_reference(text: str, start: int, end: int) -> bool:
+    """True for unquoted values that are code: type annotations and references to other names.
+
+    ``def login(password: bytes) -> None``, ``token: Markdown,`` and ``password=None)`` name a type
+    or a variable, not a literal. Quoted values are never skipped here, and a value at the end of a
+    line after ``key:`` (YAML) or ``KEY=`` (.env) is still reported, because there it is the secret.
+    """
+    if start > 0 and text[start - 1] in "\"'":
+        return False
+    raw = text[start:end]
+    value = raw.rstrip(")]:")
+    if value != raw and value in _BUILTIN_TYPES | {"None", "True", "False"}:
+        return True
+    if not _IDENT.fullmatch(value):
+        return False
+    if value in _BUILTIN_TYPES:
+        return True
+    # "token = Punctuation" (spaces around "=") is how code is written; .env files have none.
+    spaced = re.search(r"\s=\s*$|\s:\s*$", text[max(0, start - 4) : start]) is not None
+    if spaced and re.fullmatch(r"[A-Za-z_]+", value) and len(value) < 20:
+        return True
+    parts = value.split(".")
+    if (
+        len(parts) > 1
+        and all(_IDENT.fullmatch(x) for x in parts)
+        and (spaced or any("_" in x or x != x.lower() for x in parts))
+    ):
+        return True  # attribute access such as rust_openssl.keys.load_pem_private_key or self_cfg.Token
+    line_start = text.rfind("\n", 0, start) + 1
+    key = re.split(r"[:=]", text[line_start:start], maxsplit=1)[0].strip()
+    if re.fullmatch(r"_?[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*", key) and "_" not in key.lstrip("_"):
+        return True  # CamelCase name = OtherName: a class alias in code, never an environment variable
+    tail = text[end : end + 4]
+    head = text[max(0, start - 3) : start].rstrip()
+    in_signature = (
+        raw != value or tail[:1] in {")", "]", ","} or tail.lstrip()[:1] in {"|", "="} or tail.startswith(" ->")
+    )
+    if head.endswith(":") and in_signature:
+        return True  # annotation inside a signature or a typed field: password: SecretStr | None = None
+    if head.endswith("=") and in_signature and raw != value:
+        return True  # keyword argument passing a name: connect(password=password_value)
+    return False
 
 
 _SENTENCE = re.compile(r"""(?P<q>["'])(?P<body>[^"'\n]*)(?P=q)""")
@@ -150,10 +205,14 @@ def find_secrets(text: str) -> Iterator[SecretMatch]:
             if start < 0:
                 continue
             value = text[start:end]
-            if pat.id == "assignment" and (_is_placeholder(value) or _is_quoted_sentence(text, start)):
+            if pat.id == "assignment" and (
+                _is_placeholder(value) or _is_quoted_sentence(text, start) or _is_code_reference(text, start, end)
+            ):
                 continue
             if pat.id in {"bearer-token", "url-credentials"} and _is_placeholder(value):
                 continue
+            if pat.id == "private-key-block" and not _PEM_BODY.search(value):
+                continue  # only the BEGIN/END marker strings (parsers, docs), no key material
             spans.append(SecretMatch(pat.id, pat.description, start, end))
     spans.sort(key=lambda s: (s.start, -(s.end - s.start)))
     last_end = -1

@@ -27,6 +27,7 @@ from typing import Any
 
 from forge.evidence.schema import validate_named
 from forge.paths import PathPolicyError, resolve_within
+from forge.pathsearch import which as safe_which
 from forge.runner import run_command
 from forge.states import Status, aggregate_status
 
@@ -206,7 +207,7 @@ def run_deterministic(scenario: dict[str, Any], evals_dir: Path, *, timeout: flo
     results: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(prefix="forge-eval-") as tmp:
         try:
-            if any(op["op"].startswith("git") for op in scenario.get("setup", [])) and shutil.which("git") is None:
+            if any(op["op"].startswith("git") for op in scenario.get("setup", [])) and safe_which("git") is None:
                 raise ScenarioError("git is required for this scenario's setup but is not installed")
             repo, routes = materialise(scenario, evals_dir, Path(tmp))
         except ScenarioError as exc:
@@ -220,7 +221,7 @@ def run_deterministic(scenario: dict[str, Any], evals_dir: Path, *, timeout: flo
         port = server_cm.__enter__() if server_cm else 0
         try:
             for chk in scenario["deterministic_checks"]:
-                missing = [r for r in chk.get("requires", []) if shutil.which(r) is None]
+                missing = [r for r in chk.get("requires", []) if safe_which(r) is None]
                 if missing:
                     results.append(
                         {

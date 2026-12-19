@@ -17,7 +17,7 @@ project's existing framework; never assumes pytest, Jest or any other tool.
 ## Inputs
 
 - What behaviour needs coverage (requirement, bug, diff).
-- Discovered test tooling (`forge inspect --json` → `commands`, `frameworks`;
+- Discovered test tooling (`forgecheck inspect --json` → `commands`, `frameworks`;
   or `python scripts/inventory_tests.py .`).
 
 ## Workflow
@@ -27,7 +27,7 @@ project's existing framework; never assumes pytest, Jest or any other tool.
    tests. Run `python scripts/inventory_tests.py .` for counts and skip markers.
 2. **Run the existing suite once** (or the relevant subset) to get a baseline.
    Record pass/fail/skip counts from the runner's own summary
-   (`forge verify --execute --check test`, or `forge tests collect report.xml`).
+   (`forgecheck verify --execute --check test`, or `forgecheck tests collect report.xml`).
 3. **Choose test levels** using [references/test-levels.md](references/test-levels.md):
    the cheapest level that can observe the behaviour; add a higher level only
    for integration risk.

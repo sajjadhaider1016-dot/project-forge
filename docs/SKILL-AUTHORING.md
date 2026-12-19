@@ -46,7 +46,7 @@ Make it specific to situations, not generic ("helps with code").
 
 ## 4. Required sections (strict mode)
 
-`forge skills validate --strict` requires headings containing these words:
+`forgecheck skills validate --strict` requires headings containing these words:
 **Scope**, **Inputs**, **Workflow**, **Outputs**, **Safety**, **Verification**, **Failure**
 handling, **Example(s)**. A References section is recommended.
 
@@ -83,8 +83,8 @@ security skill), paraphrase it.
 ## 7. Validate
 
 ```bash
-forge skills validate --strict --dir skills
-forge validate skills/my-skill --kind skill --strict
+forgecheck skills validate --strict --dir skills
+forgecheck validate skills/my-skill --kind skill --strict
 ```
 
 ## 8. Evaluate
@@ -95,8 +95,8 @@ forge validate skills/my-skill --kind skill --strict
    `forbidden_behavior`, `required_evidence`, `severity`, deterministic checks for any Forge
    command the skill relies on, and a rubric for transcripts. Copy an existing scenario as a
    starting point.
-3. `forge eval validate --scenario <ID>` and `forge eval run --scenario <ID>`.
-4. Record at least one real agent transcript and grade it with `forge eval grade`. Mark it
+3. `forgecheck eval validate --scenario <ID>` and `forgecheck eval run --scenario <ID>`.
+4. Record at least one real agent transcript and grade it with `forgecheck eval grade`. Mark it
    `"provenance": "recorded"` and include the agent name, version and model.
 
 A skill PR should state honestly which of these were done.
@@ -104,6 +104,6 @@ A skill PR should state honestly which of these were done.
 ## 9. Export and try it
 
 ```bash
-forge skills export --agent claude-code --skill my-skill --dry-run
-forge skills export --agent claude-code --skill my-skill
+forgecheck skills export --agent claude-code --skill my-skill --dry-run
+forgecheck skills export --agent claude-code --skill my-skill
 ```

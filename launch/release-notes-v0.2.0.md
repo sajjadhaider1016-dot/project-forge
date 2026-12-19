@@ -8,13 +8,13 @@ Draft for the GitHub release page. Not published. Publish only after the checks 
 **Project Forge 0.2.0** makes Forge usable inside CI and adds a way to measure agents.
 
 ### New
-- **CI formats.** `forge report --format junit|sarif|github`. JUnit shows `NOT_RUN` and
+- **CI formats.** `forgecheck report --format junit|sarif|github`. JUnit shows `NOT_RUN` and
   `INCONCLUSIVE` checks as skipped, never as passed. SARIF feeds GitHub code scanning.
 - **GitHub Action** (experimental): `uses: sajjadhaider1016-dot/project-forge@v0.2.0` runs
   inspect, verify, scan and review, writes a job summary, and fails on `NOT_READY`.
 - **Project configuration** in `forge.toml` or `[tool.forge]`: release requirements, the
   blocking severity and default checks. Configuration can never add commands.
-- **`forge bench`**: ten tasks graded by hidden tests, for comparing an agent with and without
+- **`forgecheck bench`**: ten tasks graded by hidden tests, for comparing an agent with and without
   the skills. The harness is self-tested; no real-agent results are included.
 - **Three skills**: dependency review, incident investigation, architecture decisions.
 - **Windsurf** export target, and detection for Swift, Dart/Flutter, CMake, Terraform and Helm.

@@ -3,7 +3,7 @@
 ```
 Verdict: request changes | approve with comments | approve
 Scope: <base>..<head>, <n> files, +<a> −<d>. Not reviewed: <generated/binary/out-of-scope>
-Automated checks: forge review (<n> findings; <confirmed>/<dismissed with reason>)
+Automated checks: forgecheck review (<n> findings; <confirmed>/<dismissed with reason>)
 
 Findings
 SEVERITY path:line — <issue>

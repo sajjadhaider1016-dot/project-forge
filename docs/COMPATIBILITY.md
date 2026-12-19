@@ -1,7 +1,7 @@
 # Agent Compatibility
 
 Forge's skills are written once, in the open Agent Skills format, under `skills/`. Nothing in a
-skill directory is specific to one vendor. `forge skills export` copies them into the discovery
+skill directory is specific to one vendor. `forgecheck skills export` copies them into the discovery
 directory that each agent's own documentation names. Paths were taken from the vendor pages
 linked below on 2026-12-18; vendors change these, so re-check before relying on them.
 
@@ -12,10 +12,10 @@ one separately and never lets a lower level stand in for a higher one.
 
 | Level | Question | How Forge checks it |
 |---|---|---|
-| 1. File format | Is every skill valid under the Agent Skills specification? | `forge skills validate --strict`, in CI on every push |
+| 1. File format | Is every skill valid under the Agent Skills specification? | `forgecheck skills validate --strict`, in CI on every push |
 | 2. Export | Do the files land in the directory the agent's documentation names, unchanged? | `tests/test_skills.py::test_export_each_agent` (byte-for-byte) |
 | 3. Discovery | Does the running agent list the skills? | Only by starting the real agent; **not done yet for any agent** |
-| 4. Behaviour | Does the agent activate the right skill, follow it, run its scripts and finish the task better? | `forge bench` and `forge eval grade` with real agent runs; **not done yet** |
+| 4. Behaviour | Does the agent activate the right skill, follow it, run its scripts and finish the task better? | `forgecheck bench` and `forgecheck eval grade` with real agent runs; **not done yet** |
 
 ## Compatibility matrix
 
@@ -23,7 +23,7 @@ Last updated 2026-12-19. "PASS" means the check was actually run; "NOT TESTED" m
 
 | Agent | Version tested | Platform | Integration method | 1. Format | 2. Export | 3. Discovery | 4. Activation / workflow | Limitations |
 |---|---|---|---|---|---|---|---|---|
-| Claude Code | none | Linux, Windows, macOS (CI) | `.claude/skills/` via `forge skills export` or `npx skills add` | PASS | PASS (both routes) | NOT TESTED | NOT TESTED | The CLI in Forge's build environment is not signed in |
+| Claude Code | none | Linux, Windows, macOS (CI) | `.claude/skills/` via `forgecheck skills export` or `npx skills add` | PASS | PASS (both routes) | NOT TESTED | NOT TESTED | The CLI in Forge's build environment is not signed in |
 | OpenAI Codex | none | Linux, Windows, macOS (CI) | `.agents/skills/` | PASS | PASS | NOT TESTED | NOT TESTED | No Codex access in the build environment |
 | Gemini CLI / Antigravity CLI | none | Linux, Windows, macOS (CI) | `.gemini/skills/` or `.agents/skills/` | PASS | PASS | NOT TESTED | NOT TESTED | Gemini CLI was succeeded by Antigravity CLI; its paths are unchecked |
 | Cursor | none | Linux, Windows, macOS (CI) | `.cursor/skills/` or `.agents/skills/` | PASS | PASS | NOT TESTED | NOT TESTED | Cursor's skill docs now redirect to Grok Build docs |
@@ -62,7 +62,7 @@ Sources:
   same skills to `.claude/skills` and `.agents/skills`, those agents may list each skill twice.
   The exporter prints a note when this can happen. Pick one directory per project.
 - **Frontmatter.** Forge skills use only the spec fields `name`, `description`, `license` and
-  `metadata`. Claude's web upload rejects unknown fields; `forge skills validate --strict`
+  `metadata`. Claude's web upload rejects unknown fields; `forgecheck skills validate --strict`
   rejects them too.
 - **Scripts.** Skills that ship scripts call them with `python`. An agent without shell access
   (or with shell access disabled by policy) can still follow the written workflow but cannot run
@@ -76,7 +76,7 @@ Sources:
 - **Windsurf.** Windsurf's skills documentation now lives in the Devin Desktop docs, which call
   `.windsurf/skills` the legacy workspace path and `.devin/skills` the preferred one. Forge writes
   the legacy path because both are read.
-- **Verifying behaviour.** Use the benchmark (`forge bench`, see [BENCHMARKS.md](BENCHMARKS.md))
+- **Verifying behaviour.** Use the benchmark (`forgecheck bench`, see [BENCHMARKS.md](BENCHMARKS.md))
   to measure whether an agent completes tasks better with the skills installed.
 - **Native plugins.** Forge ships no Claude Code plugin, Codex plugin or Gemini extension
   manifest. Those are on the [roadmap](../ROADMAP.md).
@@ -91,7 +91,7 @@ npx skills add sajjadhaider1016-dot/project-forge -a claude-code -y
 ```
 
 Result: all 15 skills were copied into `./.claude/skills/`, byte-identical to the `main` branch,
-plus a `skills-lock.json`. The installed copy passes `forge skills validate --strict --dir
+plus a `skills-lock.json`. The installed copy passes `forgecheck skills validate --strict --dir
 .claude/skills`, and every helper script runs from the installed folder. Use `-a` with another
 agent name for other agents; only `claude-code` was tried. Set `DISABLE_TELEMETRY=1` if you do
 not want the `skills` CLI to send anonymous telemetry. Forge's own exporter remains useful offline,
@@ -99,9 +99,9 @@ for validation-before-copy and for its refuse-to-overwrite behaviour.
 
 ## How to add a real integration test
 
-1. Export the skills: `forge skills export --agent <agent>`.
+1. Export the skills: `forgecheck skills export --agent <agent>`.
 2. Run one of the scenarios in [EVALUATIONS.md](EVALUATIONS.md) with the agent and record the
    transcript in the `forge.transcript` 1.0 format.
-3. Grade it: `forge eval grade --transcript run.json`.
+3. Grade it: `forgecheck eval grade --transcript run.json`.
 4. Record the agent version, model, date and result in this file. Do not mark an agent as
    supported on the basis of a single run.

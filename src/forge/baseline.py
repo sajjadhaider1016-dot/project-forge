@@ -21,6 +21,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from forge.pathsearch import which as safe_which
 from forge.states import Status
 
 _REF = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/@{}\-]*(?:[~^]\d*)*")
@@ -57,7 +58,7 @@ def snapshot(repo: Path, ref: str = "HEAD", timeout: float = 120) -> Iterator[Pa
     """Export ``ref`` of ``repo`` into a temporary directory (read-only for the repo)."""
     if not _REF.fullmatch(ref) or ".." in ref:
         raise BaselineError(f"invalid git ref: {ref!r}")
-    git = shutil.which("git")
+    git = safe_which("git")
     if git is None:
         raise BaselineError("git is not installed; a baseline needs git")
     tmp = Path(tempfile.mkdtemp(prefix="forge-baseline-"))

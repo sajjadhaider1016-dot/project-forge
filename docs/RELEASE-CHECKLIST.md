@@ -11,12 +11,12 @@ resetting every status.
 |---|---|---|---|
 | 1 | Unit, integration, CLI, schema, security and evaluation tests | COMPLETE | `python -m pytest -q`: 543 passed, 2 skipped (network; POSIX non-root) on Linux with Python 3.11, 3.12 and 3.13 |
 | 2 | Lint, format and strict type checks | COMPLETE | `ruff check src tests`, `ruff format --check src tests`, `mypy --platform` linux, win32, darwin: clean |
-| 3 | Skill metadata and scripts | COMPLETE | `forge skills validate --strict`: 15/15; every script runs and answers `--help` (`tests/test_skill_scripts.py`) |
-| 4 | Deterministic evaluations | COMPLETE | `forge eval run`: 37/37 PASS (20 scenarios) |
-| 5 | Benchmark integrity | COMPLETE | `forge bench selftest`: 10/10 tasks |
+| 3 | Skill metadata and scripts | COMPLETE | `forgecheck skills validate --strict`: 15/15; every script runs and answers `--help` (`tests/test_skill_scripts.py`) |
+| 4 | Deterministic evaluations | COMPLETE | `forgecheck eval run`: 37/37 PASS (20 scenarios) |
+| 5 | Benchmark integrity | COMPLETE | `forgecheck bench selftest`: 10/10 tasks |
 | 6 | Demos reproduce | COMPLETE | `python examples/demos/run_demos.py`: 7/7 |
 | 7 | Documented commands exist; links resolve | COMPLETE | `scripts/check_cli_docs.py`: 0 problems; `check_docs.py`: 0 broken links |
-| 8 | Secret scan of shipped folders | COMPLETE | `forge scan secrets` on src, skills, docs, .github, bench/tasks, launch, site, examples: PASS |
+| 8 | Secret scan of shipped folders | COMPLETE | `forgecheck scan secrets` on src, skills, docs, .github, bench/tasks, launch, site, examples: PASS |
 | 9 | Licence and attribution audit | COMPLETE | Canonical Apache appendix, `NOTICE`, repository-wide search: no AI credited as author ([report §11](FINAL-IMPLEMENTATION-REPORT.md#11-founder-and-copyright-attribution)) |
 | 10 | Windows and macOS for this round's changes | BLOCKED | Needs the branch pushed so CI runs; `main` before this round is green on both |
 | 11 | GitHub Action in another repository's workflow | NOT TESTED | Runs in this repository's self-test only |
@@ -33,7 +33,7 @@ resetting every status.
 | 17 | Entry points | COMPLETE | `forge`, `forgecheck`, `project-forge` run from the installed wheel |
 | 18 | Wheel and sdist build and check | COMPLETE | `python -m build`; `twine check --strict`: PASSED |
 | 19 | Wheel contents | COMPLETE | 15 skills with 9 scripts, 20 scenarios, 10 benchmark tasks, 3 schemas |
-| 20 | Clean install from the wheel | COMPLETE | Fresh Python 3.11 venv: `forgecheck doctor`, skills 15/15, `forge eval run`, `forge bench selftest`, all 7 demos |
+| 20 | Clean install from the wheel | COMPLETE | Fresh Python 3.11 venv: `forgecheck doctor`, skills 15/15, `forgecheck eval run`, `forgecheck bench selftest`, all 7 demos |
 | 21 | Quickstart works as written | COMPLETE | Every [QUICKSTART.md](QUICKSTART.md) command run in a fresh venv |
 | 22 | `npx skills add sajjadhaider1016-dot/project-forge` | COMPLETE | `skills` 1.11.0, `-a claude-code`: 15 skills, byte-identical to `main` |
 | 23 | Package name available | COMPLETE | `https://pypi.org/pypi/forgecheck/json` returned 404 on 2026-12-19 |
@@ -54,5 +54,5 @@ resetting every status.
 
 | # | Item | Status |
 |---|---|---|
-| 31 | `pip install --pre forgecheck` in a clean environment; `forge doctor` | BLOCKED (after 27) |
+| 31 | `pip install --pre forgecheck` in a clean environment; `forgecheck doctor` | BLOCKED (after 27) |
 | 32 | Update [COMPATIBILITY.md](COMPATIBILITY.md) and the evaluation report with anything newly tested | BLOCKED (after 13, 14) |

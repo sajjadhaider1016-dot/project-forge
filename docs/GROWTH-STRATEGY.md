@@ -24,8 +24,8 @@ evidence. Reports keep what Forge verified apart from what the agent claimed, an
 
 ### Three use cases
 
-1. **"Is it actually done?"** An agent finishes a task; `forge verify --execute --baseline HEAD`
-   and `forge report --release` give a factual answer, including what was not verified.
+1. **"Is it actually done?"** An agent finishes a task; `forgecheck verify --execute --baseline HEAD`
+   and `forgecheck report --release` give a factual answer, including what was not verified.
 2. **"Did my change break this, or was it already broken?"** Regression attribution against a
    baseline snapshot, without touching the working tree.
 3. **Reviewing agent pull requests.** Evidence files and the Markdown report attach to a PR so a

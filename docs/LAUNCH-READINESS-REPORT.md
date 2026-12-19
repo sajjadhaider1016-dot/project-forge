@@ -34,10 +34,10 @@ reader will hit.
 |---|---|---|---|
 | 1 | Automated tests | PASS locally (385 passed, 2 skipped); CI: NOT_TESTED for the new workflows until pushed | `pytest -q -rs`; skips: POSIX non-root permission test (container runs as root), public-network probe test |
 | 2 | Lint and type checks | PASS | `ruff check`, `ruff format --check` (56 files), `mypy` strict for Linux, win32 and darwin: no issues |
-| 3 | Skill metadata | PASS | `forge skills validate --strict`: 12/12; skill template also passes |
+| 3 | Skill metadata | PASS | `forgecheck skills validate --strict`: 12/12; skill template also passes |
 | 4 | CLI commands | PASS | every command exercised by tests; `scripts/check_cli_docs.py`: 0 problems across README, docs, examples, launch, skills |
 | 5 | Clean installation | PASS (Linux) | `pip install git+file://…` into a fresh Python 3.11 venv; `version`, `doctor`, `demo create`, `verify`, `skills validate --strict`, `eval run` all as expected. Windows/macOS clean install: previous CI run PASS; new job NOT_TESTED until pushed |
-| 6 | Windows compatibility | PASS for 0.1.0 code (Windows 11 PC + CI); NOT_TESTED for today's changes | today's changes include `git archive`/tar extraction and `forge demo`; covered by the new Windows CI jobs once pushed |
+| 6 | Windows compatibility | PASS for 0.1.0 code (Windows 11 PC + CI); NOT_TESTED for today's changes | today's changes include `git archive`/tar extraction and `forgecheck demo`; covered by the new Windows CI jobs once pushed |
 | 7 | Documentation links | PASS | `check_docs.py .`: 0 broken links outside deliberately broken fixtures |
 | 8 | GitHub workflows | PASS (review); NOT_TESTED (execution) | least-privilege permissions, SHA-pinned actions, `persist-credentials: false`, no `pull_request_target`; not yet run on GitHub |
 | 9 | Security controls | PASS | adversarial tests pass; secret scan of `src`, `skills`, `docs`, `.github`, `launch`, `examples`, `assets`, `templates`, `scripts`: 0 findings; see [SECURITY-GUARANTEES.md](SECURITY-GUARANTEES.md) |
@@ -53,7 +53,7 @@ reader will hit.
 ## What changed in this round
 
 See [PRODUCT-AUDIT.md](PRODUCT-AUDIT.md) for the findings and the CHANGELOG `Unreleased` section
-for the list. Highlights: regression attribution (`--baseline`, `compare`), `forge demo`, five
+for the list. Highlights: regression attribution (`--baseline`, `compare`), `forgecheck demo`, five
 recorded demos, two correctness fixes found by the demos and the self-scan, split CI with security
 scanning, and the trust and community documentation.
 

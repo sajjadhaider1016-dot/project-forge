@@ -1,6 +1,5 @@
 import json
 import os
-import shutil
 
 import pytest
 
@@ -133,7 +132,7 @@ def test_not_a_repo(tmp_path):
 
 
 def test_missing_git(tmp_path, monkeypatch):
-    monkeypatch.setattr(shutil, "which", lambda name, *a, **k: None)
+    monkeypatch.setenv("PATH", str(tmp_path / "empty-path"))  # git cannot be found
     g = inspect_git(tmp_path)
     assert g["available"] is False and "not found" in g["note"]
 

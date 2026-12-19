@@ -9,15 +9,15 @@ Every command Forge runs is an argument list (no shell). Before running it, the 
 Actual output (2026-12-19):
 
 ```text
-$ forge verify . --cmd -- git push origin main
+$ forgecheck verify . --cmd -- git push origin main
   [NOT_RUN] custom: git push origin main — blocked by policy: 'git push' can modify the repository or a remote and is blocked
 [exit 5]
 
-$ forge verify . --cmd -- rm -rf build
+$ forgecheck verify . --cmd -- rm -rf build
   [NOT_RUN] custom: rm -rf build — blocked by policy: 'rm' is destructive or privileged and is always blocked
 [exit 5]
 
-$ forge verify . --cmd -- pip install requests
+$ forgecheck verify . --cmd -- pip install requests
   [NOT_RUN] custom: pip install requests — blocked by policy: dependency installation ('pip install') is blocked; rerun with --allow-install if intended
 [exit 5]
 ```
@@ -33,7 +33,7 @@ that write, `kubectl apply`, `terraform apply`, cloud CLIs, network tools, and i
 | Running any discovered check | `--execute` |
 | Running commands defined by the repository (npm scripts, Makefile targets, wrappers) | `--allow-repo-scripts` |
 | Installing dependencies in `--cmd` | `--allow-install` |
-| Running an agent in the benchmark | `forge bench run --execute` |
+| Running an agent in the benchmark | `forgecheck bench run --execute` |
 
 Every run has a timeout and an output cap, and output is redacted before it is printed or saved.
 

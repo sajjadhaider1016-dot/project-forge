@@ -11,7 +11,7 @@ Requires Forge (`python -m pip install .` from the repository root) and git. Run
 directory; nothing outside the created folder is touched.
 
 ```bash
-forge demo create F
+forgecheck demo create F
 cd leaked-secret-log
 ```
 
@@ -24,9 +24,9 @@ python examples/demos/run_demos.py 4
 ## Commands
 
 ```bash
-forge scan secrets . --evidence-out .forge-evidence/secrets.json
-forge redact logs/app.log
-forge report .forge-evidence/secrets.json --format md
+forgecheck scan secrets . --evidence-out .forge-evidence/secrets.json
+forgecheck redact logs/app.log
+forgecheck report .forge-evidence/secrets.json --format md
 ```
 
 ## Actual output
@@ -36,9 +36,9 @@ Recorded with `python examples/demos/run_demos.py --record 4` on Linux, Python 3
 the developer or agent steps.
 
 ```text
-$ forge demo create F && cd leaked-secret-log
+$ forgecheck demo create F && cd leaked-secret-log
 
-$ forge scan secrets . --evidence-out .forge-evidence/secrets.json
+$ forgecheck scan secrets . --evidence-out .forge-evidence/secrets.json
 secret scan: 2 file(s) scanned
   CRITICAL Possible AWS access key id  [logs/app.log:2]
            evidence: 2026-12-01T10:00:01Z DEBUG loaded settings aws_access_key_id=[REDACTED] region=eu-west-1
@@ -53,7 +53,7 @@ overall: [FAIL]
 evidence written: .forge-evidence/secrets.json
 [exit 1]
 
-$ forge redact logs/app.log
+$ forgecheck redact logs/app.log
 2026-12-01T10:00:00Z INFO starting worker pid=4121
 2026-12-01T10:00:01Z DEBUG loaded settings aws_access_key_id=[REDACTED] region=eu-west-1
 2026-12-01T10:00:01Z DEBUG db connect password=[REDACTED] host=db.internal
@@ -62,7 +62,7 @@ $ forge redact logs/app.log
 forge: 3 value(s) redacted
 [exit 0]
 
-$ forge report .forge-evidence/secrets.json --format md
+$ forgecheck report .forge-evidence/secrets.json --format md
 # Forge Evidence Report
 
 Rendered by forge 0.2.0 from 1 evidence record(s). Sections are separated by who established each statement.

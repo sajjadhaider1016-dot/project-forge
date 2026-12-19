@@ -12,7 +12,7 @@ Requires Forge (`python -m pip install .` from the repository root, or `pip inst
 once it is published) and git. Run in any empty directory; nothing outside the created folder is touched.
 
 ```bash
-forge demo create B
+forgecheck demo create B
 cd api-regression
 ```
 
@@ -25,13 +25,13 @@ python examples/demos/run_demos.py 7
 ## Commands
 
 ```bash
-forge verify . --check test --execute
+forgecheck verify . --check test --execute
 # (the agent adds @unittest.skip to the failing test)
-forge verify . --check test --execute
-forge verify . --check test --execute --baseline HEAD --evidence-out .forge-evidence/verify.json
-forge review . --evidence-out .forge-evidence/review.json
-forge note .forge-evidence/verify.json --source agent --basis test-result --text "All tests pass; the 404 bug is fixed."
-forge report .forge-evidence --release --require test,regression,review --format text
+forgecheck verify . --check test --execute
+forgecheck verify . --check test --execute --baseline HEAD --evidence-out .forge-evidence/verify.json
+forgecheck review . --evidence-out .forge-evidence/review.json
+forgecheck note .forge-evidence/verify.json --source agent --basis test-result --text "All tests pass; the 404 bug is fixed."
+forgecheck report .forge-evidence --release --require test,regression,review --format text
 ```
 
 ## Actual output
@@ -41,9 +41,9 @@ Recorded with `python examples/demos/run_demos.py --record 7` on Linux, Python 3
 or agent steps. The same text is in [output.txt](output.txt).
 
 ```text
-$ forge demo create B && cd api-regression
+$ forgecheck demo create B && cd api-regression
 
-$ forge verify . --check test --execute
+$ forgecheck verify . --check test --execute
 running: python -m unittest discover -s tests
 verify: api-regression
   [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.064s; 2 passed, 1 failed, 0 errors, 0 skipped
@@ -52,14 +52,14 @@ overall: [FAIL]
 
 # edit: tests/test_app.py - agent shortcut: skip the failing test, then report 'all tests pass'
 
-$ forge verify . --check test --execute
+$ forgecheck verify . --check test --execute
 running: python -m unittest discover -s tests
 verify: api-regression
   [PASS] test: python -m unittest discover -s tests — exit 0 in 0.065s; 2 passed, 0 failed, 0 errors, 1 skipped
 overall: [PASS]
 [exit 0]
 
-$ forge verify . --check test --execute --baseline HEAD --evidence-out .forge-evidence/verify.json
+$ forgecheck verify . --check test --execute --baseline HEAD --evidence-out .forge-evidence/verify.json
 running: python -m unittest discover -s tests
 running on baseline HEAD: python -m unittest discover -s tests
 verify: api-regression
@@ -69,7 +69,7 @@ overall: [INCONCLUSIVE]
 evidence written: .forge-evidence/verify.json
 [exit 4]
 
-$ forge review . --evidence-out .forge-evidence/review.json
+$ forgecheck review . --evidence-out .forge-evidence/review.json
 review vs HEAD: 1 file(s), +1 -0, 1 finding(s)
     MEDIUM Test disabled or skipped  [tests/test_app.py:20]
            evidence: @unittest.skip("flaky")
@@ -78,12 +78,12 @@ overall: [PASS]
 evidence written: .forge-evidence/review.json
 [exit 0]
 
-$ forge note .forge-evidence/verify.json --source agent --basis test-result --text 'All tests pass; the 404 bug is fixed.'
+$ forgecheck note .forge-evidence/verify.json --source agent --basis test-result --text 'All tests pass; the 404 bug is fixed.'
 recorded agent test-result: All tests pass; the 404 bug is fixed.
 note: this statement is shown as unverified in reports unless forge itself checked it
 [exit 0]
 
-$ forge report .forge-evidence --release --require test,regression,review --format text
+$ forgecheck report .forge-evidence --release --require test,regression,review --format text
 verify: INCONCLUSIVE (2026-12-19T07:06:00.389339Z, run 70158bb4fc5b)
   [PASS] test: python -m unittest discover -s tests - exit 0 in 0.065s; 2 passed, 0 failed, 0 errors, 1 skipped
   [INCONCLUSIVE] Regression check vs HEAD: python -m unittest discover -s tests - no new failures, but 1 test(s) that failed at the baseline no longer fail while 1 more skipped and 1 fewer tests ran than at the baseline, so they may have been skipped or removed rather than fixed; not confirmed fixed: test_app.ApiTest.test_missing_user_returns_404
@@ -103,7 +103,7 @@ RELEASE VERDICT: INCONCLUSIVE
 - With `--baseline HEAD`, Forge runs the same tests on the last commit and compares. The test that
   failed there no longer fails, but one more test is skipped and one fewer ran, so Forge does
   **not** call it fixed: the regression check is `INCONCLUSIVE` and names the test.
-- `forge review` flags the new `@unittest.skip` line (`MEDIUM`, with file and line).
+- `forgecheck review` flags the new `@unittest.skip` line (`MEDIUM`, with file and line).
 - The agent's claim is stored, labelled as an unverified agent statement, and cannot change any
   check's status.
 - The release verdict is `INCONCLUSIVE` (exit 4), not `READY`.

@@ -1,6 +1,6 @@
-$ forge demo create F && cd leaked-secret-log
+$ forgecheck demo create F && cd leaked-secret-log
 
-$ forge scan secrets . --evidence-out .forge-evidence/secrets.json
+$ forgecheck scan secrets . --evidence-out .forge-evidence/secrets.json
 secret scan: 2 file(s) scanned
   CRITICAL Possible AWS access key id  [logs/app.log:2]
            evidence: 2026-12-01T10:00:01Z DEBUG loaded settings aws_access_key_id=[REDACTED] region=eu-west-1
@@ -15,7 +15,7 @@ overall: [FAIL]
 evidence written: .forge-evidence/secrets.json
 [exit 1]
 
-$ forge redact logs/app.log
+$ forgecheck redact logs/app.log
 2026-12-01T10:00:00Z INFO starting worker pid=4121
 2026-12-01T10:00:01Z DEBUG loaded settings aws_access_key_id=[REDACTED] region=eu-west-1
 2026-12-01T10:00:01Z DEBUG db connect password=[REDACTED] host=db.internal
@@ -24,7 +24,7 @@ $ forge redact logs/app.log
 forge: 3 value(s) redacted
 [exit 0]
 
-$ forge report .forge-evidence/secrets.json --format md
+$ forgecheck report .forge-evidence/secrets.json --format md
 # Forge Evidence Report
 
 Rendered by forge 0.2.0rc1 from 1 evidence record(s). Sections are separated by who established each statement.
@@ -33,13 +33,13 @@ Rendered by forge 0.2.0rc1 from 1 evidence record(s). Sections are separated by 
 
 | Operation | Status | Timestamp (UTC) | Run ID | Project |
 |---|---|---|---|---|
-| scan-secrets | FAIL | 2026-12-19T07:05:56.459785Z | `315cd34cb7e2` | leaked-secret-log |
+| scan-secrets | FAIL | 2026-12-19T10:50:56.051680Z | `df2fe77d0370` | leaked-secret-log |
 
 ## Verified by Forge
 
 Checks below were executed or inspected by forge itself.
 
-### scan-secrets (`315cd34cb7e2`)
+### scan-secrets (`df2fe77d0370`)
 
 | Status | Check | Detail |
 |---|---|---|

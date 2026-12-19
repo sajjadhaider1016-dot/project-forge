@@ -20,8 +20,8 @@ change that makes old evidence invalid bumps it.
 5. The [`release` workflow](../.github/workflows/release.yml) runs on the tag:
    - builds the sdist and wheel and runs `twine check --strict`,
    - checks the tag matches the version,
-   - installs the wheel in a clean virtual environment and runs `forge version`,
-     `forge skills validate --strict`, `forge eval run` and `forge bench selftest`,
+   - installs the wheel in a clean virtual environment and runs `forgecheck version`,
+     `forgecheck skills validate --strict`, `forgecheck eval run` and `forgecheck bench selftest`,
    - writes `SHA256SUMS` and uploads everything as the `dist` artifact.
    It does **not** publish.
 6. Create the GitHub release from the tag, paste the changelog section, attach the `dist`
@@ -30,7 +30,7 @@ change that makes old evidence invalid bumps it.
    [NAME-EVALUATION.md](NAME-EVALUATION.md)): run the `release` workflow manually with
    `publish=true`. The `publish-pypi` job uses PyPI Trusted Publishing (OIDC, no stored token)
    and waits for approval of the `pypi` environment.
-8. After release: install from PyPI in a clean environment and run `forge doctor`.
+8. After release: install from PyPI in a clean environment and run `forgecheck doctor`.
 
 ## One-time setup (maintainer)
 

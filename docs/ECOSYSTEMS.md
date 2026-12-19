@@ -1,7 +1,7 @@
 # Supported ecosystems
 
-`forge inspect` detects languages from file extensions and frameworks only from manifest or
-configuration evidence (a folder called `react/` is not evidence of React). `forge verify`
+`forgecheck inspect` detects languages from file extensions and frameworks only from manifest or
+configuration evidence (a folder called `react/` is not evidence of React). `forgecheck verify`
 discovers commands from each ecosystem's own conventions and records where each came from:
 
 - **tool-convention**: Forge built the command from the standard tool invocation

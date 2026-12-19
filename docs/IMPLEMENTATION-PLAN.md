@@ -8,10 +8,10 @@ by the command listed; see [IMPLEMENTATION-REPORT.md](IMPLEMENTATION-REPORT.md) 
 | 0 Research & architecture | Agent Skills spec, competitors, agent discovery paths; spec, architecture, threat model, competitive analysis | Sources linked in the documents | Done |
 | 1 Foundation | Package, CLI skeleton, project/language/framework detection, git inspection, JSON output | `tests/test_inspect.py`, `tests/test_cli.py` | Done |
 | 2 Evidence engine | Schema 1.0, states, redaction, JSON/Markdown/text reports, release verdict | `tests/test_schema.py`, `test_redaction.py`, `test_report.py` | Done |
-| 3 Skill system | Twelve skills, references, scripts, validator | `forge skills validate --strict`, `tests/test_skills.py` | Done |
+| 3 Skill system | Twelve skills, references, scripts, validator | `forgecheck skills validate --strict`, `tests/test_skills.py` | Done |
 | 4 Utilities | Command discovery, safe runner, test result collector, diff/review, secret scan, probes, CI inventory | `tests/test_runner.py`, `test_testresults.py`, `test_diff_review.py`, `test_probes.py` | Done |
 | 5 Cross-agent | Exporter for five agents, compatibility documentation | `tests/test_skills.py::test_export_*` | Export done; **real agent testing not done** |
-| 6 Evaluation engine | Fixtures, scenarios A–Q, deterministic runner, transcript grader | `forge eval validate`, `forge eval run`, `tests/test_evals.py` | Done (synthetic transcripts only) |
+| 6 Evaluation engine | Fixtures, scenarios A–Q, deterministic runner, transcript grader | `forgecheck eval validate`, `forgecheck eval run`, `tests/test_evals.py` | Done (synthetic transcripts only) |
 | 7 Hardening | Full suite, adversarial tests, clean install | `pytest`, wheel install in fresh venv | Done on Linux; **Windows/macOS not run** |
 | 8 Release prep | Docs, changelog, CI workflow, release checklist, report | `check_docs.py`, CLI flag cross-check | Done; CI never executed |
 

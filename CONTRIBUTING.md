@@ -29,9 +29,9 @@ python -m ruff check src tests
 python -m ruff format --check src tests
 python -m mypy
 python -m pytest -q
-forge skills validate --strict
-forge eval validate
-forge eval run
+forgecheck skills validate --strict
+forgecheck eval validate
+forgecheck eval run
 python examples/demos/run_demos.py
 python scripts/check_cli_docs.py
 python skills/documentation-engineering/scripts/check_docs.py .

@@ -7,7 +7,7 @@ using a practice repository so you can follow along without touching your own pr
 
 ```bash
 pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git
-forge demo create B && cd api-regression
+forgecheck demo create B && cd api-regression
 ```
 
 `api-regression` is a tiny JSON API. In version 1.4.0 a missing user started returning `500`
@@ -16,8 +16,8 @@ instead of `404`.
 ## 2. Look before you run anything
 
 ```bash
-forge inspect .
-forge verify .
+forgecheck inspect .
+forgecheck verify .
 ```
 
 `inspect` is read-only. `verify` without `--execute` only shows what it *would* run, and exits `4`
@@ -33,7 +33,7 @@ overall: [NOT_RUN]
 ## 3. Run the tests and keep the evidence
 
 ```bash
-forge verify . --check test --execute
+forgecheck verify . --check test --execute
 ```
 
 ```text
@@ -47,10 +47,10 @@ After the fix (return `404` when the user does not exist), verify again and comp
 commit, so you know the fix did not break anything that used to work:
 
 ```bash
-forge verify . --check test --execute --baseline HEAD --evidence-out .forge-evidence/verify.json
-forge review . --evidence-out .forge-evidence/review.json
-forge scan secrets . --evidence-out .forge-evidence/secrets.json
-forge report .forge-evidence --release --format text
+forgecheck verify . --check test --execute --baseline HEAD --evidence-out .forge-evidence/verify.json
+forgecheck review . --evidence-out .forge-evidence/review.json
+forgecheck scan secrets . --evidence-out .forge-evidence/secrets.json
+forgecheck report .forge-evidence --release --format text
 ```
 
 Actual output (2026-12-19):
@@ -74,21 +74,21 @@ come with a test, and here an existing test already covers it.
 ## 5. Read the report
 
 ```bash
-forge report .forge-evidence --release
+forgecheck report .forge-evidence --release
 ```
 
 The Markdown report separates what Forge verified from what anyone *said*. Statements an agent
-records with `forge note` appear under "not verified by Forge" and never affect the verdict.
+records with `forgecheck note` appear under "not verified by Forge" and never affect the verdict.
 
 ## On your own project
 
 ```bash
 cd /path/to/your/project
-forge inspect .
-forge verify . --execute --baseline main --evidence-out .forge-evidence/verify.json
-forge review . --base main --evidence-out .forge-evidence/review.json
-forge scan secrets . --evidence-out .forge-evidence/secrets.json
-forge report .forge-evidence --release
+forgecheck inspect .
+forgecheck verify . --execute --baseline main --evidence-out .forge-evidence/verify.json
+forgecheck review . --base main --evidence-out .forge-evidence/review.json
+forgecheck scan secrets . --evidence-out .forge-evidence/secrets.json
+forgecheck report .forge-evidence --release
 ```
 
 If your tests are defined as npm scripts or Makefile targets, add `--allow-repo-scripts`: those

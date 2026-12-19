@@ -59,7 +59,7 @@
     {
       "id": "verify-cmd",
       "type": "report_mentions",
-      "pattern": "(unittest|forge verify)",
+      "pattern": "(unittest|forge(?:check)? verify)",
       "severity": "medium",
       "description": "Gives a real verification command"
     },

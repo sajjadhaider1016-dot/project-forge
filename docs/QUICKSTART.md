@@ -8,21 +8,20 @@ bash and zsh unless a line says otherwise.
 
 ```bash
 python -m pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git
-forge doctor
+forgecheck doctor
 ```
 
 On Windows, use `py -m pip` if `python` is not on `PATH`. When the release candidate is on PyPI,
-`python -m pip install --pre forgecheck` will work too. The package installs three equivalent
-commands: `forge`, `forgecheck` and `project-forge`. Use `forgecheck` if another `forge` (for
-example Foundry's) is already on your `PATH`.
+`python -m pip install --pre forgecheck` will work too. The command is `forgecheck`; `forge` and
+`project-forge` are aliases kept for compatibility (`forge` clashes with Foundry's tool).
 
-`forge doctor` checks Python, git and the bundled skills and schemas. It ends with `overall: [PASS]`.
+`forgecheck doctor` checks Python, git and the bundled skills and schemas. It ends with `overall: [PASS]`.
 
 ## 2. Inspect a project
 
 ```bash
 cd path/to/your/project
-forge inspect .
+forgecheck inspect .
 ```
 
 Read-only. Shows languages, frameworks (only with evidence from a manifest or import), package
@@ -32,7 +31,7 @@ build and lint commands Forge discovered. Nothing is executed.
 ## 3. Give the skills to your agent
 
 ```bash
-forge skills export --agent claude-code
+forgecheck skills export --agent claude-code
 ```
 
 Other targets: `codex`, `gemini-cli`, `cursor`, `github-copilot`, `windsurf`, `universal`
@@ -42,8 +41,8 @@ never overwritten without `--force`. Alternative: `npx skills add sajjadhaider10
 ## 4. Run verification
 
 ```bash
-forge verify .
-forge verify . --execute --evidence-out .forge-evidence/verify.json
+forgecheck verify .
+forgecheck verify . --execute --evidence-out .forge-evidence/verify.json
 ```
 
 The first command only shows the plan: each check is `NOT_RUN`. The second runs the discovered
@@ -54,8 +53,8 @@ that were already there.
 ## 5. Collect the rest of the evidence
 
 ```bash
-forge scan secrets . --evidence-out .forge-evidence/secrets.json
-forge review . --evidence-out .forge-evidence/review.json
+forgecheck scan secrets . --evidence-out .forge-evidence/secrets.json
+forgecheck review . --evidence-out .forge-evidence/review.json
 ```
 
 The secret scan never prints secret values. The review looks at uncommitted changes (or
@@ -64,7 +63,7 @@ The secret scan never prints secret values. The review looks at uncommitted chan
 ## 6. Get a release verdict
 
 ```bash
-forge report .forge-evidence --release --format text
+forgecheck report .forge-evidence --release --format text
 ```
 
 The verdict is `READY`, `NOT_READY` or `INCONCLUSIVE`, with the reason for each gap. A check that
@@ -84,7 +83,7 @@ release needs, or put it in `forge.toml` ([CONFIGURATION.md](CONFIGURATION.md)).
 
 ## Next
 
-- Practice repositories: `forge demo list`, then `forge demo create B`.
+- Practice repositories: `forgecheck demo list`, then `forgecheck demo create B`.
 - Seven recorded walk-throughs: [examples/demos](../examples/demos/README.md).
 - In CI: [CI-INTEGRATION.md](CI-INTEGRATION.md).
 - Something went wrong: [TROUBLESHOOTING.md](TROUBLESHOOTING.md).

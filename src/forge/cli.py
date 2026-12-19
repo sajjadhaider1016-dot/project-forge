@@ -7,7 +7,6 @@ import json
 import os
 import platform
 import re
-import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -26,6 +25,7 @@ from forge.evidence.record import (
 from forge.evidence.report import DEFAULT_REQUIREMENTS, release_verdict, render_markdown, render_text
 from forge.evidence.schema import validate_named
 from forge.output import Out, err, warn
+from forge.pathsearch import which as safe_which
 from forge.redaction import redact_obj, redact_text
 from forge.runner import DEFAULT_TIMEOUT_S, ExecutionPolicy, check_policy, run_command, tail
 from forge.states import ExitCode, Status, exit_code_for
@@ -35,6 +35,37 @@ SUPPORTED_PYTHON = (3, 11)
 
 class UsageError(Exception):
     pass
+
+
+def _positive_float(text: str) -> float:
+    """argparse type: a number greater than zero (timeouts)."""
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a number: {text!r}") from None
+    if not value > 0 or value != value or value == float("inf"):
+        raise argparse.ArgumentTypeError(f"must be a positive number of seconds, got {text!r}")
+    return value
+
+
+def _positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a whole number: {text!r}") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be 1 or more, got {text!r}")
+    return value
+
+
+def _non_negative_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a whole number: {text!r}") from None
+    if value < 0:
+        raise argparse.ArgumentTypeError(f"must be 0 or more, got {text!r}")
+    return value
 
 
 # --------------------------------------------------------------------------- helpers
@@ -79,6 +110,7 @@ def _finish(
     payload: dict[str, Any] | None = None,
     exit_code: int | None = None,
 ) -> int:
+    ev.warnings = list(dict.fromkeys(ev.warnings))  # the same warning can come from two detectors
     record = ev.to_dict()
     if getattr(args, "evidence_out", None):
         try:
@@ -132,7 +164,7 @@ def cmd_version(args: argparse.Namespace, out: Out) -> int:
     if out.json_mode:
         out.emit_json(info)
     else:
-        out.line(f"forge {__version__} (python {info['python']}; evidence schema {EVIDENCE_SCHEMA_VERSION})")
+        out.line(f"forgecheck {__version__} (python {info['python']}; evidence schema {EVIDENCE_SCHEMA_VERSION})")
     return ExitCode.OK
 
 
@@ -146,7 +178,7 @@ def cmd_doctor(args: argparse.Namespace, out: Out) -> int:
         f"running {platform.python_version()}",
         kind="environment",
     )
-    git = shutil.which("git")
+    git = safe_which("git")
     if git:
         res = run_command(["git", "--version"], Path.cwd(), timeout=15)
         ev.check(
@@ -205,7 +237,7 @@ def cmd_doctor(args: argparse.Namespace, out: Out) -> int:
         "php",
         "docker",
     ):
-        toolchains[tool] = bool(shutil.which(tool))
+        toolchains[tool] = bool(safe_which(tool))
     ev.data["toolchains"] = toolchains
     ev.data["platform"] = {
         "system": platform.system(),
@@ -215,7 +247,7 @@ def cmd_doctor(args: argparse.Namespace, out: Out) -> int:
     }
     ev.limitations.append("Toolchain presence is checked with PATH lookup only; versions are not validated.")
     if not out.json_mode:
-        out.heading(f"forge doctor ({__version__})")
+        out.heading(f"forgecheck doctor ({__version__})")
         _print_checks(out, ev.checks)
         present = [k for k, v in toolchains.items() if v]
         out.line(f"  toolchains on PATH: {', '.join(present) or 'none'}")
@@ -339,7 +371,7 @@ def cmd_verify(args: argparse.Namespace, out: Out) -> int:
     if args.cmd is not None:
         argv = list(args.cmd)
         if not argv:
-            raise UsageError("--cmd requires a command, e.g. forge verify --cmd -- python -m pytest")
+            raise UsageError("--cmd requires a command, e.g. forgecheck verify --cmd -- python -m pytest")
         planned.append(
             {
                 "id": "user-command",
@@ -347,7 +379,7 @@ def cmd_verify(args: argparse.Namespace, out: Out) -> int:
                 "argv": argv,
                 "source": "user",
                 "evidence": "supplied on the command line",
-                "tool_available": shutil.which(argv[0]) is not None,
+                "tool_available": safe_which(argv[0]) is not None,
             }
         )
         execute = True  # an explicit command is an explicit request to run it
@@ -367,7 +399,7 @@ def cmd_verify(args: argparse.Namespace, out: Out) -> int:
                 "Discover verification commands",
                 Status.NOT_RUN,
                 f"no {'/'.join(sorted(kinds))} command could be discovered; "
-                "name one explicitly with: forge verify --cmd -- PROGRAM ARGS...",
+                "name one explicitly with: forgecheck verify --cmd -- PROGRAM ARGS...",
                 kind="discovery",
             )
     blocked_any = False
@@ -678,6 +710,9 @@ def cmd_tests_collect(args: argparse.Namespace, out: Out) -> int:
 
     ev = Evidence("tests-collect", command_line=sys.argv[1:])
     results = []
+    missing = [f for f in args.files if not Path(f).is_file()]
+    if missing:
+        raise UsageError(f"file does not exist: {missing[0]}")
     for f in args.files:
         p = Path(f)
         try:
@@ -767,16 +802,16 @@ def cmd_demo(args: argparse.Namespace, out: Out) -> int:
             return ExitCode.OK
         for k, v in sorted(scenarios.items()):
             out.line(f"{k:<24} {v['skill']:<26} {v['title']}")
-        out.line("\ncreate one with: forge demo create <id> [DIRECTORY]")
+        out.line("\ncreate one with: forgecheck demo create <id> [DIRECTORY]")
         return ExitCode.OK
     sid = args.id
     matches = [k for k in scenarios if k == sid or k.split("-", 1)[0] == sid]
     if len(matches) != 1:
-        raise UsageError(f"unknown demo {sid!r}; run 'forge demo list'")
+        raise UsageError(f"unknown demo {sid!r}; run 'forgecheck demo list'")
     scenario = scenarios[matches[0]]
     if scenario.get("setup") and any(op.get("op") == "serve" for op in scenario["setup"]):
         raise UsageError(
-            f"{matches[0]} needs a temporary local server; run it with 'forge eval run --scenario {matches[0]}'"
+            f"{matches[0]} needs a temporary local server; run it with 'forgecheck eval run --scenario {matches[0]}'"
         )
     dest_parent = Path(args.dest or ".").resolve()
     target = dest_parent / scenario["fixture"]
@@ -785,7 +820,7 @@ def cmd_demo(args: argparse.Namespace, out: Out) -> int:
     dest_parent.mkdir(parents=True, exist_ok=True)
     try:
         repo, _ = materialise(scenario, evals_dir, dest_parent)
-        if not (repo / ".git").exists() and shutil.which("git"):
+        if not (repo / ".git").exists() and safe_which("git"):
             materialise_git_baseline(repo)
     except ScenarioError as exc:
         raise UsageError(str(exc)) from exc
@@ -800,8 +835,8 @@ def cmd_demo(args: argparse.Namespace, out: Out) -> int:
     out.line(f"  task:    {scenario['user_request']}")
     out.line("  next:")
     out.line(f"    cd {repo}")
-    out.line("    forge inspect .")
-    out.line("    forge verify . --execute")
+    out.line("    forgecheck inspect .")
+    out.line("    forgecheck verify . --execute")
     out.line(f"  or give the task above to your agent with the {scenario['skill']} skill installed.")
     return ExitCode.OK
 
@@ -837,7 +872,7 @@ def _cmd_bench(args: argparse.Namespace, out: Out, b: Any, bench_dir: Path) -> i
                 for p in problems.get(t.get("id"), []):
                     out.line(f"    - {p}")
             if sub == "list":
-                out.line("\nprepare one with: forge bench prepare <id> DIRECTORY")
+                out.line("\nprepare one with: forgecheck bench prepare <id> DIRECTORY")
         return ExitCode.FAIL if any(problems.values()) else ExitCode.OK
     if sub == "selftest":
         tasks = b.load_tasks(bench_dir)
@@ -884,7 +919,7 @@ def _cmd_bench(args: argparse.Namespace, out: Out, b: Any, bench_dir: Path) -> i
         out.line("  prompt for the agent:")
         out.line("    " + t["prompt"].replace("\n", "\n    "))
         out.line("  then grade it:")
-        out.line(f"    forge bench grade {dest} --agent NAME [--model MODEL] --out result.json")
+        out.line(f"    forgecheck bench grade {dest} --agent NAME [--model MODEL] --out result.json")
         return ExitCode.OK
     if sub == "grade":
         res = b.grade_manual(
@@ -1103,6 +1138,8 @@ def cmd_validate(args: argparse.Namespace, out: Out) -> int:
 
 def cmd_note(args: argparse.Namespace, out: Out) -> int:
     p = Path(args.evidence)
+    if not p.is_file():
+        raise UsageError(f"evidence file does not exist: {p}")
     try:
         record = load_evidence(p)
     except EvidenceLoadError as exc:
@@ -1130,6 +1167,8 @@ def cmd_report(args: argparse.Namespace, out: Out) -> int:
     paths: list[Path] = []
     for item in args.evidence:
         p = Path(item)
+        if not p.exists():
+            raise UsageError(f"path does not exist: {p}")
         paths += sorted(p.glob("*.json")) if p.is_dir() else [p]
     if not paths:
         raise UsageError("no evidence files given")
@@ -1432,16 +1471,16 @@ def build_parser() -> argparse.ArgumentParser:
     evid.add_argument("--evidence-out", metavar="FILE", help="write a schema-valid evidence record to FILE")
 
     p = argparse.ArgumentParser(
-        prog="forge",
+        prog="forgecheck",
         description="Evidence-driven engineering toolkit for AI coding agents.",
         epilog=(
-            "New here? Try: forge doctor, then forge demo create B, then forge verify api-regression --execute.\n"
+            "New here? Try: forgecheck doctor, then forgecheck demo create B, then forgecheck verify api-regression --execute.\n"
             "Exit codes: 0 ok/PASS, 1 FAIL, 2 usage, 3 ERROR, 4 INCONCLUSIVE/NOT_RUN, 5 blocked by policy.\n"
             "Docs: https://github.com/sajjadhaider1016-dot/project-forge/blob/main/docs/GETTING-STARTED.md"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    p.add_argument("--version", action="version", version=f"forge {__version__}")
+    p.add_argument("--version", action="version", version=f"forgecheck {__version__}")
     sub = p.add_subparsers(dest="command", metavar="COMMAND")
 
     sub.add_parser("version", parents=[common], help="show versions")
@@ -1449,7 +1488,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("inspect", parents=[common, evid], help="inspect a repository (read-only)")
     sp.add_argument("path", nargs="?", default=".")
-    sp.add_argument("--max-files", type=int, default=20000)
+    sp.add_argument("--max-files", type=_positive_int, default=20000)
 
     sp = sub.add_parser(
         "verify",
@@ -1477,7 +1516,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="also run the executed test commands on a snapshot of REF (e.g. HEAD, main) and report which "
         "failures are new versus pre-existing",
     )
-    sp.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT_S, help="per-command timeout in seconds")
+    sp.add_argument("--timeout", type=_positive_float, default=DEFAULT_TIMEOUT_S, help="per-command timeout in seconds")
     sp.add_argument("--kind", help="label for --cmd (e.g. test)")
     sp.add_argument("--cmd", action="store_true", help="run exactly the argv that follows: --cmd -- PROGRAM ARGS...")
 
@@ -1518,14 +1557,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="header that must be present (and contain TEXT); repeatable. Only match results are recorded",
     )
     ph.add_argument("--expect-final-url", metavar="URL", help="URL the request must end at after redirects")
-    ph.add_argument("--timeout", type=float, default=10.0)
+    ph.add_argument("--timeout", type=_positive_float, default=10.0)
     pd = psub.add_parser("dns", parents=[common, evid], help="resolve a host name")
     pd.add_argument("host")
-    pd.add_argument("--timeout", type=float, default=5.0)
+    pd.add_argument("--timeout", type=_positive_float, default=5.0)
     pt = psub.add_parser("tls", parents=[common, evid], help="inspect a TLS certificate")
     pt.add_argument("host", help="host or host:port")
-    pt.add_argument("--timeout", type=float, default=10.0)
-    pt.add_argument("--warn-days", type=int, default=21, help="FAIL if the certificate expires sooner")
+    pt.add_argument("--timeout", type=_positive_float, default=10.0)
+    pt.add_argument("--warn-days", type=_non_negative_int, default=21, help="FAIL if the certificate expires sooner")
 
     sp = sub.add_parser("validate", parents=[common], help="validate an evidence/scenario/transcript file or a skill")
     sp.add_argument("target")
@@ -1571,7 +1610,7 @@ def build_parser() -> argparse.ArgumentParser:
     br.add_argument("--model", help="model name recorded in results")
     br.add_argument("--with-forge", metavar="AGENT_TARGET", help="export Forge skills for this agent target first")
     br.add_argument("--repeat", type=int, default=1, choices=range(1, 51), metavar="N", help="runs (1-50)")
-    br.add_argument("--timeout", type=float, default=1800, help="seconds per agent run (default 1800)")
+    br.add_argument("--timeout", type=_positive_float, default=1800, help="seconds per agent run (default 1800)")
     br.add_argument("--results-dir", help="write one result JSON per run here")
     br.add_argument("--execute", action="store_true", help="actually run the agent (default: dry run)")
     br.add_argument(
@@ -1641,7 +1680,7 @@ def build_parser() -> argparse.ArgumentParser:
         e.add_argument("--dir", help="evals directory (default: bundled)")
         e.add_argument("--scenario", action="append", help="scenario id (repeatable)")
         if name == "run":
-            e.add_argument("--timeout", type=float, default=300)
+            e.add_argument("--timeout", type=_positive_float, default=300)
         if name == "grade":
             e.add_argument("--transcript", help="recorded transcript JSON")
     return p
@@ -1669,7 +1708,7 @@ HANDLERS = {
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     raw = list(sys.argv[1:] if argv is None else argv)
-    # `forge verify ... --cmd -- PROGRAM ARGS...`: everything after --cmd is the command, verbatim.
+    # `forgecheck verify ... --cmd -- PROGRAM ARGS...`: everything after --cmd is the command, verbatim.
     cmd_tail: list[str] | None = None
     if "--cmd" in raw and "verify" in raw[: raw.index("--cmd")]:
         i = raw.index("--cmd")
@@ -1677,7 +1716,7 @@ def main(argv: list[str] | None = None) -> int:
         if cmd_tail[:1] == ["--"]:
             cmd_tail = cmd_tail[1:]
         raw = [*raw[:i], "--cmd"]
-    # `forge bench run TASK ... --agent-cmd -- PROGRAM ARGS...`: same convention for the agent command.
+    # `forgecheck bench run TASK ... --agent-cmd -- PROGRAM ARGS...`: same convention for the agent command.
     agent_tail: list[str] | None = None
     if "--agent-cmd" in raw and "bench" in raw[: raw.index("--agent-cmd")]:
         i = raw.index("--agent-cmd")

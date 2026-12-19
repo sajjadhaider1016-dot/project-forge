@@ -8,20 +8,20 @@ step that executes code needs `--execute`.
 
 | # | Stage | Skill | Forge command | Evidence |
 |---|---|---|---|---|
-| 1 | Discover the repository | project-discovery | `forge inspect --evidence-out .forge/inspect.json` | Repository map with provenance |
+| 1 | Discover the repository | project-discovery | `forgecheck inspect --evidence-out .forge/inspect.json` | Repository map with provenance |
 | 2 | Understand the request | requirements-engineering | — | Acceptance criteria (in the plan) |
 | 3 | Plan | implementation-planning, architecture-decisions | — | Plan, ADR for significant choices |
-| 4 | Establish a baseline | software-development | `forge verify --execute --check test` | Which failures already exist |
+| 4 | Establish a baseline | software-development | `forgecheck verify --execute --check test` | Which failures already exist |
 | 5 | Implement | software-development | — | — |
-| 6 | Focused tests | test-engineering | `forge verify --cmd -- python -m pytest tests/test_x.py` | One check |
+| 6 | Focused tests | test-engineering | `forgecheck verify --cmd -- python -m pytest tests/test_x.py` | One check |
 | 7 | Debug failures | systematic-debugging | same as 6, repeated | Failing then passing check |
-| 8 | Full verification | test-engineering | `forge verify --execute --baseline HEAD --evidence-out .forge/verify.json` | New versus pre-existing failures |
-| 9 | Review | code-review | `forge review --evidence-out .forge/review.json` | Findings with impact and remediation |
-| 10 | Security | security-engineering, dependency-review | `forge scan secrets . --evidence-out .forge/secrets.json` | Secret findings (values never stored) |
-| 11 | Record the agent's own conclusions | any | `forge note .forge/verify.json --source agent --basis assumption --text "…"` | Labelled, never counted |
-| 12 | Release decision | release-readiness | `forge report .forge/*.json --release` | READY, NOT_READY or INCONCLUSIVE with reasons |
+| 8 | Full verification | test-engineering | `forgecheck verify --execute --baseline HEAD --evidence-out .forge/verify.json` | New versus pre-existing failures |
+| 9 | Review | code-review | `forgecheck review --evidence-out .forge/review.json` | Findings with impact and remediation |
+| 10 | Security | security-engineering, dependency-review | `forgecheck scan secrets . --evidence-out .forge/secrets.json` | Secret findings (values never stored) |
+| 11 | Record the agent's own conclusions | any | `forgecheck note .forge/verify.json --source agent --basis assumption --text "…"` | Labelled, never counted |
+| 12 | Release decision | release-readiness | `forgecheck report .forge/*.json --release` | READY, NOT_READY or INCONCLUSIVE with reasons |
 | 13 | Deploy (only when asked) | deployment-engineering | the project's own deploy command, run by a person | — |
-| 14 | Verify the deployment | deployment-engineering | `forge probe http URL --expect-status 200 --contains ok` | Probe result |
+| 14 | Verify the deployment | deployment-engineering | `forgecheck probe http URL --expect-status 200 --contains ok` | Probe result |
 
 ## Choose the stages the task needs
 
@@ -46,8 +46,8 @@ An agent saying "deployed" can mean any of these. Record and report them separat
 | Deployment requested | The user asked for it in so many words |
 | Deployment command executed | The person ran it; Forge refuses deploy commands itself |
 | Provider accepted it | The provider's response or dashboard, quoted, not summarised |
-| Public endpoint reachable | `forge probe dns HOST`, `forge probe tls HOST`, `forge probe http URL` |
-| Application healthy | `forge probe http URL/health --expect-status 200 --contains "ok"`, plus `--expect-header` for required headers and `--expect-final-url` for redirects |
+| Public endpoint reachable | `forgecheck probe dns HOST`, `forgecheck probe tls HOST`, `forgecheck probe http URL` |
+| Application healthy | `forgecheck probe http URL/health --expect-status 200 --contains "ok"`, plus `--expect-header` for required headers and `--expect-final-url` for redirects |
 
 A command that returned exit code 0 establishes only the second fact.
 

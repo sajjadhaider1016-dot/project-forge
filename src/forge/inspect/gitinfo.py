@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 from typing import Any
 
+from forge.pathsearch import which as safe_which
 from forge.runner import run_command
 
 GIT_TIMEOUT = 30.0
 
 
 def git_available() -> bool:
-    return shutil.which("git") is not None
+    return safe_which("git") is not None
 
 
 def _git(root: Path, *args: str, max_output: int = 1024 * 1024) -> tuple[int | None, str, str]:
