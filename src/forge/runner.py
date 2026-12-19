@@ -361,7 +361,7 @@ def _kill_tree(proc: subprocess.Popen[bytes]) -> None:
     if proc.poll() is not None:
         return
     try:
-        if os.name == "nt":
+        if sys.platform == "win32":
             subprocess.run(
                 ["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True, timeout=15, check=False
             )
@@ -408,8 +408,8 @@ def run_command(
     run_env.setdefault("NO_COLOR", "1")
     run_env.setdefault("CI", run_env.get("CI", "1"))
     kwargs: dict[str, object] = {}
-    if os.name == "nt":
-        kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP  # type: ignore[attr-defined]
+    if sys.platform == "win32":
+        kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
     else:
         kwargs["start_new_session"] = True
     out, err = _TailBuffer(max_output), _TailBuffer(max_output)
