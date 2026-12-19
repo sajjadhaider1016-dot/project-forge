@@ -1,6 +1,6 @@
 """Project Forge: evidence-driven engineering toolkit for AI coding agents."""
 
-__version__ = "0.2.0"
+__version__ = "0.2.0rc1"
 EVIDENCE_SCHEMA_VERSION = "1.0"
 SCENARIO_SCHEMA_VERSION = "1.0"
 TRANSCRIPT_SCHEMA_VERSION = "1.0"

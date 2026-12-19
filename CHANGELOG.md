@@ -6,7 +6,7 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
-Planned as 0.2.0. Not released.
+Planned as 0.2.0; first published as the release candidate 0.2.0rc1.
 
 ### Added (0.2.0 work)
 - `forge bench`: an agent benchmark with 10 tasks (bug fix, feature, regression, test generation,
