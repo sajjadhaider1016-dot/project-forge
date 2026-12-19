@@ -3,7 +3,7 @@ name: software-development
 description: Implements a planned change in an existing codebase while following its architecture and conventions, preserving unrelated behaviour and user changes, handling errors explicitly, adding appropriate tests and updating docs, then proving the result with executed checks. Use when writing or modifying production code, including features, fixes and refactors.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 

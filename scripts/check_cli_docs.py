@@ -71,7 +71,8 @@ def main() -> int:
                     if help_text((name,)) is None:
                         problems.append(f"{where}: unknown command 'forge {name}'")
                     continue
-                scope = rest.split("--cmd")[0]
+                # Options after --cmd, --agent-cmd or a bare -- belong to another program.
+                scope = re.split(r"\s--(?:agent-)?cmd\b|\s--(?:\s|$)", " " + rest)[0]
                 for flag in FLAG.findall(scope):
                     if flag not in text:
                         problems.append(f"{where}: 'forge {' '.join(cmd)}' has no option {flag}")

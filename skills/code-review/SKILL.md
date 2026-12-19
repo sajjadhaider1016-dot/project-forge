@@ -3,7 +3,7 @@ name: code-review
 description: Reviews a diff or pull request for correctness, regressions, security, data integrity, error handling, performance, maintainability, compatibility and missing tests, producing findings with severity, file:line, evidence, impact and remediation while keeping style preferences out of critical findings. Use when asked to review code, before merging, or to self-review your own change.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 

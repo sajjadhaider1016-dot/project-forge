@@ -3,7 +3,7 @@ name: project-discovery
 description: Builds an evidence-backed map of an unfamiliar repository (languages, frameworks, manifests, build/test commands, git state, entry points, instructions) before any change is made. Use when starting work in a repository, when asked how a codebase is structured, or before planning, debugging or reviewing in code you have not inspected yet.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
   forge-cli: "optional; falls back to scripts/repo_snapshot.py"
 ---

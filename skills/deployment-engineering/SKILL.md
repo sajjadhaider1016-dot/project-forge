@@ -4,7 +4,7 @@ description: Prepares and verifies deployments without performing them unasked -
 license: Apache-2.0
 compatibility: Network probes (forge probe / scripts/healthcheck.py) need access to the target; everything else is local.
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 

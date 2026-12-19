@@ -3,7 +3,7 @@ name: ci-cd-engineering
 description: Inspects and repairs CI/CD pipelines across providers (GitHub Actions, GitLab CI, Azure Pipelines, CircleCI, Jenkins, Bitbucket and others) - build stages, test execution, dependency installation, caching, secret handling, artifacts, deployment conditions and failure logs. Use when CI fails, when creating or changing pipeline configuration, or when auditing pipeline security and reliability.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 

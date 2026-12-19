@@ -3,7 +3,7 @@ name: release-readiness
 description: Produces a risk-based release assessment with a READY, NOT_READY or INCONCLUSIVE verdict computed from recorded evidence - requirements completion, build, tests, security findings, migrations, deployment verification, documentation, known defects and unverified areas - never from the agent's belief that work is complete. Use before tagging, releasing, merging a release branch or answering "can we ship this?".
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 

@@ -3,7 +3,7 @@ name: incident-investigation
 description: Investigate a production or staging incident from evidence - establish impact and a timeline from logs, deploys and changes, separate trigger from root cause, propose mitigation with explicit authorization, and write a blameless post-incident report. Use when something is broken or degraded for users, after an outage or alert, or when asked for a postmortem.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.2.0"
 ---
 

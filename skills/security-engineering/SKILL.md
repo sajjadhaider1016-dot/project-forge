@@ -4,7 +4,7 @@ description: Defensive security review of a codebase and its configuration - sec
 license: Apache-2.0
 compatibility: Local static review. Any dynamic testing requires explicit authorization for the named target.
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 

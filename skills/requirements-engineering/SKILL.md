@@ -3,7 +3,7 @@ name: requirements-engineering
 description: Turns a vague or partial request into testable requirements with acceptance criteria, constraints, assumptions, out-of-scope items and security/migration implications, asking only the questions that change the implementation. Use when a feature request, bug report or change is ambiguous, before planning non-trivial work, or when the user asks for a spec or requirements document.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 

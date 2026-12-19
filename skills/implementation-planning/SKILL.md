@@ -3,7 +3,7 @@ name: implementation-planning
 description: Produces a small, ordered implementation plan that names exact files and functions, the test for each change, verification commands, risks, migration and rollback steps, and tracks task status as work proceeds. Use after requirements are clear and before writing code for any change touching more than one file, or when the user asks for a plan.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 

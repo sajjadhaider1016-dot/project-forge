@@ -31,6 +31,9 @@ PATTERNS = {
 
 
 def main() -> int:
+    if any(a in {"-h", "--help"} for a in sys.argv[1:]):
+        print((__doc__ or "").strip())
+        return 0
     root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     if not root.exists():
         print(json.dumps({"error": f"path not found: {root}"}))

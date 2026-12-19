@@ -3,7 +3,7 @@ name: test-engineering
 description: Discovers a project's existing test tooling and conventions, then designs and writes unit, integration, API, end-to-end, regression, negative, security and (where appropriate) performance tests, builds fixtures and investigates flaky tests - reporting only results that were actually executed. Use when adding or improving tests, when a change needs test coverage, or when tests are flaky or slow.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 

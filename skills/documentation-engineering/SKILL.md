@@ -3,7 +3,7 @@ name: documentation-engineering
 description: Writes and audits documentation so it matches the real software - commands, installation, configuration, APIs, environment requirements, architecture, limitations, troubleshooting and security practices - by checking every example against the actual interfaces and running what can be run. Use when writing or updating README/docs, after behaviour changes, or when asked whether docs are accurate.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 

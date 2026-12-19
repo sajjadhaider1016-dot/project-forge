@@ -3,7 +3,7 @@ name: architecture-decisions
 description: Make and record significant technical decisions - frame the problem and constraints, compare at least two real options against explicit criteria with evidence, choose, and write an Architecture Decision Record (ADR) including consequences and how to revisit it. Use when choosing a framework, database, service boundary, API style, build or deployment approach, or when asked "should we use X or Y".
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.2.0"
 ---
 

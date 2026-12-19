@@ -3,7 +3,7 @@ name: systematic-debugging
 description: Evidence-driven debugging procedure - reproduce, capture the exact error, establish a baseline, trace the failure path, test competing hypotheses, fix the root cause minimally, add a regression test and verify. Use when a build, test, command or runtime behaviour fails or misbehaves, including CI failures and intermittent (flaky) errors, before changing any code.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 
