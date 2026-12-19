@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t">
+  <title id="t">Project Forge icon</title>
+  <rect width="64" height="64" rx="14" fill="#0E1726"/>
+  <!-- evidence brackets -->
+  <path d="M22 15h-7v34h7" fill="none" stroke="#9FB3C8" stroke-width="4.5" stroke-linecap="square"/>
+  <path d="M42 15h7v34h-7" fill="none" stroke="#9FB3C8" stroke-width="4.5" stroke-linecap="square"/>
+  <!-- verified check -->
+  <path d="M23.5 33.5l6 6 11-13" fill="none" stroke="#3DDC97" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
