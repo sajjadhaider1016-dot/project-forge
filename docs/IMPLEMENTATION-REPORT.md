@@ -1,8 +1,8 @@
 # Implementation Report — Project Forge 0.1.0
 
 Date: 2026-12-18. Everything below was run in a Linux container (Python 3.13.18 for development,
-Python 3.11.18 for the clean-install check, git 2.43.0). Nothing was pushed, published or
-released. Where something was not done, this report says so.
+Python 3.11.18 for the clean-install check, git 2.43.0), except the Windows results in section 6,
+recorded on 2026-12-19. Nothing has been released or published to PyPI. Where something was not done, this report says so.
 
 ## 1. Repository structure
 
@@ -119,7 +119,28 @@ Only the export layout is tested. No agent has been run with these skills. See
 The two skipped tests: a permission-denied test that needs a non-root POSIX user (the container
 runs as root), and a public-network probe test that runs only with `FORGE_NETWORK_TESTS=1`.
 
-**Not executed:** Windows, macOS, Python 3.12, the GitHub Actions workflow, any real AI agent.
+### Windows results (2026-12-19)
+
+Run on a Windows 11 Enterprise 26H2 PC (build 26300) with Python 3.14.1 and git 2.55.0.windows.3.
+
+| Check | Result |
+|---|---|
+| `ruff check`, `ruff format --check` | Passed; 46 files already formatted |
+| `mypy` before the fix | **3 errors**, all in `src/forge/runner.py` |
+| `mypy` after the fix | Success: no issues found in 30 source files (also with `--platform linux` and `darwin`) |
+| `pytest -q -rs` | **359 passed, 5 skipped, 0 failed** (235 s), same counts before and after the fix |
+| `forge doctor`, `forge inspect .`, `forge skills validate --strict` (12/12), `forge eval validate` | exit 0 |
+| `forge eval run` | 32/32 checks PASS |
+| `forge eval grade` | good examples PASS, bad examples FAIL (all 6 as designed) |
+| Wheel in a fresh venv: `version`, `doctor`, `skills validate --strict`, `eval run` | all exit 0 |
+| [GETTING-STARTED.md](GETTING-STARTED.md) steps 2-7 | FAIL before fix → PASS after; release verdict READY |
+
+Skipped on Windows: two symlink tests (creating symlinks needs privileges), two tests of POSIX
+permissions, and the public-network probe test. Symlink protection is therefore not verified on
+Windows. One timeout test prints a harmless `ConnectionAbortedError` traceback from its own local
+server when the client disconnects.
+
+**Not executed:** macOS, Python 3.12, any real AI agent.
 
 ### Defects found and fixed during hardening
 
@@ -127,6 +148,8 @@ runs as root), and a public-network probe test that runs only with `FORGE_NETWOR
   findings (found while writing the docs; regression test added).
 - Bundled skills and scenarios were not found when installed from a wheel (found by the clean
   install test).
+- `mypy` failed on Windows because platform-specific calls were guarded by `os.name`, which type
+  checkers do not narrow; the guards now use `sys.platform`.
 - Git global options (`git -c ...`) were parsed as the subcommand by the policy.
 - Untracked `__pycache__` files appeared in diffs; zero-test unittest runs on Python 3.12+ were
   not recognised; an empty program name was not blocked; loopback probes could go through a proxy;
@@ -153,8 +176,8 @@ verdicts that ignore agent claims. Details: [SECURITY-MODEL.md](SECURITY-MODEL.m
 
 ## 9. Incomplete work
 
-1. Windows and macOS have **not** been tested on real systems. Windows-specific code
-   (`taskkill /T`, `py -3` launcher, Store-alias detection, `Scripts\` venv layout) is untested.
+1. macOS has **not** been tested on a real system. Windows has been tested on one PC only
+   (section 6); Store-alias detection was not exercised there.
 2. No real agent has been evaluated; no behavioural results exist.
 3. CI workflow written but never run (the repository has not been pushed anywhere).
 4. Not published to PyPI; `npx skills add` path untested.
