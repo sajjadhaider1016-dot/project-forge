@@ -250,4 +250,4 @@ release and native plugin packaging. Full list: [ROADMAP.md](ROADMAP.md).
 
 ## License
 
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE). Copyright 2026 sajjad ([@sajjadhaider1016-dot](https://github.com/sajjadhaider1016-dot)).
