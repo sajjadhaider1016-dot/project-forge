@@ -184,7 +184,8 @@ def test_package_managers_infrastructure_and_sensitive_paths(tmp_path):
     managers = {p["manager"] for p in inv["package_managers"]}
     assert managers == {"pnpm", "poetry"}
     kinds = [i["kind"] for i in inv["infrastructure"]]
-    assert kinds.count("terraform") == 1 and "kubernetes manifest" in kinds and "fly.io" in kinds
+    assert kinds.count("terraform") == 1
+    assert {"kubernetes manifest", "fly.io"} <= set(kinds)  # set comparison: kinds are labels, not URLs
     assert not any("notes.yaml" in i["evidence"] for i in inv["infrastructure"])
     sensitive = {s["path"] for s in inv["sensitive_paths"]}
     assert {"src/auth/login.py", "src/payments.py"} <= sensitive
