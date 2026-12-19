@@ -126,8 +126,9 @@ runs:
           "") ;;
           *) echo "::error::invalid block-on: $IN_BLOCK_ON"; exit 2 ;;
         esac
-        "$FORGE" report "${files[@]}" "${rel[@]}" --format md --out "$OUT/report.md"
-        code=$?
+        # The runner starts bash with -e; capture the verdict's exit code instead of aborting on it.
+        code=0
+        "$FORGE" report "${files[@]}" "${rel[@]}" --format md --out "$OUT/report.md" || code=$?
         "$FORGE" report "${files[@]}" "${rel[@]}" --format junit --out "$OUT/junit.xml" || true
         "$FORGE" report "${files[@]}" --format sarif --out "$OUT/forge.sarif" || true
         "$FORGE" report "${files[@]}" "${rel[@]}" --format github || true
