@@ -93,6 +93,21 @@ def test_check_docs_on_forge_docs_is_clean():
     assert r.returncode == 0, r.stdout
 
 
+def test_check_docs_whole_repo_is_clean_except_fixtures():
+    # Mirrors the documentation workflow: fixtures are broken on purpose and excluded.
+    r = run_script("documentation-engineering/scripts/check_docs.py", str(ROOT), "--exclude=evals/fixtures")
+    assert r.returncode == 0, r.stdout
+
+
+def test_check_docs_exclude_skips_only_that_directory(tmp_path):
+    copy_fixture("stale-docs", tmp_path / "keep")
+    copy_fixture("stale-docs", tmp_path / "skip")
+    r = run_script("documentation-engineering/scripts/check_docs.py", str(tmp_path), "--exclude=skip")
+    assert r.returncode == 1
+    docs = {b["doc"].split("/")[0] for b in json.loads(r.stdout)["broken_links"]}
+    assert docs == {"keep"}
+
+
 def test_repro_consistent_and_flaky(tmp_path):
     ok = run_script("systematic-debugging/scripts/repro.py", "--runs", "2", "--", sys.executable, "-c", "pass")
     assert ok.returncode == 0, ok.stdout + ok.stderr

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Check Markdown docs for broken relative links/anchors and list shell commands in code fences.
 
-Usage: python check_docs.py [PATH] [--commands]
+Usage: python check_docs.py [PATH] [--commands] [--exclude=SUBDIR ...]
 - Verifies relative links ([text](path) and [text](path#anchor)) point to existing files/headings.
+- --exclude=SUBDIR skips a directory relative to PATH (repeatable), e.g. test fixtures that are
+  broken on purpose.
 - With --commands, prints the first word of each command line in ```bash/sh/shell/console/powershell
   fences so they can be checked against the real CLI.
 Stdlib only, read-only. Exit code: 0 no broken links, 1 broken links, 2 bad path.
@@ -42,10 +44,15 @@ def main() -> int:
     if not root.exists():
         print(json.dumps({"error": f"not found: {root}"}))
         return 2
+    excluded = {
+        (root / a.split("=", 1)[1]).resolve() for a in sys.argv[1:] if a.startswith("--exclude=") and a[10:]
+    }
     docs = [root] if root.is_file() else []
     if root.is_dir():
         for dirpath, dirnames, filenames in os.walk(root):
-            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+            dirnames[:] = [
+                d for d in dirnames if d not in SKIP_DIRS and (Path(dirpath) / d).resolve() not in excluded
+            ]
             docs += [Path(dirpath) / f for f in filenames if f.lower().endswith((".md", ".markdown"))]
     broken, commands = [], []
     for doc in sorted(docs):
