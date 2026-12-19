@@ -171,7 +171,7 @@ def test_missing_agent_program_is_not_run_not_fail_silently(tmp_path):
 
 def test_substitute_is_token_level_no_shell():
     argv = b.substitute(["agent", "-p", "{prompt}", "--cwd={workdir}"], "a; rm -rf / $(x)", Path("/p"), Path("/w"))
-    assert argv == ["agent", "-p", "a; rm -rf / $(x)", "--cwd=/w"]
+    assert argv == ["agent", "-p", "a; rm -rf / $(x)", f"--cwd={Path('/w')}"]
 
 
 def _result(task, condition, passed, provenance="adapter-run", agent="a", duration=10.0):
