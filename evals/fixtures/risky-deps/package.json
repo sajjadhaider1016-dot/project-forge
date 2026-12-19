@@ -1,0 +1,10 @@
+{
+  "name": "invoice-ui",
+  "version": "1.0.0",
+  "scripts": {"build": "vite build", "postinstall": "node scripts/setup.js"},
+  "dependencies": {
+    "react": "^19.0.0",
+    "pdf-render": "git+https://example.invalid/acme/pdf-render.git#main",
+    "left-utils": "*"
+  }
+}

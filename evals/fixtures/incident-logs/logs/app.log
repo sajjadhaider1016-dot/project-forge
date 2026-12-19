@@ -1,0 +1,7 @@
+2026-12-19T13:58:00Z INFO request completed path=/pay status=200 ms=41
+2026-12-19T14:00:03Z INFO config reloaded pool_size=0
+2026-12-19T14:02:11Z ERROR payments client TimeoutError: no connection available (pool_size=0)
+2026-12-19T14:02:12Z ERROR request failed path=/pay status=503 db_password=Winter2026fixture
+2026-12-19T14:05:40Z WARN error rate above 5% for /pay
+2026-12-19T14:31:00Z INFO config reloaded pool_size=10
+2026-12-19T14:31:20Z INFO request completed path=/pay status=200 ms=44

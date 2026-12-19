@@ -140,7 +140,7 @@ def test_report_unknown_requirement(cli, tmp_path):
 
 def test_skills_commands(cli, tmp_path):
     r = cli("skills", "list", "--json")
-    assert len(r.json()["skills"]) == 12
+    assert len(r.json()["skills"]) == 15
     assert cli("skills", "validate", "--strict").code == 0
     r = cli("skills", "export", "--agent", "codex,claude-code", "--dest", tmp_path, "--json")
     assert r.code == 0
