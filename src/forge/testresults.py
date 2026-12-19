@@ -124,6 +124,8 @@ def _count(pattern: str, text: str) -> int:
 
 def parse_summary_text(text: str) -> dict[str, Any] | None:
     """Best-effort parse of runner console output. Returns None if nothing recognisable."""
+    # Windows runners print CRLF; line-anchored patterns below expect plain LF.
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     pytest_matches = list(_PYTEST_SUMMARY.finditer(text))
     m = pytest_matches[-1] if pytest_matches else None
     if m:

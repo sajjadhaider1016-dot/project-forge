@@ -46,6 +46,8 @@ Planned as 0.2.0. Not released.
 - Passing `pytest -q` runs were reported `INCONCLUSIVE` because the summary line was not
   recognised without `=` framing.
 - The secret scanner reported quoted English sentences after a secret-like key as secrets.
+- pytest summaries printed with Windows line endings (CRLF) were not recognised, so passing runs
+  on Windows were reported `INCONCLUSIVE`. Found by the Action self-test in CI.
 
 ### Earlier unreleased work (trust and adoption round)
 

@@ -88,3 +88,13 @@ def test_collect_file_formats(tmp_path):
 def test_merge():
     m = merge([parse_junit_xml(JUNIT), parse_tap("ok 1\nok 2\n")])
     assert m["total"] == 6 and m["status"] == "FAIL"
+
+
+def test_pytest_summary_with_windows_line_endings():
+    from forge.testresults import parse_summary_text
+
+    out = "..F\r\nFAILED tests/test_a.py::test_x - assert 1 == 2\r\n1 failed, 2 passed in 0.05s\r\n"
+    r = parse_summary_text(out)
+    assert r is not None and r["passed"] == 2 and r["failed"] == 1
+    ok = parse_summary_text("..\r\n2 passed in 0.01s\r\n")
+    assert ok is not None and ok["passed"] == 2 and ok["failed"] == 0
