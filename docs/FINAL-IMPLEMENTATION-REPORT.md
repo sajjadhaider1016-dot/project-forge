@@ -5,8 +5,10 @@ Developer of Project Forge), who owns the repository and leads its development. 
 was done under Sajjad Haider's direction with AI-assisted development tools; no AI tool is
 credited as founder, creator, author or maintainer.
 
-This report covers the state of branch `forge-final`: `main` (commit `ba151cd`, pull requests #4
-and #5) plus the final completion round. The starting-state audit is in
+This report covers the state of branch `forge-final` (pull request #6): `main` (commit `ba151cd`,
+pull requests #4 and #5) plus the final completion round and the production-readiness round. The
+release gate is in [PRODUCTION-READINESS-REPORT.md](PRODUCTION-READINESS-REPORT.md) and the security
+findings in [SECURITY-REVIEW.md](SECURITY-REVIEW.md). The starting-state audit is in
 [FINAL-PRODUCT-AUDIT.md](FINAL-PRODUCT-AUDIT.md).
 
 ## 1. Actual project state
@@ -14,7 +16,7 @@ and #5) plus the final completion round. The starting-state audit is in
 Project Forge is an engineering control system for AI coding agents. It turns engineering claims
 into verifiable evidence with two parts that work together:
 
-- **A local CLI** (`forge`, also installed as `forgecheck` and `project-forge`). It maps a
+- **A local CLI** (`forgecheck`; `forge` and `project-forge` remain as aliases). It maps a
   repository, discovers and runs the project's own checks under an execution policy, reviews
   changes, scans for secrets, probes deployments, and records everything as schema-validated,
   redacted, five-state evidence. From that evidence it produces reports and a release verdict.
@@ -93,6 +95,15 @@ This round: the baseline comparison no longer reports a skipped or deleted faili
 (a false-success path); `inspect` now points reviewers at CI workflows, Dockerfiles and auth,
 payment and credential code.
 
+Production-readiness round ([SECURITY-REVIEW.md](SECURITY-REVIEW.md), each fix with a regression test):
+S1 programs are now found only on absolute `PATH` entries, never the repository folder (Windows
+lookup could run a planted `pytest.exe`); S2 evidence that contradicts itself (a PASS check with
+failed tests, zero tests or a non-zero exit) is rejected on load; S3 the baseline fix above;
+S4 `taskkill` is called by its full System32 path; S5 numeric options reject zero, negative and
+non-finite values; S6 `assert` statements in runtime paths became explicit errors; S7 secret-scan
+false positives on type annotations and code references dropped from about 140 to 7 across 2,344
+files of popular packages. bandit: 0 high findings; pip-audit: no known vulnerabilities.
+
 Limitations: Forge is **not a sandbox**; running a test suite runs that code with your
 privileges. Redaction is pattern-based. Evidence files are not signed. Review rules are line
 heuristics with false positives and negatives. Full list: [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md).
@@ -101,11 +112,11 @@ heuristics with false positives and negatives. Full list: [KNOWN-LIMITATIONS.md]
 
 | Check | Platform | Result |
 |---|---|---|
-| `python -m pytest -q` | Linux, Python 3.11, 3.12, 3.13 | 543 passed, 2 skipped on each (one needs the network, one a POSIX non-root user) |
+| `python -m pytest -q` | Linux, Python 3.11, 3.12, 3.13 | 604 passed, 2 skipped on each (one needs the network, one a POSIX non-root user) |
 | `ruff check src tests`, `ruff format --check src tests` | Linux | clean |
 | `mypy --platform linux|win32|darwin src` | Linux | clean, 34 files |
 | `forgecheck skills validate --strict` | Linux | 15/15 PASS |
-| `forgecheck eval run` | Linux | 37/37 PASS (20 scenarios) |
+| `forgecheck eval run` | Linux | 39/39 PASS (21 scenarios) |
 | `forgecheck bench selftest` | Linux | 10/10 |
 | `python examples/demos/run_demos.py` | Linux | 7/7 |
 | Docs: commands and links | Linux | 0 problems, 0 broken links |
@@ -133,8 +144,9 @@ repository is presented as an agent result.
 | Distribution | `forgecheck` 0.2.0rc1 (`project-forge` on PyPI belongs to another project; name chosen by the owner) |
 | Build | `python -m build`: wheel and sdist; `twine check --strict`: PASSED |
 | Metadata | Author and maintainer Sajjad Haider; `License-Expression: Apache-2.0`; license files `LICENSE` and `NOTICE`; `Requires-Python >=3.11`; no runtime dependencies |
-| Wheel contents | 15 skills with 9 scripts, 20 scenarios, 10 benchmark tasks, 3 schemas |
+| Wheel contents | 15 skills with 9 scripts, 21 scenarios, 10 benchmark tasks, 3 schemas |
 | Clean install | Fresh Python 3.11 venv from the wheel: `forgecheck doctor` PASS, skills 15/15, evals PASS, bench 10/10, all 7 demos ok |
+| sdist install | Fresh Python 3.12 venv from the sdist: `forgecheck doctor` PASS, skills 15, evals PASS, bench 10/10; `pip uninstall` removes all three commands |
 | Quickstart | Every command in [QUICKSTART.md](QUICKSTART.md) run in a fresh venv against a practice repository |
 | `npx skills add sajjadhaider1016-dot/project-forge` | Tested with `skills` 1.11.0: all 15 skills installed, byte-identical to `main` |
 | PyPI | **Not published.** Trusted publishing is set up in `release.yml`; the owner's PyPI account needs two-factor authentication before the publisher can be added |
@@ -178,7 +190,7 @@ item 13).
 
 1. No real-agent evaluation, so "the skills help agents" is unproven.
 2. Agent discovery and activation are untested for every agent.
-3. This round's changes have not run on Windows or macOS (needs a push).
+3. The production-readiness round's changes have not run on Windows or macOS (needs a push to PR 6).
 4. 0.2.0rc1 is not on PyPI (needs the owner's PyPI two-factor authentication and approval).
 5. The GitHub Action has only run in this repository; SARIF has not been seen in GitHub's code
    scanning UI.
@@ -188,7 +200,7 @@ item 13).
 
 | Action | Why it needs you |
 |---|---|
-| Approve pushing branch `forge-final` as a pull request | Nothing is pushed without your OK |
+| Approve pushing the production-readiness commits to PR 6, then merge it | Nothing is pushed without your OK |
 | Turn on PyPI two-factor authentication, then approve publishing 0.2.0rc1 | Your account; publishing is permanent |
 | Run `forgecheck bench run` with Claude Code and Codex (commands in the evaluation report), or approve running them on your PC | Your agent accounts and credits |
 | Set the repository description to "Project Forge: the engineering control system for AI coding agents. Created by Sajjad Haider." | Repository settings |
@@ -202,5 +214,6 @@ item 13).
 Everything that can be executed here passes: tests on three Python versions, type checks for three
 platforms, skills, evaluations, the benchmark self-test, seven demos, documentation checks, the
 package build and a clean install. A full release needs blockers 1 to 3 closed: real-agent
-evidence and a green cross-platform CI run of these changes. Publishing 0.2.0rc1 lets early users
+evidence and a green cross-platform CI run of these changes. The stricter production gate is in
+[PRODUCTION-READINESS-REPORT.md](PRODUCTION-READINESS-REPORT.md): not production ready for a stable release yet. Publishing 0.2.0rc1 lets early users
 install it with `pip install --pre forgecheck` while that evidence is gathered.

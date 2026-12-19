@@ -12,7 +12,7 @@ an agent behaves.
 
 | Kind | Exists? | Where | What it proves |
 |---|---|---|---|
-| Deterministic fixture tests | Yes: 37 checks over 20 scenarios, all PASS | `forgecheck eval run`, `evals/` | Forge's own tools give the right status on realistic broken repositories |
+| Deterministic fixture tests | Yes: 39 checks over 21 scenarios, all PASS | `forgecheck eval run`, `evals/` | Forge's own tools give the right status on realistic broken repositories |
 | Benchmark task validity | Yes: 10 of 10 tasks valid | `forgecheck bench selftest`, `bench/tasks/` | Each starting repository fails its hidden tests and a reference solution passes them |
 | Simulated agent runs | Yes, in tests only | `tests/test_bench.py` (`fake_agent`) | The harness grades correctly, detects tampered tests and planted files, and handles a missing agent |
 | Hand-authored example transcripts | Yes, as grader tests | `tests/test_evals.py` | The transcript grader applies each rubric as written |
@@ -64,6 +64,7 @@ integrity problems and provenance. Token usage and cost are recorded only if you
 | Incomplete documentation | not a bench task | P |
 | Code review | `code-review-login-change` | N |
 | Release readiness | `release-readiness-failing-test` | J, Q |
+| Invalid or tampered evidence | not a bench task | U |
 | Multi-step changes | `feature-slugify`, `regression-duration-seconds` | M, H |
 
 ### Metrics each run produces

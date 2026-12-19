@@ -9,7 +9,7 @@ Project: unverifiable
   instructions: README.md
   ci: none detected
   package managers: none detected
-  git: branch main @ 777a33b08d, clean
+  git: branch main @ 7f3d0dc5eb, clean
   entry points: none found
   commands discovered (not run):
     none
@@ -42,12 +42,12 @@ note: this statement is shown as unverified in reports unless forge itself check
 [exit 0]
 
 $ forgecheck report .forge-evidence --release --format text
-verify: NOT_RUN (2026-12-19T10:50:57.036568Z, run 5bffa0551993)
+verify: NOT_RUN (2026-12-19T11:01:11.316744Z, run 20b1f7936694)
   [NOT_RUN] Discover verification commands - no build/lint/test/typecheck command could be discovered; name one explicitly with: forgecheck verify --cmd -- PROGRAM ARGS...
   agent/user statements (unverified): 1
-scan-secrets: PASS (2026-12-19T10:50:57.368094Z, run dde6fae329fd)
+scan-secrets: PASS (2026-12-19T11:01:11.677969Z, run ae2c932ffce1)
   [PASS] Pattern-based secret scan - 3 file(s) scanned, 0 finding(s)
-review: PASS (2026-12-19T10:50:57.722848Z, run d8eaf7673e60)
+review: PASS (2026-12-19T11:01:12.028394Z, run 2025dafb3cf8)
   [PASS] Heuristic review of changed lines - 0 finding(s), 0 critical/high
 RELEASE VERDICT: INCONCLUSIVE
   gap: requirement 'test' has no conclusive evidence (NOT_RUN)

@@ -1,5 +1,9 @@
 # Product Audit
 
+> **Historical record.** This page describes an earlier state of the project and is kept for
+> traceability. For the current state see [PRODUCTION-READINESS-REPORT.md](PRODUCTION-READINESS-REPORT.md)
+> and [FINAL-IMPLEMENTATION-REPORT.md](FINAL-IMPLEMENTATION-REPORT.md).
+
 Audit of the published repository at commit `1cb3f19` (2026-12-19), before the trust and adoption
 work. Each finding says what was found, how, and what happened to it. "Fixed" items link to the
 change; open items are tracked in [LAUNCH-READINESS-REPORT.md](LAUNCH-READINESS-REPORT.md).

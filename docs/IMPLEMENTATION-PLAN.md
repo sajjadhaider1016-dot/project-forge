@@ -1,5 +1,9 @@
 # Implementation Plan
 
+> **Historical record.** This page describes an earlier state of the project and is kept for
+> traceability. For the current state see [PRODUCTION-READINESS-REPORT.md](PRODUCTION-READINESS-REPORT.md)
+> and [FINAL-IMPLEMENTATION-REPORT.md](FINAL-IMPLEMENTATION-REPORT.md).
+
 The plan followed for 0.1.0, with the state of each phase. "Done" means implemented **and** checked
 by the command listed; see [IMPLEMENTATION-REPORT.md](IMPLEMENTATION-REPORT.md) for results.
 
@@ -29,7 +33,7 @@ by the command listed; see [IMPLEMENTATION-REPORT.md](IMPLEMENTATION-REPORT.md) 
 | 8 | Real sample repositories work | Met (16 fixtures) |
 | 9 | Security tests pass | Met |
 | 10 | Evaluation fixtures validate | Met |
-| 11 | One real end-to-end workflow demonstrated | Met ([examples/end-to-end](examples/end-to-end/)) |
+| 11 | One real end-to-end workflow demonstrated | Met (now the demos in [../examples/demos/](../examples/demos/README.md)) |
 | 12 | Cross-agent support tested and honestly documented | Partly: documented honestly; only the export layout is tested |
 | 13 | README install works from a clean environment | Met on Linux (wheel into fresh venv) |
 | 14 | No fake integrations or placeholders | Met to the best of review; synthetic transcripts are labelled |

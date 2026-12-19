@@ -137,8 +137,8 @@ _BUILTIN_TYPES = frozenset(
 def _is_code_reference(text: str, start: int, end: int) -> bool:
     """True for unquoted values that are code: type annotations and references to other names.
 
-    ``def login(password: bytes) -> None``, ``token: Markdown,`` and ``password=None)`` name a type
-    or a variable, not a literal. Quoted values are never skipped here, and a value at the end of a
+    A parameter annotated with a type, a dict entry whose value is a class name, or a keyword
+    argument defaulting to None names a type or a variable, not a literal. Quoted values are never skipped here, and a value at the end of a
     line after ``key:`` (YAML) or ``KEY=`` (.env) is still reported, because there it is the secret.
     """
     if start > 0 and text[start - 1] in "\"'":

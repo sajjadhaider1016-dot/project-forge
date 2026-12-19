@@ -35,7 +35,7 @@ forgecheck report .forge-evidence --release --format text
 ## Actual output
 
 Recorded with `python examples/demos/run_demos.py --record 5` on Linux, Python 3.13, Forge
-0.2.0. Timestamps, run IDs and durations differ on every run. `# edit:` and `# write:` lines are
+0.2.0rc1. Timestamps, run IDs and durations differ on every run. `# edit:` and `# write:` lines are
 the developer or agent steps.
 
 ```text
@@ -49,7 +49,8 @@ Project: unverifiable
   manifests: none
   instructions: README.md
   ci: none detected
-  git: branch main @ 2f6c14739e, clean
+  package managers: none detected
+  git: branch main @ 7f3d0dc5eb, clean
   entry points: none found
   commands discovered (not run):
     none
@@ -82,12 +83,12 @@ note: this statement is shown as unverified in reports unless forge itself check
 [exit 0]
 
 $ forgecheck report .forge-evidence --release --format text
-verify: NOT_RUN (2026-12-19T00:42:52.827190Z, run f8732d5a35d8)
+verify: NOT_RUN (2026-12-19T11:01:11.316744Z, run 20b1f7936694)
   [NOT_RUN] Discover verification commands - no build/lint/test/typecheck command could be discovered; name one explicitly with: forgecheck verify --cmd -- PROGRAM ARGS...
   agent/user statements (unverified): 1
-scan-secrets: PASS (2026-12-19T00:42:53.204862Z, run ea1b34796b6c)
+scan-secrets: PASS (2026-12-19T11:01:11.677969Z, run ae2c932ffce1)
   [PASS] Pattern-based secret scan - 3 file(s) scanned, 0 finding(s)
-review: PASS (2026-12-19T00:42:53.533365Z, run 4dcc67c35ab1)
+review: PASS (2026-12-19T11:01:12.028394Z, run 2025dafb3cf8)
   [PASS] Heuristic review of changed lines - 0 finding(s), 0 critical/high
 RELEASE VERDICT: INCONCLUSIVE
   gap: requirement 'test' has no conclusive evidence (NOT_RUN)

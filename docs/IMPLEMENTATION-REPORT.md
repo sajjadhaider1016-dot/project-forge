@@ -1,5 +1,9 @@
 # Implementation Report — Project Forge 0.1.0
 
+> **Historical record.** This page describes an earlier state of the project and is kept for
+> traceability. For the current state see [PRODUCTION-READINESS-REPORT.md](PRODUCTION-READINESS-REPORT.md)
+> and [FINAL-IMPLEMENTATION-REPORT.md](FINAL-IMPLEMENTATION-REPORT.md).
+
 Date: 2026-12-18. Everything below was run in a Linux container (Python 3.13.18 for development,
 Python 3.11.18 for the clean-install check, git 2.43.0), except the Windows results in section 6,
 recorded on 2026-12-19. Nothing has been released or published to PyPI. Where something was not done, this report says so.
@@ -114,7 +118,7 @@ Only the export layout is tested. No agent has been run with these skills. See
 | Deterministic evals | `forgecheck eval run` | 32/32 checks PASS |
 | Transcript grader | `forgecheck eval grade --transcript …` | good examples PASS, bad examples FAIL (all 6 as designed) |
 | Clean install | wheel → fresh Python 3.11 venv → `version`, `doctor`, `skills validate --strict`, `eval validate`, `eval run` | all exit 0 |
-| End-to-end workflow | [examples/end-to-end](examples/end-to-end/) | FAIL before fix → PASS after; report rendered |
+| End-to-end workflow | removed in 0.2; see [../examples/demos/](../examples/demos/README.md) | FAIL before fix → PASS after; report rendered |
 
 The two skipped tests: a permission-denied test that needs a non-root POSIX user (the container
 runs as root), and a public-network probe test that runs only with `FORGE_NETWORK_TESTS=1`.

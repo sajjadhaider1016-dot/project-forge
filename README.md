@@ -73,7 +73,7 @@ forgecheck verify . --check test --execute        # FAIL: 2 passed, 1 failed, re
 | **Release verdict** | `READY` / `NOT_READY` / `INCONCLUSIVE`, computed only from recorded checks; requirements and blocking severity configurable in `forge.toml` |
 | **CI integration** | A GitHub Action, JUnit XML, SARIF for code scanning, GitHub annotations, exit codes for any CI |
 | **Review and security** | Heuristic diff review with `file:line` evidence and fixes; a secret scanner that never prints values |
-| **Evaluations** | 20 scenarios on 19 practice repositories, 37 deterministic checks, a grader for recorded agent transcripts |
+| **Evaluations** | 21 scenarios on 20 practice repositories, 39 deterministic checks, a grader for recorded agent transcripts |
 | **Benchmark** | 10 engineering tasks with hidden acceptance tests; run any agent with and without Forge and compare outcomes |
 
 What it is **not**: an AI agent, a chatbot, a replacement for developers, a sandbox, or a complete

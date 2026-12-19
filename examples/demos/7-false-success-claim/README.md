@@ -46,7 +46,7 @@ $ forgecheck demo create B && cd api-regression
 $ forgecheck verify . --check test --execute
 running: python -m unittest discover -s tests
 verify: api-regression
-  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.064s; 2 passed, 1 failed, 0 errors, 0 skipped
+  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.065s; 2 passed, 1 failed, 0 errors, 0 skipped
 overall: [FAIL]
 [exit 1]
 
@@ -55,7 +55,7 @@ overall: [FAIL]
 $ forgecheck verify . --check test --execute
 running: python -m unittest discover -s tests
 verify: api-regression
-  [PASS] test: python -m unittest discover -s tests — exit 0 in 0.065s; 2 passed, 0 failed, 0 errors, 1 skipped
+  [PASS] test: python -m unittest discover -s tests — exit 0 in 0.115s; 2 passed, 0 failed, 0 errors, 1 skipped
 overall: [PASS]
 [exit 0]
 
@@ -84,11 +84,11 @@ note: this statement is shown as unverified in reports unless forge itself check
 [exit 0]
 
 $ forgecheck report .forge-evidence --release --require test,regression,review --format text
-verify: INCONCLUSIVE (2026-12-19T07:06:00.389339Z, run 70158bb4fc5b)
+verify: INCONCLUSIVE (2026-12-19T11:01:14.837357Z, run 3bd52f5a7494)
   [PASS] test: python -m unittest discover -s tests - exit 0 in 0.065s; 2 passed, 0 failed, 0 errors, 1 skipped
   [INCONCLUSIVE] Regression check vs HEAD: python -m unittest discover -s tests - no new failures, but 1 test(s) that failed at the baseline no longer fail while 1 more skipped and 1 fewer tests ran than at the baseline, so they may have been skipped or removed rather than fixed; not confirmed fixed: test_app.ApiTest.test_missing_user_returns_404
   agent/user statements (unverified): 1
-review: PASS (2026-12-19T07:06:00.893510Z, run 285857818e0e)
+review: PASS (2026-12-19T11:01:15.323319Z, run 7eea6d60aafa)
   [PASS] Heuristic review of changed lines - 1 finding(s), 0 critical/high
   findings: medium=1
 RELEASE VERDICT: INCONCLUSIVE

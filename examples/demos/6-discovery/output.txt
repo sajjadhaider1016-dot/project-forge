@@ -9,7 +9,7 @@ Project: folder-name-trap
   instructions: none
   ci: none detected
   package managers: pip
-  git: branch main @ 8e32b8c68c, clean
+  git: branch main @ b304fea7e2, clean
   entry points: none found
   commands discovered (not run):
     none

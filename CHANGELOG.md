@@ -8,6 +8,29 @@ All notable changes are recorded here. The format follows
 
 Planned as 0.2.0; the first PyPI upload will be the release candidate 0.2.0rc1 (not published yet).
 
+### Security (production-readiness round)
+See [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md).
+- Programs are looked up only on absolute `PATH` entries. On Windows, a repository could
+  previously plant `pytest.exe` and have it run instead of the real tool.
+- Evidence that contradicts itself (a passing check with failed tests, zero tests, or a non-zero
+  exit; a passing record with a failed check) is rejected by `validate`, `report` and `--release`.
+- `taskkill` is called by its full System32 path.
+- `--timeout`, `--max-files` and similar options reject zero, negative and non-finite values.
+- `assert` statements on runtime paths replaced by explicit errors (they vanish under `python -O`).
+
+### Changed (production-readiness round)
+- `forgecheck` is the documented command everywhere; `forge` and `project-forge` remain aliases.
+- Missing files and folders give exit code 2 with a clear message instead of a traceback or ERROR.
+- Secret scanning no longer reports type annotations and code references; about 140 false
+  positives across 2,344 files of popular packages dropped to 7.
+- Demo recordings also update each demo README's output block.
+- Old 0.1.0 reports are marked as historical; stale `docs/examples/` removed.
+
+### Added (production-readiness round)
+- Evaluation scenario U (tampered evidence); 21 scenarios, 39 checks.
+- `tests/test_cli_robustness.py`, `tests/test_pathsearch.py` and more redaction cases.
+- Docs: `SECURITY-REVIEW.md`, `PRODUCTION-READINESS-REPORT.md`, `TESTING.md`.
+
 ### Fixed (final completion round)
 - `forge verify --baseline` and `forge compare` called a failing test "fixed" when it had only
   been skipped or deleted. They now report it as "not confirmed fixed" and the regression check is

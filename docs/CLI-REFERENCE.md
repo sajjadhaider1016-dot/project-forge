@@ -17,7 +17,7 @@
 |---|---|
 | 0 | OK / PASS |
 | 1 | FAIL — a check ran and failed, or findings at or above the failing severity |
-| 2 | Usage error (bad arguments) |
+| 2 | Usage error: bad arguments, a path that does not exist, a non-positive number |
 | 3 | ERROR — the tool could not do its job (missing program, timeout, unreadable file, corrupt input) |
 | 4 | INCONCLUSIVE or NOT_RUN — nothing proves success |
 | 5 | Blocked by the execution policy |

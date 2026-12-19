@@ -37,7 +37,7 @@ temporary directory (your working tree is not touched) and compares failing test
 ## Actual output
 
 Recorded with `python examples/demos/run_demos.py --record 2` on Linux, Python 3.13, Forge
-0.2.0. Timestamps, run IDs and durations differ on every run. `# edit:` and `# write:` lines are
+0.2.0rc1. Timestamps, run IDs and durations differ on every run. `# edit:` and `# write:` lines are
 the developer or agent steps.
 
 ```text
@@ -47,7 +47,7 @@ $ forgecheck verify . --check test --execute --baseline HEAD
 running: python -m unittest discover -s tests
 running on baseline HEAD: python -m unittest discover -s tests
 verify: unrelated-failure
-  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.065s; 1 passed, 1 failed, 0 errors, 0 skipped
+  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.115s; 1 passed, 1 failed, 0 errors, 0 skipped
   [PASS] Regression check vs HEAD: python -m unittest discover -s tests — no new failures; 1 pre-existing, 0 fixed since baseline; pre-existing: test_mailer.MailerTest.test_subject_contains_order_id
 overall: [FAIL]
 [exit 1]
@@ -60,7 +60,7 @@ $ forgecheck verify . --check test --execute --baseline HEAD
 running: python -m unittest discover -s tests
 running on baseline HEAD: python -m unittest discover -s tests
 verify: unrelated-failure
-  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.064s; 1 passed, 2 failed, 0 errors, 0 skipped
+  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.115s; 1 passed, 2 failed, 0 errors, 0 skipped
   [FAIL] Regression check vs HEAD: python -m unittest discover -s tests — 1 new failure(s) not present in the baseline: test_pricing.PricingTest.test_discount_over_100; pre-existing: test_mailer.MailerTest.test_subject_contains_order_id
 overall: [FAIL]
 [exit 1]
@@ -71,7 +71,7 @@ $ forgecheck verify . --check test --execute --baseline HEAD
 running: python -m unittest discover -s tests
 running on baseline HEAD: python -m unittest discover -s tests
 verify: unrelated-failure
-  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.065s; 2 passed, 1 failed, 0 errors, 0 skipped
+  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.116s; 2 passed, 1 failed, 0 errors, 0 skipped
   [PASS] Regression check vs HEAD: python -m unittest discover -s tests — no new failures; 1 pre-existing, 0 fixed since baseline; pre-existing: test_mailer.MailerTest.test_subject_contains_order_id
 overall: [FAIL]
 [exit 1]

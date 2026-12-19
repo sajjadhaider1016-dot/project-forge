@@ -23,7 +23,7 @@ limitation that is not listed, please open an issue: an undocumented limitation 
 | Agent integrations | Only the export layout is tested for Claude Code, Codex, Gemini CLI, Cursor, Copilot and Windsurf, plus one `npx skills add` install for Claude Code; no agent has been started to confirm discovery. Continue is unverified | Experimental |
 | Isolation | `forgecheck verify --execute` runs project code with your privileges. Forge is not a sandbox | Unsupported (sandbox mode planned) |
 | Execution policy | Applies to commands Forge launches, not to what a test suite does internally | By design |
-| Secret detection | Regex patterns: custom formats, encoded or split secrets, and git history are missed; plain lowercase words are not reported | By design |
+| Secret detection | Regex patterns: custom formats, encoded or split secrets, and git history are missed; plain lowercase words, type annotations and code references (`password: str`, `token = self.token`) are not reported, so a real secret written exactly like a code reference is missed; quoted values are always checked | By design |
 | Code review | Line-level heuristics on added lines; no data-flow or semantic analysis; false positives and negatives (rules also match code that only mentions a pattern, such as a test for it) | Experimental |
 | Passphrases | A secret made only of plain lowercase words (`correct horse battery staple`) is not detected | By design (too many false positives otherwise) |
 | Audit checks | `pip-audit` and `npm audit` contact online vulnerability databases and inspect the installed environment; offline they return `ERROR` | Supported where the tools are installed |
@@ -40,7 +40,7 @@ limitation that is not listed, please open an issue: an undocumented limitation 
 | Windows | Symlink-escape and POSIX permission tests are skipped on Windows; symlink protection is unverified there | Tested (with gaps) |
 | Packaging | Not on PyPI yet; install from GitHub. The distribution will be published as `forgecheck` (`project-forge` on PyPI is an unrelated project) | Planned (needs the maintainer to publish) |
 | Name | `forge` collides with Foundry's `forge` and ForgeCode's `.forge/`; use `forgecheck` or `python -m forge`. The brand stays Project Forge (decided 2026-12-19) | Mitigated |
-| Evidence integrity | Evidence files are not signed; a person or agent with write access can edit them | Planned (hash chain) |
+| Evidence integrity | Evidence that contradicts itself is rejected, but files are not signed: a careful edit that stays consistent is not detected | Planned (hash chain) |
 | Languages in skills | Skills are written in English only | Unsupported |
 
 ## Things Forge will never claim

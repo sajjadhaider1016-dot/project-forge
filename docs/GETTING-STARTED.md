@@ -77,4 +77,4 @@ Then ask your agent, for example: *"Use the systematic-debugging skill: the `/us
 endpoint returns 500 for unknown users."* The skill tells the agent to reproduce first, record
 evidence with `forge`, and report anything it could not verify.
 
-A real captured run of steps 4–7 is in [examples/end-to-end/](examples/end-to-end/).
+Real recorded runs of these steps are in the demos: [../examples/demos/](../examples/demos/README.md).

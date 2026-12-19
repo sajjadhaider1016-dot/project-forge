@@ -46,7 +46,7 @@ Project: folder-name-trap
   instructions: none
   ci: none detected
   package managers: pip
-  git: branch main @ e0078a3088, clean
+  git: branch main @ b304fea7e2, clean
   entry points: none found
   commands discovered (not run):
     none

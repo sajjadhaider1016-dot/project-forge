@@ -150,7 +150,7 @@ def render_markdown(evidence: list[dict[str, Any]], verdict: dict[str, Any] | No
     evs = _sorted(evidence)
     lines: list[str] = ["# Forge Evidence Report", ""]
     lines.append(
-        f"Rendered by forge {__version__} from {len(evs)} evidence record(s). "
+        f"Rendered by forgecheck {__version__} from {len(evs)} evidence record(s). "
         "Sections are separated by who established each statement."
     )
     lines.append("")

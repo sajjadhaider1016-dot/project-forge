@@ -1,5 +1,9 @@
 # Launch Readiness Report
 
+> **Historical record.** This page describes an earlier state of the project and is kept for
+> traceability. For the current state see [PRODUCTION-READINESS-REPORT.md](PRODUCTION-READINESS-REPORT.md)
+> and [FINAL-IMPLEMENTATION-REPORT.md](FINAL-IMPLEMENTATION-REPORT.md).
+
 Date: 2026-12-19. Commit: the head of the `launch-readiness` work (see git log). Statuses:
 `PASS` (executed and passed), `FAIL` (executed and failed, or a blocking problem), `INCONCLUSIVE`
 (executed, result not decisive), `NOT_TESTED` (not executed). No check is `PASS` without having

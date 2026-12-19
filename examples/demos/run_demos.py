@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -279,8 +280,29 @@ def run_demo(name: str, spec: dict, record: bool) -> bool:
     status = "ok" if ok else "MISMATCH"
     print(f"[{name}] {status}")
     if record:
-        (HERE / name / "output.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        text = "\n".join(lines) + "\n"
+        (HERE / name / "output.txt").write_text(text, encoding="utf-8")
+        _sync_readme(HERE / name / "README.md", text)
     return ok
+
+
+def _sync_readme(readme: Path, output: str) -> None:
+    """Replace the first ```text block after '## Actual output' with the recorded output."""
+    if not readme.is_file():
+        return
+    doc = readme.read_text(encoding="utf-8")
+    anchor = doc.find("## Actual output")
+    start = doc.find("```text\n", anchor)
+    end = doc.find("\n```", start + 8)
+    if anchor < 0 or start < 0 or end < 0:
+        return
+    doc = doc[: start + 8] + output.rstrip("\n") + doc[end:]
+    version = subprocess.run(
+        [*forge_cmd(), "--version"], capture_output=True, text=True, encoding="utf-8", check=False
+    ).stdout.split()[-1:]
+    if version:
+        doc = re.sub(r"(Python 3\.\d+, Forge\s+)\S+?(\.\s)", rf"\g<1>{version[0]}\2", doc, count=1)
+    readme.write_text(doc, encoding="utf-8")
 
 
 def main() -> int:

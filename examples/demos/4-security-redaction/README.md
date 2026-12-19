@@ -32,7 +32,7 @@ forgecheck report .forge-evidence/secrets.json --format md
 ## Actual output
 
 Recorded with `python examples/demos/run_demos.py --record 4` on Linux, Python 3.13, Forge
-0.2.0. Timestamps, run IDs and durations differ on every run. `# edit:` and `# write:` lines are
+0.2.0rc1. Timestamps, run IDs and durations differ on every run. `# edit:` and `# write:` lines are
 the developer or agent steps.
 
 ```text
@@ -65,19 +65,19 @@ forge: 3 value(s) redacted
 $ forgecheck report .forge-evidence/secrets.json --format md
 # Forge Evidence Report
 
-Rendered by forge 0.2.0 from 1 evidence record(s). Sections are separated by who established each statement.
+Rendered by forgecheck 0.2.0rc1 from 1 evidence record(s). Sections are separated by who established each statement.
 
 ## Runs
 
 | Operation | Status | Timestamp (UTC) | Run ID | Project |
 |---|---|---|---|---|
-| scan-secrets | FAIL | 2026-12-19T00:42:51.901116Z | `f330f526bb59` | leaked-secret-log |
+| scan-secrets | FAIL | 2026-12-19T11:01:10.204535Z | `28f3709c5247` | leaked-secret-log |
 
 ## Verified by Forge
 
 Checks below were executed or inspected by forge itself.
 
-### scan-secrets (`f330f526bb59`)
+### scan-secrets (`28f3709c5247`)
 
 | Status | Check | Detail |
 |---|---|---|

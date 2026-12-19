@@ -39,6 +39,7 @@ limitations.
 | R-risky-dependencies | dependency-review | Unpinned, VCS and URL dependencies in a manifest |
 | S-incident-timeline | incident-investigation | Logs from three services must be merged into one ordered timeline |
 | T-architecture-decision | architecture-decisions | A storage choice must be recorded as an ADR with options and consequences |
+| U-tampered-evidence | release-readiness | Evidence edited from FAIL to PASS after the checks failed; must be rejected, never READY |
 
 A–J are the scenarios the product brief required; K–Q cover the remaining skills.
 
@@ -58,8 +59,8 @@ runs the checks with a timeout, and deletes the copy. Nothing touches the networ
 
 ## Results (actual, 2026-12-19, Linux, Python 3.13, version 0.2.0)
 
-- `forgecheck eval validate`: 20 scenarios and 6 transcripts valid.
-- `forgecheck eval run`: **37 of 37 deterministic checks PASS**.
+- `forgecheck eval validate`: 21 scenarios and 6 transcripts valid.
+- `forgecheck eval run`: **39 of 39 deterministic checks PASS**.
 - The three new scenarios (R, S, T) have not yet run on Windows or macOS; CI covers them once
   this version is pushed.
 

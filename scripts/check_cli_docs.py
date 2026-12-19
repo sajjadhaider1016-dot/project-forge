@@ -35,7 +35,7 @@ def files(root: Path) -> list[Path]:
     out = [root / "README.md", root / "CONTRIBUTING.md"]
     for sub in ("docs", "examples", "launch", "skills"):
         out += sorted((root / sub).rglob("*.md")) if (root / sub).is_dir() else []
-    out += sorted((root / "examples").rglob("*.yml")) + [root / "action.yml"]
+    out += [*sorted((root / "examples").rglob("*.yml")), root / "action.yml"]
     return [p for p in out if p.is_file()]
 
 
