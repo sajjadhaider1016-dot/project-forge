@@ -65,7 +65,12 @@ The six bundled transcripts are **synthetic**: hand-written to test the grader, 
 `"provenance": "synthetic-example"`, and reported with a limitation line saying so. They are not
 evidence of how any agent behaves.
 
-Windows and macOS results: **not yet run** (CI configured, not executed).
+### Windows (actual, 2026-12-19, Windows 11 build 26300, Python 3.14.1)
+
+- `forge eval validate`: 17 scenarios and 6 transcripts valid.
+- `forge eval run`: **32 of 32 deterministic checks PASS**, from the source checkout; the command
+  also passed from a wheel installed in a fresh virtual environment.
+- `forge eval grade`: the three good transcripts PASS and the three bad ones FAIL, as designed.
 
 ## Recording a real transcript
 
