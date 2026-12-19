@@ -6,7 +6,31 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
-### Added
+Planned as 0.2.0. Not released.
+
+### Added (0.2.0 work)
+- `forge bench`: an agent benchmark with 10 tasks (bug fix, feature, regression, test generation,
+  debugging, security, dependency, build, code review, release readiness), hidden acceptance
+  tests, protected-file checks, an agent adapter and summaries that refuse pass rates under three runs.
+- `forge report --format junit|sarif|github`, `--block-on`, `--project`.
+- Project configuration in `forge.toml` or `[tool.forge]` (requirements, blocking severity,
+  default checks). Configuration cannot add commands.
+- A composite GitHub Action (`action.yml`), example workflows for pull requests, code scanning and
+  GitLab, and a release workflow that builds, checks and checksums without publishing.
+- Skills: `dependency-review`, `incident-investigation`, `architecture-decisions`, with
+  evaluation scenarios R, S and T.
+- Windsurf export target. Detection for Swift, Dart/Flutter, CMake, Terraform, Helm and more
+  frameworks; `cargo clippy` and `tsc` lint/type-check discovery.
+- Docs: configuration, CI integration, ecosystems, benchmarks, release process, FAQ, name
+  evaluation and seven tutorials.
+
+### Fixed (0.2.0 work)
+- Passing `pytest -q` runs were reported `INCONCLUSIVE` because the summary line was not
+  recognised without `=` framing.
+
+### Earlier unreleased work (trust and adoption round)
+
+#### Added
 - `forge verify --baseline REF` and `forge compare`: separate new test failures from
   pre-existing ones. Failing test names are now parsed from unittest, Go, cargo and Jest output.
 - `forge demo list|create`: practice repositories from the bundled scenarios, with git history.
@@ -17,7 +41,7 @@ All notable changes are recorded here. The format follows
 - `scripts/check_cli_docs.py`; logo, icon and social preview; skill template; SUPPORT.md;
   trust, community, growth and launch documents; skill proposal issue template.
 
-### Fixed
+#### Fixed
 - Secret scanner's assignment rule matched across line breaks and flagged type hints, dict keys,
   regex source and prose (19 false positives on Forge's own code).
 - Python child processes no longer write `__pycache__` into the inspected repository, which also

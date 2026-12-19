@@ -57,7 +57,7 @@ def npm(root: Path, flags: list) -> dict:
             deps[name] = spec
             spec_s = str(spec)
             ln = line_of(text, f'"{name}"')
-            if re.match(r"^(git\+|git:|github:|https?:|file:|link:)", spec_s) or "/" in spec_s and ":" in spec_s:
+            if re.match(r"^(git\+|git:|github:|https?:|file:|link:)", spec_s) or ("/" in spec_s and ":" in spec_s):
                 flag(flags, "high", "package.json", f"{name} installed from a non-registry source: {spec_s}", ln)
             elif spec_s in ("*", "latest", "") or spec_s.startswith(">="):
                 flag(flags, "medium", "package.json", f"{name} has an unbounded range: {spec_s!r}", ln)

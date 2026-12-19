@@ -8,7 +8,7 @@ linked below on 2026-12-18; vendors change these, so re-check before relying on 
 ## Status at a glance
 
 "Tested" in this table means one thing only: an automated test (`tests/test_skills.py::test_export_each_agent`)
-exported all twelve skills to that agent's directory layout and checked the copy byte-for-byte.
+exported all fifteen skills to that agent's directory layout and checked the copy byte-for-byte.
 **No agent below has been run against Forge's skills yet.** Copying a `SKILL.md` into a folder
 does not prove the agent discovers it, activates it at the right time, or follows it.
 
@@ -19,6 +19,8 @@ does not prove the agent discovers it, activates it at the right time, or follow
 | Gemini CLI | Reads `.gemini/skills` and the `.agents/skills` alias; `gemini skills install` also exists | `.gemini/skills/` | `~/.gemini/skills/` | none | Export layout tested; agent behaviour not tested |
 | Cursor | Reads `.cursor/skills` and `.agents/skills`; also reads `.claude/skills` and `.codex/skills` | `.cursor/skills/` | `~/.cursor/skills/` | none | Export layout tested; agent behaviour not tested |
 | GitHub Copilot | Project skills in `.github/skills`, `.claude/skills` or `.agents/skills`; personal skills in `~/.copilot/skills` or `~/.agents/skills` | `.github/skills/` | `~/.copilot/skills/` | none | Export layout tested; agent behaviour not tested |
+| Windsurf / Devin Desktop (Cascade) | Workspace `.windsurf/skills` (legacy name) or `.devin/skills`; also reads `.agents/skills` and, if enabled, `.claude/skills` | `.windsurf/skills/` | `~/.codeium/windsurf/skills/` | none | Export layout tested; agent behaviour not tested |
+| Continue | A third-party compatibility table lists `.continue/skills`; not confirmed in Continue's own documentation | use `--agent universal` (`.agents/skills/`) and check Continue's docs | | none | Unverified |
 | Any client reading `.agents/skills` | Convention shared by several clients (see the `skills` CLI agent table) | `.agents/skills/` | `~/.agents/skills/` | none | Export layout tested |
 
 Sources:
@@ -27,6 +29,7 @@ Sources:
 [Gemini CLI](https://geminicli.com/docs/cli/skills/) ·
 [Cursor](https://cursor.com/docs/context/skills) ·
 [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) ·
+[Windsurf / Devin Desktop](https://docs.devin.ai/desktop/cascade/skills) (checked 2026-12-19) ·
 [`skills` CLI agent table](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
 
 ## Known differences and limitations
@@ -46,6 +49,11 @@ Sources:
   2026-06-18. Forge has not checked Antigravity's skill paths.
 - **Cursor.** Cursor's skill documentation now redirects to the Grok Build documentation; the
   paths above come from that page.
+- **Windsurf.** Windsurf's skills documentation now lives in the Devin Desktop docs, which call
+  `.windsurf/skills` the legacy workspace path and `.devin/skills` the preferred one. Forge writes
+  the legacy path because both are read.
+- **Verifying behaviour.** Use the benchmark (`forge bench`, see [BENCHMARKS.md](BENCHMARKS.md))
+  to measure whether an agent completes tasks better with the skills installed.
 - **Native plugins.** Forge ships no Claude Code plugin, Codex plugin or Gemini extension
   manifest. Those are on the [roadmap](../ROADMAP.md).
 

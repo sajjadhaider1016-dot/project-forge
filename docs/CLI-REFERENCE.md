@@ -130,12 +130,26 @@ Appends a labelled statement to an existing evidence file. `BASIS` is one of `ob
 `user-provided`, `assumption`, `hypothesis`, `action`, `test-result`, `verified`, `uncertainty`.
 Notes are always reported as *not verified by Forge*, whatever the basis says.
 
-## `forge report EVIDENCE... [--format md|text|json] [--release] [--require LIST] [--out FILE]`
+## `forge report EVIDENCE... [--format FORMAT] [--release] [--require LIST] [--block-on SEVERITY] [--project DIR] [--out FILE]`
 Combines evidence files or directories into one report. Output ordering is deterministic.
-With `--release`, computes a verdict from the requirements (default `test,secrets,review`;
-others: `build`, `lint`, `typecheck`, `http`, `dns`, `tls`):
 
-- `NOT_READY` (exit 1) if any required check failed or errored, or any critical/high finding exists;
+Formats:
+
+| Format | Use |
+|---|---|
+| `md` (default), `text` | People: pull request comments, job summaries, terminals |
+| `json` | Machines: the combined evidence plus the verdict |
+| `junit` | CI test views. Each check is a test case; `NOT_RUN` and `INCONCLUSIVE` become *skipped*, never passed; `FAIL` is a failure, `ERROR` an error |
+| `sarif` | Code scanning (SARIF 2.1.0). Findings only; critical/high → `error`, medium → `warning`, low/info → `note` |
+| `github` | GitHub Actions workflow commands (`::error` etc.), escaped so evidence text cannot inject commands |
+
+With `--release`, computes a verdict from the requirements (default `test,secrets,review`;
+others: `build`, `lint`, `typecheck`, `regression`, `http`, `dns`, `tls`). Requirements and the
+blocking severity (`--block-on`, default `high`) come from the flags, else from the project's
+configuration (see [CONFIGURATION.md](CONFIGURATION.md)), else from the defaults. The verdict
+records which source applied.
+
+- `NOT_READY` (exit 1) if any required check failed or errored, or any finding at or above the blocking severity exists;
 - `INCONCLUSIVE` (exit 4) if a required check is missing, not run or inconclusive;
 - `READY` (exit 0) only if every requirement has a recorded `PASS`.
 
@@ -165,3 +179,27 @@ forge eval grade    [--dir DIR] [--scenario ID]... [--transcript FILE]
 ```
 
 See [EVALUATIONS.md](EVALUATIONS.md).
+
+## `forge bench`
+
+The agent benchmark: realistic tasks graded by hidden tests. See [BENCHMARKS.md](BENCHMARKS.md).
+
+| Command | What it does |
+|---|---|
+| `forge bench list` | List the bundled tasks (10, one per category) |
+| `forge bench validate [--bench-dir DIR]` | Check task definitions: schema, directories, no symlinks, protected paths inside the repo |
+| `forge bench selftest` | For each task, check that the starting state fails and the reference solution passes |
+| `forge bench prepare TASK DIR [--with-forge AGENT]` | Create a git repository for a manual agent run; with `--with-forge`, export the skills into it first |
+| `forge bench grade DIR --agent NAME [--model NAME] [--notes TEXT] [--out FILE]` | Grade a prepared directory after the agent worked in it |
+| `forge bench run TASK --agent NAME [--with-forge AGENT] [--repeat N] [--execute] --agent-cmd -- ARGV` | Prepare, run an agent command, grade; dry run without `--execute`. `{prompt}`, `{prompt_file}` and `{workdir}` are substituted in the agent command |
+| `forge bench summarize RESULTS_DIR` | Compare results by task and condition. A pass rate is shown only with at least three runs |
+
+Grading copies the hidden tests in only after the agent finishes, rejects runs that changed
+protected files, and records provenance (`adapter-run`, `manual-run`, or `reference-solution`
+for selftest) so results from different sources are never mixed up.
+
+## Configuration
+
+`forge verify` and `forge report --release` read `forge.toml` or `[tool.forge]` in
+`pyproject.toml`. Configuration can only select built-in behaviour; it can never add commands.
+See [CONFIGURATION.md](CONFIGURATION.md).

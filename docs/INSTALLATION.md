@@ -47,11 +47,11 @@ For development use `python -m pip install -e ".[dev]"` (adds pytest, ruff, mypy
 ```bash
 python -m pip install build
 python -m build --wheel
-python -m pip install dist/project_forge-0.1.0-py3-none-any.whl
+python -m pip install dist/project_forge-0.2.0-py3-none-any.whl
 ```
 
-The wheel contains the CLI, the schemas, the twelve skills (`forge_skills`) and the evaluation
-scenarios and fixtures (`forge_evals`). `pipx install .` also works if you prefer an isolated
+The wheel contains the CLI, the schemas, the fifteen skills (`forge_skills`), the evaluation
+scenarios and fixtures (`forge_evals`) and the benchmark tasks (`forge_bench`). `pipx install .` also works if you prefer an isolated
 tool install.
 
 The package installs two equivalent commands: `forge` and `project-forge`. Use `project-forge`
@@ -91,8 +91,9 @@ the skills directory. Nothing is deleted.
 ```bash
 forge version
 forge doctor                     # Python, git, schemas and bundled skills
-forge skills validate --strict   # all 12 should be PASS
-forge eval run                   # 32 deterministic checks against the bundled fixtures
+forge skills validate --strict   # all 15 should be PASS
+forge eval run                   # 37 deterministic checks against the bundled fixtures
+forge bench selftest             # 10 benchmark tasks: reference solutions pass, starting states fail
 ```
 
 `forge eval run` copies fixtures into a temporary directory and runs `forge` against them. It

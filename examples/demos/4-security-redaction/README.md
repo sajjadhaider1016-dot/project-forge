@@ -32,7 +32,7 @@ forge report .forge-evidence/secrets.json --format md
 ## Actual output
 
 Recorded with `python examples/demos/run_demos.py --record 4` on Linux, Python 3.13, Forge
-0.1.0. Timestamps, run IDs and durations differ on every run. `# edit:` and `# write:` lines are
+0.2.0. Timestamps, run IDs and durations differ on every run. `# edit:` and `# write:` lines are
 the developer or agent steps.
 
 ```text
@@ -65,7 +65,7 @@ forge: 3 value(s) redacted
 $ forge report .forge-evidence/secrets.json --format md
 # Forge Evidence Report
 
-Rendered by forge 0.1.0 from 1 evidence record(s). Sections are separated by who established each statement.
+Rendered by forge 0.2.0 from 1 evidence record(s). Sections are separated by who established each statement.
 
 ## Runs
 

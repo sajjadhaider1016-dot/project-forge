@@ -30,6 +30,9 @@ jobs:
           forge scan secrets skills
           forge scan secrets docs
           forge scan secrets .github
+          forge scan secrets bench
+          forge scan secrets launch
+          forge scan secrets site
 
   dependency-audit:
     name: dependency audit (dev tools; the runtime has no dependencies)

@@ -18,7 +18,7 @@ another tool) can check what was actually observed.
 
 Forge is:
 
-1. Twelve Agent Skills (open `SKILL.md` format) covering the delivery workflow
+1. Agent Skills (twelve in 0.1.0, fifteen in 0.2.0) (open `SKILL.md` format) covering the delivery workflow
    from discovery to release readiness.
 2. A local, stdlib-only Python CLI (`forge`) that inspects repositories, runs
    verification commands under an explicit execution policy, and records

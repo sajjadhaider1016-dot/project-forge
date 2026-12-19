@@ -35,7 +35,7 @@ forge report .forge-evidence --release --format text
 ## Actual output
 
 Recorded with `python examples/demos/run_demos.py --record 5` on Linux, Python 3.13, Forge
-0.1.0. Timestamps, run IDs and durations differ on every run. `# edit:` and `# write:` lines are
+0.2.0. Timestamps, run IDs and durations differ on every run. `# edit:` and `# write:` lines are
 the developer or agent steps.
 
 ```text
