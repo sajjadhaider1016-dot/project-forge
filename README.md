@@ -40,7 +40,7 @@ forge demo create B && cd api-regression     # a small API with a real regressio
 forge verify . --check test --execute        # FAIL: 2 passed, 1 failed, recorded as evidence
 ```
 
-> Status: 0.2.0, pre-release, not on PyPI yet. The benchmark harness is ready, but no real-agent
+> Status: 0.2.0rc1 (release candidate), not on PyPI yet. The benchmark harness is ready, but no real-agent
 > results have been published yet; see [what is and isn't tested](#tested-supported-experimental).
 
 ## Contents
@@ -115,11 +115,11 @@ forge scan secrets . --evidence-out .forge-evidence/secrets.json
 forge report .forge-evidence --release            # READY, NOT_READY or INCONCLUSIVE
 ```
 
-A guided ten-minute walk-through: [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).
+Six steps on your own project: [docs/QUICKSTART.md](docs/QUICKSTART.md). A guided ten-minute walk-through with a practice repository: [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).
 
 ## Demos
 
-Five end-to-end demonstrations with **actual recorded output**. Each is reproducible with one
+Seven end-to-end demonstrations with **actual recorded output**. Each is reproducible with one
 command (`python examples/demos/run_demos.py N`) and CI re-runs all of them on every push.
 
 | | Demo | What you see |
@@ -129,6 +129,8 @@ command (`python examples/demos/run_demos.py N`) and CI re-runs all of them on e
 | 3 | [Code review](examples/demos/3-code-review/) | disabled TLS, SQL built from an f-string, a left-over `breakpoint()`, each with `file:line` |
 | 4 | [Secret in the logs](examples/demos/4-security-redaction/) | found, reported, and `[REDACTED]` everywhere |
 | 5 | [Refusing false success](examples/demos/5-release-readiness/) | no tests → `INCONCLUSIVE`, even when the agent says "it works" |
+| 6 | [Unfamiliar repository](examples/demos/6-discovery/) | `django/` and `react/` folders don't fool it: Flask, from the manifest, with evidence |
+| 7 | ["All tests pass" (they don't)](examples/demos/7-false-success-claim/) | the agent skipped the failing test; `--baseline` refuses to call it fixed |
 
 From demo 2, after a buggy change:
 
@@ -246,6 +248,9 @@ end in Forge's own CI. Details: [docs/ECOSYSTEMS.md](docs/ECOSYSTEMS.md).
 
 ## Skills
 
+How the fifteen skills cover the twelve core engineering areas, their helper scripts and how to use
+them without the CLI: [docs/SKILLS.md](docs/SKILLS.md).
+
 | Skill | Use it to |
 |---|---|
 | [`project-discovery`](skills/project-discovery/SKILL.md) | Map an unfamiliar repository with evidence for every claim |
@@ -360,7 +365,9 @@ plugin packaging. Full list: [ROADMAP.md](ROADMAP.md).
 
 ## Founder and maintainer
 
-Project Forge was created and founded by **Sajjad Haider**
+**Sajjad Haider** — Founder, Creator & Developer of Project Forge | AI & Software Developer
+
+Project Forge was created and founded by Sajjad Haider
 ([@sajjadhaider1016-dot](https://github.com/sajjadhaider1016-dot)), who leads its development,
 owns the repository and maintains it. He sets the product direction: an engineering control system
 that makes AI-generated work verifiable instead of taken on trust.

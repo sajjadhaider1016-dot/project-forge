@@ -6,7 +6,27 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
-Planned as 0.2.0; first published as the release candidate 0.2.0rc1.
+Planned as 0.2.0; the first PyPI upload will be the release candidate 0.2.0rc1 (not published yet).
+
+### Fixed (final completion round)
+- `forge verify --baseline` and `forge compare` called a failing test "fixed" when it had only
+  been skipped or deleted. They now report it as "not confirmed fixed" and the regression check is
+  `INCONCLUSIVE`, naming the test. Demo 7 reproduces the case.
+- Six skill helper scripts treated `--help` as a directory path; all nine now print usage and exit 0.
+- `LICENSE`: the appendix carried a stray "Copyright 2025 Anthropic, PBC" line, which had arrived
+  with the Apache template and was never an ownership statement. The appendix is the canonical
+  Apache text again; ownership is stated in the new `NOTICE` file.
+
+### Added (final completion round)
+- `forge inspect` reports package managers (from lockfiles and wrappers), containers and
+  infrastructure (Kubernetes manifests by content, Helm, Terraform, CloudFormation/SAM, Pulumi,
+  Fly.io, Vercel, Netlify, Render, App Engine and others) and security-sensitive paths (CI
+  workflows, Dockerfiles, auth, payment and credential code), each with the file it came from.
+- Demos 6 (discovery) and 7 (a false "all tests pass" claim).
+- Docs: `QUICKSTART.md`, `SKILLS.md`, `REAL-AGENT-EVALUATION-REPORT.md`, `FINAL-PRODUCT-AUDIT.md`;
+  `COMPATIBILITY.md` now separates file-format, export, discovery and behavioural compatibility.
+- `npx skills add sajjadhaider1016-dot/project-forge` tested: installs all 15 skills unchanged.
+- Skill metadata `author` is now "Sajjad Haider".
 
 ### Added (0.2.0 work)
 - `forge bench`: an agent benchmark with 10 tasks (bug fix, feature, regression, test generation,

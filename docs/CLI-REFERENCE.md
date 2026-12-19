@@ -41,7 +41,11 @@ and lists toolchains found on `PATH`. Missing git is a warning, not a failure.
 ## `forge inspect [PATH] [--max-files N]`
 Read-only repository inventory: languages (by file extension), frameworks (only when a manifest
 or config file names them; each with its evidence line), manifests, agent instruction files,
-CI providers, container files, environment templates (variable **names** only), whether `.env`
+CI providers, container files, package managers (from lockfiles and wrapper scripts),
+infrastructure (Kubernetes manifests detected by their content, Helm, Terraform, CloudFormation/SAM,
+Pulumi, Fly.io, Vercel, Netlify, Render, App Engine, Skaffold, Tilt, CDK, Serverless), paths worth
+a careful review (CI workflows, Dockerfiles, auth, payment, credential and secret-handling code),
+environment templates (variable **names** only), whether `.env`
 files exist (never their contents), test locations, entry points, components, git state, and
 discovered commands with their provenance. Runs only read-only git subcommands.
 
@@ -70,7 +74,9 @@ forge verify [PATH] --execute [--kind LABEL] --cmd -- PROGRAM [ARGS...]
 - `--baseline REF` (with `--execute`): after the normal run, exports `REF` with `git archive` into
   a temporary directory, runs the same test commands there, and adds a *Regression check* per
   test command: `FAIL` if a test fails now that did not fail at `REF`, `PASS` if every current
-  failure also failed at `REF`, `INCONCLUSIVE` if failing test names are unknown. The working
+  failure also failed at `REF`, `INCONCLUSIVE` if failing test names are unknown, or if a test
+  that failed at `REF` no longer fails while more tests are skipped or fewer ran (it may have been
+  skipped or deleted rather than fixed; it is listed as *not confirmed fixed*). The working
   tree, index and branches are not touched. Untracked files (virtualenvs, `node_modules`) are not
   in the snapshot.
 - Child processes run with `PYTHONDONTWRITEBYTECODE=1`, so Python projects do not get
@@ -78,8 +84,9 @@ forge verify [PATH] --execute [--kind LABEL] --cmd -- PROGRAM [ARGS...]
 
 ## `forge compare BASELINE CURRENT`
 Compares the failing test names recorded in two `verify` (or `tests collect`) evidence files and
-lists new failures, pre-existing failures and fixed tests. Exit 1 if there are new failures, 0 if
-not, 4 if names are missing. Useful when the baseline run happened elsewhere (for example in CI on
+lists new failures, pre-existing failures, fixed tests and tests that are *not confirmed fixed*
+(they stopped failing while the skipped count rose or the run count fell). Exit 1 if there are new
+failures, 0 if not, 4 if names are missing or a fix is not confirmed. Useful when the baseline run happened elsewhere (for example in CI on
 `main`).
 
 ## `forge demo list` / `forge demo create ID [DIRECTORY]`

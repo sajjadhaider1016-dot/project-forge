@@ -1,56 +1,58 @@
 # Release Checklist
 
-Status for **0.2.0** as of 2026-12-19. Each item is COMPLETE only when it was executed and the
-evidence is named. BLOCKED means it needs the maintainer, credentials or an earlier step.
-NOT TESTED means it can be done but has not been. Reuse this file for later versions by resetting
-every status.
+Status for **0.2.0rc1** as of 2026-12-19 (branch `forge-final`). An item is COMPLETE only when it
+was executed and the evidence is named. BLOCKED means it needs the owner, credentials or an earlier
+step. NOT TESTED means it can be done but has not been. Reuse this file for later versions by
+resetting every status.
 
 ## Product and quality
 
 | # | Item | Status | Evidence |
 |---|---|---|---|
-| 1 | Unit, integration, CLI, schema, security and evaluation tests | COMPLETE | `python -m pytest -q`: 528 passed, 2 skipped (network; POSIX non-root) on Linux with Python 3.11, 3.12 and 3.13 |
-| 2 | Lint, format and strict type checks | COMPLETE | `ruff check src tests`, `ruff format --check src tests`, `mypy --platform` linux, win32 and darwin: clean |
-| 3 | Skill metadata and scripts | COMPLETE | `forge skills validate --strict`: 15/15 PASS; skill script tests in the suite |
+| 1 | Unit, integration, CLI, schema, security and evaluation tests | COMPLETE | `python -m pytest -q`: 543 passed, 2 skipped (network; POSIX non-root) on Linux with Python 3.11, 3.12 and 3.13 |
+| 2 | Lint, format and strict type checks | COMPLETE | `ruff check src tests`, `ruff format --check src tests`, `mypy --platform` linux, win32, darwin: clean |
+| 3 | Skill metadata and scripts | COMPLETE | `forge skills validate --strict`: 15/15; every script runs and answers `--help` (`tests/test_skill_scripts.py`) |
 | 4 | Deterministic evaluations | COMPLETE | `forge eval run`: 37/37 PASS (20 scenarios) |
-| 5 | Benchmark integrity | COMPLETE | `forge bench validate` and `forge bench selftest`: 10/10 tasks |
-| 6 | Demos reproduce | COMPLETE | `python examples/demos/run_demos.py`: 5/5 ok |
+| 5 | Benchmark integrity | COMPLETE | `forge bench selftest`: 10/10 tasks |
+| 6 | Demos reproduce | COMPLETE | `python examples/demos/run_demos.py`: 7/7 |
 | 7 | Documented commands exist; links resolve | COMPLETE | `scripts/check_cli_docs.py`: 0 problems; `check_docs.py`: 0 broken links |
-| 8 | Secret scan of shipped folders | COMPLETE | `forge scan secrets` on src, skills, docs, .github, bench, launch, site, examples: PASS |
-| 9 | Windows and macOS for the 0.2.0 changes | BLOCKED | Needs the branch pushed so CI runs; 0.1.x passed on both |
-| 10 | GitHub Action in a real workflow | BLOCKED | Same; simulated locally (READY exit 0, NOT_READY exit 1) |
-| 11 | SARIF upload rendered in GitHub code scanning | NOT TESTED | Needs a pushed workflow run |
-| 12 | Real-agent compatibility (agent discovers, activates and follows skills) | NOT TESTED | No signed-in agent available; see [COMPATIBILITY.md](COMPATIBILITY.md) |
-| 13 | Real-agent benchmark results | BLOCKED | Needs an agent with credentials (costs API credits) |
+| 8 | Secret scan of shipped folders | COMPLETE | `forge scan secrets` on src, skills, docs, .github, bench/tasks, launch, site, examples: PASS |
+| 9 | Licence and attribution audit | COMPLETE | Canonical Apache appendix, `NOTICE`, repository-wide search: no AI credited as author ([report §11](FINAL-IMPLEMENTATION-REPORT.md#11-founder-and-copyright-attribution)) |
+| 10 | Windows and macOS for this round's changes | BLOCKED | Needs the branch pushed so CI runs; `main` before this round is green on both |
+| 11 | GitHub Action in another repository's workflow | NOT TESTED | Runs in this repository's self-test only |
+| 12 | SARIF upload rendered in GitHub code scanning | NOT TESTED | Needs a pushed workflow run |
+| 13 | Real-agent discovery and activation | NOT TESTED | No signed-in agent available; [COMPATIBILITY.md](COMPATIBILITY.md) |
+| 14 | Real-agent benchmark results | BLOCKED | Needs the owner's agent accounts and credits; [REAL-AGENT-EVALUATION-REPORT.md](REAL-AGENT-EVALUATION-REPORT.md) |
 
 ## Packaging
 
 | # | Item | Status | Evidence |
 |---|---|---|---|
-| 14 | Version consistency | COMPLETE | `pyproject.toml`, `src/forge/__init__.py`, `CITATION.cff`: 0.2.0; `forge version` prints 0.2.0 |
-| 15 | Metadata: name, author, maintainer, licence, Python range | COMPLETE | Wheel METADATA: `forgecheck`, Sajjad Haider (author and maintainer), Apache-2.0, `>=3.11`, no runtime dependencies |
-| 16 | Entry points | COMPLETE | `forge`, `forgecheck`, `project-forge` all run `forge.cli:main` from the installed wheel |
-| 17 | Wheel and sdist build and check | COMPLETE | `python -m build`; `twine check --strict`: PASSED |
-| 18 | Wheel contents | COMPLETE | 15 skills, 20 scenarios, 10 benchmark tasks, 3 schemas inside the wheel |
-| 19 | Clean install from the wheel | COMPLETE | Fresh venv: `forgecheck doctor`, `forge skills validate --strict`, `forge eval run`, `forge bench selftest`, demo B verify all behave as documented |
-| 20 | Package name available | COMPLETE | `https://pypi.org/pypi/forgecheck/json` returned 404 on 2026-12-19 |
-| 21 | Changelog section dated | BLOCKED | Dated when the maintainer picks the release day |
+| 15 | Version consistency | COMPLETE | `pyproject.toml`, `src/forge/__init__.py`, `CITATION.cff`: 0.2.0rc1; `forge --version` prints 0.2.0rc1 |
+| 16 | Metadata: name, author, maintainer, licence, Python range | COMPLETE | Wheel METADATA: `forgecheck`, Sajjad Haider (author and maintainer), `Apache-2.0`, `LICENSE` + `NOTICE`, `>=3.11`, no runtime dependencies |
+| 17 | Entry points | COMPLETE | `forge`, `forgecheck`, `project-forge` run from the installed wheel |
+| 18 | Wheel and sdist build and check | COMPLETE | `python -m build`; `twine check --strict`: PASSED |
+| 19 | Wheel contents | COMPLETE | 15 skills with 9 scripts, 20 scenarios, 10 benchmark tasks, 3 schemas |
+| 20 | Clean install from the wheel | COMPLETE | Fresh Python 3.11 venv: `forgecheck doctor`, skills 15/15, `forge eval run`, `forge bench selftest`, all 7 demos |
+| 21 | Quickstart works as written | COMPLETE | Every [QUICKSTART.md](QUICKSTART.md) command run in a fresh venv |
+| 22 | `npx skills add sajjadhaider1016-dot/project-forge` | COMPLETE | `skills` 1.11.0, `-a claude-code`: 15 skills, byte-identical to `main` |
+| 23 | Package name available | COMPLETE | `https://pypi.org/pypi/forgecheck/json` returned 404 on 2026-12-19 |
+| 24 | Changelog section dated | BLOCKED | Dated on release day |
 
-## Release (maintainer only)
+## Release (owner only)
 
 | # | Item | Status | Evidence |
 |---|---|---|---|
-| 22 | Merge pull request #4 and the 0.2.0 branch | BLOCKED | Maintainer decision |
-| 23 | Tag `v0.2.0`; the `release` workflow builds, checks and checksums | BLOCKED | After 22 |
-| 24 | Create the PyPI project with trusted publishing, run `release` with `publish=true` | BLOCKED | Maintainer credentials |
-| 25 | GitHub release with notes (`launch/release-notes-v0.2.0.md`) and `SHA256SUMS` | BLOCKED | After 23 |
-| 26 | `npx skills add sajjadhaider1016-dot/project-forge` | NOT TESTED | Needs Node and network on a test machine |
-| 27 | GitHub Pages for `site/` | BLOCKED | Maintainer enables Pages, then runs the `pages` workflow |
-| 28 | Docker | NOT APPLICABLE | Forge needs no container |
+| 25 | Push `forge-final` as a pull request; green CI; merge | BLOCKED | Owner approval |
+| 26 | PyPI two-factor authentication; add the trusted publisher (`forgecheck`, `sajjadhaider1016-dot/project-forge`, `release.yml`, environment `pypi`) | BLOCKED | Owner's PyPI account |
+| 27 | Tag `v0.2.0rc1`; run `release` with `publish=true` | BLOCKED | After 25 and 26 |
+| 28 | GitHub release with notes and `SHA256SUMS` | BLOCKED | After 27 |
+| 29 | GitHub Pages for `site/` | BLOCKED | Owner enables Pages |
+| 30 | Docker image | NOT APPLICABLE | Forge needs no container |
 
 ## After release
 
 | # | Item | Status |
 |---|---|---|
-| 29 | `pip install forgecheck==0.2.0` in a clean environment; `forge doctor` | BLOCKED (after 24) |
-| 30 | Update [COMPATIBILITY.md](COMPATIBILITY.md) and [EVALUATIONS.md](EVALUATIONS.md) with anything newly tested | BLOCKED (after 12, 13) |
+| 31 | `pip install --pre forgecheck` in a clean environment; `forge doctor` | BLOCKED (after 27) |
+| 32 | Update [COMPATIBILITY.md](COMPATIBILITY.md) and the evaluation report with anything newly tested | BLOCKED (after 13, 14) |

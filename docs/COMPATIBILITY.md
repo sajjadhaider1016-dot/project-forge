@@ -5,23 +5,47 @@ skill directory is specific to one vendor. `forge skills export` copies them int
 directory that each agent's own documentation names. Paths were taken from the vendor pages
 linked below on 2026-12-18; vendors change these, so re-check before relying on them.
 
-## Status at a glance
+## Four levels of compatibility
 
-"Tested" in this table means one thing only: an automated test (`tests/test_skills.py::test_export_each_agent`)
-exported all fifteen skills to that agent's directory layout and checked the copy byte-for-byte.
-**No agent below has been run against Forge's skills yet.** Copying a `SKILL.md` into a folder
-does not prove the agent discovers it, activates it at the right time, or follows it.
+A claim that Forge "works with" an agent can mean four very different things. Forge reports each
+one separately and never lets a lower level stand in for a higher one.
 
-| Agent | Discovery mechanism (as documented) | Project path | User path | Tested agent version | Integration test status |
-|---|---|---|---|---|---|
-| Claude Code | Scans skills directories at start; activates by `description` | `.claude/skills/<name>/SKILL.md` | `~/.claude/skills/` | none | Export layout tested; agent behaviour not tested |
-| OpenAI Codex | Scans `.agents/skills` from the working directory up to the repository root, then user and system locations | `.agents/skills/` | `~/.agents/skills/` | none | Export layout tested; agent behaviour not tested |
-| Gemini CLI | Reads `.gemini/skills` and the `.agents/skills` alias; `gemini skills install` also exists | `.gemini/skills/` | `~/.gemini/skills/` | none | Export layout tested; agent behaviour not tested |
-| Cursor | Reads `.cursor/skills` and `.agents/skills`; also reads `.claude/skills` and `.codex/skills` | `.cursor/skills/` | `~/.cursor/skills/` | none | Export layout tested; agent behaviour not tested |
-| GitHub Copilot | Project skills in `.github/skills`, `.claude/skills` or `.agents/skills`; personal skills in `~/.copilot/skills` or `~/.agents/skills` | `.github/skills/` | `~/.copilot/skills/` | none | Export layout tested; agent behaviour not tested |
-| Windsurf / Devin Desktop (Cascade) | Workspace `.windsurf/skills` (legacy name) or `.devin/skills`; also reads `.agents/skills` and, if enabled, `.claude/skills` | `.windsurf/skills/` | `~/.codeium/windsurf/skills/` | none | Export layout tested; agent behaviour not tested |
-| Continue | A third-party compatibility table lists `.continue/skills`; not confirmed in Continue's own documentation | use `--agent universal` (`.agents/skills/`) and check Continue's docs | | none | Unverified |
-| Any client reading `.agents/skills` | Convention shared by several clients (see the `skills` CLI agent table) | `.agents/skills/` | `~/.agents/skills/` | none | Export layout tested |
+| Level | Question | How Forge checks it |
+|---|---|---|
+| 1. File format | Is every skill valid under the Agent Skills specification? | `forge skills validate --strict`, in CI on every push |
+| 2. Export | Do the files land in the directory the agent's documentation names, unchanged? | `tests/test_skills.py::test_export_each_agent` (byte-for-byte) |
+| 3. Discovery | Does the running agent list the skills? | Only by starting the real agent; **not done yet for any agent** |
+| 4. Behaviour | Does the agent activate the right skill, follow it, run its scripts and finish the task better? | `forge bench` and `forge eval grade` with real agent runs; **not done yet** |
+
+## Compatibility matrix
+
+Last updated 2026-12-19. "PASS" means the check was actually run; "NOT TESTED" means it was not.
+
+| Agent | Version tested | Platform | Integration method | 1. Format | 2. Export | 3. Discovery | 4. Activation / workflow | Limitations |
+|---|---|---|---|---|---|---|---|---|
+| Claude Code | none | Linux, Windows, macOS (CI) | `.claude/skills/` via `forge skills export` or `npx skills add` | PASS | PASS (both routes) | NOT TESTED | NOT TESTED | The CLI in Forge's build environment is not signed in |
+| OpenAI Codex | none | Linux, Windows, macOS (CI) | `.agents/skills/` | PASS | PASS | NOT TESTED | NOT TESTED | No Codex access in the build environment |
+| Gemini CLI / Antigravity CLI | none | Linux, Windows, macOS (CI) | `.gemini/skills/` or `.agents/skills/` | PASS | PASS | NOT TESTED | NOT TESTED | Gemini CLI was succeeded by Antigravity CLI; its paths are unchecked |
+| Cursor | none | Linux, Windows, macOS (CI) | `.cursor/skills/` or `.agents/skills/` | PASS | PASS | NOT TESTED | NOT TESTED | Cursor's skill docs now redirect to Grok Build docs |
+| GitHub Copilot | none | Linux, Windows, macOS (CI) | `.github/skills/` | PASS | PASS | NOT TESTED | NOT TESTED | Reads several directories; avoid exporting twice |
+| Windsurf / Devin Desktop | none | Linux, Windows, macOS (CI) | `.windsurf/skills/` | PASS | PASS | NOT TESTED | NOT TESTED | `.devin/skills` is the newer name; both are read |
+| Continue | none | n/a | `--agent universal` | PASS | not applicable | NOT TESTED | NOT TESTED | Its skills path is not confirmed in Continue's own docs |
+| Any `.agents/skills` client | none | Linux, Windows, macOS (CI) | `.agents/skills/` | PASS | PASS | NOT TESTED | NOT TESTED | |
+
+"Platform" is where the export test runs (GitHub Actions: Ubuntu, Windows, macOS). It says nothing
+about where the agent itself was run, because no agent has been run.
+
+### Discovery mechanisms (as documented by each vendor)
+
+| Agent | How it finds skills | Project path | User path |
+|---|---|---|---|
+| Claude Code | Scans skills directories at start; activates by `description` | `.claude/skills/<name>/SKILL.md` | `~/.claude/skills/` |
+| OpenAI Codex | Scans `.agents/skills` from the working directory up to the repository root, then user and system locations | `.agents/skills/` | `~/.agents/skills/` |
+| Gemini CLI | Reads `.gemini/skills` and the `.agents/skills` alias; `gemini skills install` also exists | `.gemini/skills/` | `~/.gemini/skills/` |
+| Cursor | Reads `.cursor/skills` and `.agents/skills`; also reads `.claude/skills` and `.codex/skills` | `.cursor/skills/` | `~/.cursor/skills/` |
+| GitHub Copilot | Project skills in `.github/skills`, `.claude/skills` or `.agents/skills`; personal skills in `~/.copilot/skills` or `~/.agents/skills` | `.github/skills/` | `~/.copilot/skills/` |
+| Windsurf / Devin Desktop (Cascade) | Workspace `.windsurf/skills` (legacy name) or `.devin/skills`; also reads `.agents/skills` and, if enabled, `.claude/skills` | `.windsurf/skills/` | `~/.codeium/windsurf/skills/` |
+| Continue | A third-party compatibility table lists `.continue/skills`; not confirmed in Continue's own documentation | use `--agent universal` | |
 
 Sources:
 [Claude Code](https://code.claude.com/docs/en/skills) ·
@@ -59,16 +83,19 @@ Sources:
 
 ## Installing with the `skills` CLI instead
 
-Once the repository is published, the ecosystem installer can install the skills into any of
-70+ agents:
+The ecosystem installer from vercel-labs works with this repository. Tested on 2026-12-19 on Linux
+with `skills` 1.11.0 and Node 22:
 
 ```bash
-npx skills add sajjadhaider1016-dot/project-forge
+npx skills add sajjadhaider1016-dot/project-forge -a claude-code -y
 ```
 
-This path has **not been tested** with Forge. It requires Node 22.20+ and, unless
-`DISABLE_TELEMETRY=1` is set, the `skills` CLI sends anonymous telemetry. `forge skills export`
-exists for offline use, for validation-before-copy, and for its refuse-to-overwrite behaviour.
+Result: all 15 skills were copied into `./.claude/skills/`, byte-identical to the `main` branch,
+plus a `skills-lock.json`. The installed copy passes `forge skills validate --strict --dir
+.claude/skills`, and every helper script runs from the installed folder. Use `-a` with another
+agent name for other agents; only `claude-code` was tried. Set `DISABLE_TELEMETRY=1` if you do
+not want the `skills` CLI to send anonymous telemetry. Forge's own exporter remains useful offline,
+for validation-before-copy and for its refuse-to-overwrite behaviour.
 
 ## How to add a real integration test
 

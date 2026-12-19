@@ -35,3 +35,12 @@ Open, needs the maintainer:
 Not done yet:
 - Action, SARIF upload and the new scenarios have not run on GitHub-hosted Windows/macOS.
 - Test-count parsing for .NET, Maven/Gradle, PHPUnit, RSpec, Swift.
+
+## 2026-12-19: final completion round (branch `forge-final`, not pushed)
+
+- Fixed: `--baseline`/`compare` called a skipped or deleted failing test "fixed"; now "not confirmed fixed", INCONCLUSIVE.
+- Added: inspect reports package managers, infrastructure and security-sensitive paths; demos 6 and 7; `--help` on every skill script.
+- Licence: canonical Apache appendix restored; ownership in `NOTICE`.
+- Docs: FINAL-PRODUCT-AUDIT, QUICKSTART, SKILLS, REAL-AGENT-EVALUATION-REPORT, compatibility matrix by level, release checklist, final report.
+- Tested `npx skills add` (skills 1.11.0): works.
+- Open: real-agent runs, Windows/macOS CI for this round (needs push), PyPI publish (owner 2FA + approval).
