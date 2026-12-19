@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from typing import Any, TextIO
 
@@ -21,6 +22,37 @@ _COLORS = {
     "warn": "33",
     "bold": "1",
 }
+
+
+# Escape sequences Forge itself emits for colour; everything else that can move the cursor, retitle
+# the window, hide text or reorder it (C0/C1 controls, bidirectional overrides) is shown escaped.
+_OWN_SGR = {f"\033[{code}m" for code in _COLORS.values()} | {"\033[0m"}
+_UNSAFE = re.compile(r"\033\[[0-9;]*m|[\x00-\x08\x0b-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]")
+
+
+def printable(text: str, keep_own_colour: bool = False) -> str:
+    """Make untrusted text (repository files, command output) safe to write to a terminal.
+
+    Control characters and bidirectional overrides become visible ``\\x..``/``\\u....`` escapes,
+    so a file cannot clear the screen, retitle the window, conceal text or reorder a line.
+    """
+
+    def repl(m: re.Match[str]) -> str:
+        s = m.group(0)
+        if keep_own_colour and s in _OWN_SGR:
+            return s
+        return "".join(_escape_char(ch) for ch in s)
+
+    return _UNSAFE.sub(repl, text)
+
+
+def _escape_char(ch: str) -> str:
+    n = ord(ch)
+    if n < 0x20 or 0x7F <= n <= 0x9F:
+        return f"\\x{n:02x}"
+    if n > 0xFF:
+        return f"\\u{n:04x}"
+    return ch
 
 
 class Out:
@@ -46,7 +78,7 @@ class Out:
 
     def line(self, text: str = "") -> None:
         if not self.json_mode:
-            print(text, file=self.stream)
+            print(printable(text, keep_own_colour=self.color), file=self.stream)
 
     def heading(self, text: str) -> None:
         self.line(self.c(text, "bold"))
@@ -60,12 +92,12 @@ class Out:
 
 def err(message: str) -> None:
     _ensure_utf8(sys.stderr)
-    print(f"forgecheck: error: {message}", file=sys.stderr)
+    print(f"forgecheck: error: {printable(message)}", file=sys.stderr)
 
 
 def warn(message: str) -> None:
     _ensure_utf8(sys.stderr)
-    print(f"forgecheck: warning: {message}", file=sys.stderr)
+    print(f"forgecheck: warning: {printable(message)}", file=sys.stderr)
 
 
 def _ensure_utf8(stream: TextIO) -> None:

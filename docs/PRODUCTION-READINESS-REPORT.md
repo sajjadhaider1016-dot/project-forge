@@ -6,8 +6,9 @@ item cannot be fully verified from the build environment and the limitation is s
 
 ## Verdict
 
-**Not production ready for a stable release yet.** Everything that can be executed in the build
-environment passes. Two external gates remain:
+**RELEASE CANDIDATE — EXTERNAL VALIDATION PENDING.** The implementation is complete and everything
+that can be executed in the build environment passes. It is not yet a production (stable) release,
+because two external gates remain:
 
 1. **This round's changes have not run on Windows and macOS.** They run in CI as soon as the
    commits are pushed to pull request #6, which needs the owner's approval. The previous head of
@@ -22,11 +23,11 @@ stable after at least one real-agent benchmark run with and without the skills.
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Core functionality | Verified | 604 tests; 39/39 deterministic evaluation checks; 7/7 demos |
+| Core functionality | Verified | 614 tests; 39/39 deterministic evaluation checks; 7/7 demos |
 | CLI | Verified | Every command run; `tests/test_cli_robustness.py` (missing files, bad numbers, bad config, spaces and Unicode in paths, JSON output, large trees); `scripts/check_cli_docs.py`: 0 problems |
 | Skills | Validated | `forgecheck skills validate --strict`: 15/15; every helper script runs and answers `--help` |
 | Agent integrations | Qualified | File format and export layout tested for 7 agents; `npx skills add` tested once (Claude Code layout). Discovery and behaviour **not tested** ([COMPATIBILITY.md](COMPATIBILITY.md)) |
-| Unit tests | Passing | `python -m pytest -q`: 604 passed, 2 skipped (reasons in [TESTING.md](TESTING.md)) on Python 3.11, 3.12 and 3.13 |
+| Unit tests | Passing | `python -m pytest -q`: 614 passed, 2 skipped (reasons in [TESTING.md](TESTING.md)) on Python 3.11, 3.12 and 3.13 |
 | Integration tests | Passing | CLI and fixture-repository tests inside the suite above |
 | End-to-end tests | Passing | `python examples/demos/run_demos.py`: 7/7; quickstart run in a fresh venv |
 | Security checks | Completed, findings resolved or disclosed | [SECURITY-REVIEW.md](SECURITY-REVIEW.md): 3 high, 1 medium, 3 low fixed with regression tests; bandit 0 high; pip-audit 0 known vulnerabilities; CodeQL green on the previous PR head |
@@ -35,7 +36,7 @@ stable after at least one real-agent benchmark run with and without the skills.
 | Linux | Verified | Local runs above; CI (Ubuntu, Python 3.11–3.14) on the previous PR head |
 | Windows | Qualified | CI on the previous PR head green; this round needs the push. Earlier: 0.1.0 on a real Windows 11 PC |
 | macOS | Qualified | CI on the previous PR head green; this round needs the push |
-| GitHub Action | Qualified | `action.yml` self-test workflow on all three OSes inside this repository; not yet used by any other repository |
+| GitHub Action | Qualified | The Action's own shell steps run locally against example projects (`tests/test_action_local.py`: passing change READY, broken change NOT_READY and a failed step, `fail-on: never`, missing evidence INCONCLUSIVE, rejected input); the self-test workflow ran it on Ubuntu, Windows and macOS runners; not yet used by any other repository |
 | Real-agent evaluation | Marked unavailable | No runs; exact commands and missing prerequisites in the evaluation report |
 | Documentation | Consistent | Command and link checks pass; outdated reports carry a "historical record" banner; demo outputs regenerate from real runs |
 | Licence | Audited | Canonical Apache 2.0 text; ownership in `NOTICE`; dependency licences reviewed |

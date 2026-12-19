@@ -28,6 +28,7 @@ cover what your project's code does once you run it with `--execute`.
 | G20 | Programs are looked up only in absolute `PATH` entries: a `git.exe`, `python.bat` or other program planted in the inspected repository or reachable through `.` or an empty `PATH` entry is never run (on Windows, `shutil.which` would search the current directory first) | `pathsearch.py`, `runner.py` | `tests/test_pathsearch.py` |
 | G21 | Evidence that contradicts itself (a check marked PASS while its command exited non-zero, its tests failed or no test ran, or a PASS record containing a failed check) is rejected by `validate`, `report` and `note`, so a release verdict cannot be READY on it | `evidence/record.py` | `tests/test_schema.py::test_flipping_a_failed_check_to_pass_is_detected`, scenario U |
 | G22 | Numeric options that bound execution (`--timeout`, `--max-files`, `--warn-days`) reject zero, negative, NaN and infinite values | `cli.py` | `tests/test_cli_robustness.py::test_out_of_range_numbers_are_rejected` |
+| G23 | Repository content and command output cannot drive the terminal: control characters and bidirectional overrides are shown escaped in terminal output and in Markdown and text reports | `output.py` (`printable`), `evidence/report.py` | `tests/test_terminal_safety.py` |
 
 ## Explicit non-guarantees
 

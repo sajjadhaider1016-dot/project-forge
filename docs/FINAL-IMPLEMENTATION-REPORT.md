@@ -100,7 +100,8 @@ S1 programs are now found only on absolute `PATH` entries, never the repository 
 lookup could run a planted `pytest.exe`); S2 evidence that contradicts itself (a PASS check with
 failed tests, zero tests or a non-zero exit) is rejected on load; S3 the baseline fix above;
 S4 `taskkill` is called by its full System32 path; S5 numeric options reject zero, negative and
-non-finite values; S6 `assert` statements in runtime paths became explicit errors; S7 secret-scan
+non-finite values; S6 `assert` statements in runtime paths became explicit errors; S8 repository text
+can no longer send escape sequences to your terminal; S7 secret-scan
 false positives on type annotations and code references dropped from about 140 to 7 across 2,344
 files of popular packages. bandit: 0 high findings; pip-audit: no known vulnerabilities.
 
@@ -112,7 +113,7 @@ heuristics with false positives and negatives. Full list: [KNOWN-LIMITATIONS.md]
 
 | Check | Platform | Result |
 |---|---|---|
-| `python -m pytest -q` | Linux, Python 3.11, 3.12, 3.13 | 604 passed, 2 skipped on each (one needs the network, one a POSIX non-root user) |
+| `python -m pytest -q` | Linux, Python 3.11, 3.12, 3.13 | 614 passed, 2 skipped on each (one needs the network, one a POSIX non-root user) |
 | `ruff check src tests`, `ruff format --check src tests` | Linux | clean |
 | `mypy --platform linux|win32|darwin src` | Linux | clean, 34 files |
 | `forgecheck skills validate --strict` | Linux | 15/15 PASS |
@@ -192,7 +193,8 @@ item 13).
 2. Agent discovery and activation are untested for every agent.
 3. The production-readiness round's changes have not run on Windows or macOS (needs a push to PR 6).
 4. 0.2.0rc1 is not on PyPI (needs the owner's PyPI two-factor authentication and approval).
-5. The GitHub Action has only run in this repository; SARIF has not been seen in GitHub's code
+5. The GitHub Action has only run in this repository (self-test workflow plus local tests of its
+   shell steps against example projects); SARIF has not been seen in GitHub's code
    scanning UI.
 6. Antigravity CLI (Gemini CLI's successor) skill paths are unchecked.
 
@@ -215,5 +217,5 @@ Everything that can be executed here passes: tests on three Python versions, typ
 platforms, skills, evaluations, the benchmark self-test, seven demos, documentation checks, the
 package build and a clean install. A full release needs blockers 1 to 3 closed: real-agent
 evidence and a green cross-platform CI run of these changes. The stricter production gate is in
-[PRODUCTION-READINESS-REPORT.md](PRODUCTION-READINESS-REPORT.md): not production ready for a stable release yet. Publishing 0.2.0rc1 lets early users
+[PRODUCTION-READINESS-REPORT.md](PRODUCTION-READINESS-REPORT.md): release candidate, external validation pending. Publishing 0.2.0rc1 lets early users
 install it with `pip install --pre forgecheck` while that evidence is gathered.

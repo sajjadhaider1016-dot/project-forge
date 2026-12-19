@@ -8,6 +8,8 @@ version are in [PRODUCTION-READINESS-REPORT.md](PRODUCTION-READINESS-REPORT.md).
 | Layer | Command | What it proves | What it does not prove |
 |---|---|---|---|
 | Unit and integration tests | `python -m pytest -q` | Each module and CLI command behaves as specified, including failure paths, malformed input and adversarial cases (`tests/security/`) | Behaviour of AI agents |
+| Terminal safety | `python -m pytest -q tests/test_terminal_safety.py` | Escape sequences and bidirectional overrides from repository files are shown escaped, not executed by the terminal | |
+| GitHub Action steps | `python -m pytest -q tests/test_action_local.py` | The Action's real bash steps against a passing and a broken example project: verdict output, exit code, every artifact, `fail-on`, rejected input | Linux and macOS (bash) |
 | CLI robustness | `python -m pytest -q tests/test_cli_robustness.py` | Missing files, bad numbers, bad configuration, paths with spaces and Unicode, JSON output and large trees give the documented exit codes and never a traceback | |
 | Lint and types | `ruff check src tests`, `ruff format --check src tests`, `mypy --platform linux|win32|darwin src` | Style and static typing on all three platforms' code paths | Runtime behaviour |
 | Skill validation | `forgecheck skills validate --strict` | Every skill meets the Agent Skills specification and Forge's safety rules | That an agent uses the skill well |

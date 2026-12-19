@@ -10,6 +10,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from forge import __version__
+from forge.output import printable
 from forge.states import Status, aggregate_status
 
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
@@ -65,7 +66,7 @@ _BASIS_TITLES = {
 
 
 def _md_escape(text: str) -> str:
-    return str(text).replace("|", "\\|").replace("\n", " ")
+    return printable(str(text)).replace("|", "\\|").replace("\n", " ")
 
 
 def _sorted(evidence: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:

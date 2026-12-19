@@ -24,7 +24,7 @@ from forge.evidence.record import (
 )
 from forge.evidence.report import DEFAULT_REQUIREMENTS, release_verdict, render_markdown, render_text
 from forge.evidence.schema import validate_named
-from forge.output import Out, err, warn
+from forge.output import Out, err, printable, warn
 from forge.pathsearch import which as safe_which
 from forge.redaction import redact_obj, redact_text
 from forge.runner import DEFAULT_TIMEOUT_S, ExecutionPolicy, check_policy, run_command, tail
@@ -701,7 +701,7 @@ def cmd_redact(args: argparse.Namespace, out: Out) -> int:
         out.emit_json({"redactions": n, "text": red})
     else:
         sys.stdout.write(red)
-        print(f"forge: {n} value(s) redacted", file=sys.stderr)
+        print(f"forgecheck: {n} value(s) redacted", file=sys.stderr)
     return ExitCode.OK
 
 
@@ -1229,6 +1229,8 @@ def cmd_report(args: argparse.Namespace, out: Out) -> int:
             indent=2,
             ensure_ascii=False,
         )
+    if fmt in ("md", "text"):
+        text = printable(text)
     if args.out:
         Path(args.out).write_text(text + "\n", encoding="utf-8")
         print(f"report written: {args.out}", file=sys.stderr)

@@ -17,6 +17,9 @@ See [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md).
 - `taskkill` is called by its full System32 path.
 - `--timeout`, `--max-files` and similar options reject zero, negative and non-finite values.
 - `assert` statements on runtime paths replaced by explicit errors (they vanish under `python -O`).
+- Text from repository files and command output can no longer send escape sequences to the
+  terminal (clear screen, retitle, conceal) or reorder a line with bidirectional overrides; it is
+  shown escaped in terminal output and Markdown/text reports.
 
 ### Changed (production-readiness round)
 - `forgecheck` is the documented command everywhere; `forge` and `project-forge` remain aliases.
@@ -28,7 +31,10 @@ See [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md).
 
 ### Added (production-readiness round)
 - Evaluation scenario U (tampered evidence); 21 scenarios, 39 checks.
-- `tests/test_cli_robustness.py`, `tests/test_pathsearch.py` and more redaction cases.
+- `tests/test_cli_robustness.py`, `tests/test_pathsearch.py`, `tests/test_terminal_safety.py`,
+  `tests/test_action_local.py` (runs the GitHub Action's shell steps on example projects) and more
+  redaction cases.
+- The GitHub Action calls the installed `forgecheck` command.
 - Docs: `SECURITY-REVIEW.md`, `PRODUCTION-READINESS-REPORT.md`, `TESTING.md`.
 
 ### Fixed (final completion round)

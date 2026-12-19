@@ -9,7 +9,7 @@ resetting every status.
 
 | # | Item | Status | Evidence |
 |---|---|---|---|
-| 1 | Unit, integration, CLI, schema, security and evaluation tests | COMPLETE | `python -m pytest -q`: 604 passed, 2 skipped (network; POSIX non-root) on Linux with Python 3.11, 3.12 and 3.13 |
+| 1 | Unit, integration, CLI, schema, security and evaluation tests | COMPLETE | `python -m pytest -q`: 614 passed, 2 skipped (network; POSIX non-root) on Linux with Python 3.11, 3.12 and 3.13 |
 | 2 | Lint, format and strict type checks | COMPLETE | `ruff check src tests`, `ruff format --check src tests`, `mypy --platform` linux, win32, darwin: clean |
 | 3 | Skill metadata and scripts | COMPLETE | `forgecheck skills validate --strict`: 15/15; every script runs and answers `--help` (`tests/test_skill_scripts.py`) |
 | 4 | Deterministic evaluations | COMPLETE | `forgecheck eval run`: 39/39 PASS (21 scenarios) |
@@ -18,10 +18,11 @@ resetting every status.
 | 7 | Documented commands exist; links resolve | COMPLETE | `scripts/check_cli_docs.py`: 0 problems; `check_docs.py`: 0 broken links |
 | 8 | Secret scan of shipped folders | COMPLETE | `forgecheck scan secrets` on src, skills, docs, .github, bench/tasks, launch, site, examples: PASS |
 | 9 | Licence and attribution audit | COMPLETE | Canonical Apache appendix, `NOTICE`, repository-wide search: no AI credited as author ([report §11](FINAL-IMPLEMENTATION-REPORT.md#11-founder-and-copyright-attribution)) |
-| 9a | Security review with regression tests | COMPLETE | [SECURITY-REVIEW.md](SECURITY-REVIEW.md): S1–S7 fixed; bandit 0 high; pip-audit no known vulnerabilities |
+| 9a | Security review with regression tests | COMPLETE | [SECURITY-REVIEW.md](SECURITY-REVIEW.md): S1–S8 fixed; bandit 0 high; pip-audit no known vulnerabilities |
 | 9b | Robustness of every command (bad arguments, missing files, spaces and Unicode in paths) | COMPLETE | `tests/test_cli_robustness.py`: 34 tests |
 | 10 | Windows and macOS for the production-readiness round | BLOCKED | PR 6 before this round: 26/26 green on Linux, Windows, macOS; this round needs a push |
-| 11 | GitHub Action in another repository's workflow | NOT TESTED | Runs in this repository's self-test only |
+| 11a | GitHub Action steps against example projects | COMPLETE | `tests/test_action_local.py`: 6 tests (READY, NOT_READY, fail-on never, INCONCLUSIVE, rejected input, no `${{ }}` in scripts) |
+| 11 | GitHub Action in another repository's workflow | NOT TESTED | Runs in this repository's self-test and the local step tests only |
 | 12 | SARIF upload rendered in GitHub code scanning | NOT TESTED | Needs a pushed workflow run |
 | 13 | Real-agent discovery and activation | NOT TESTED | No signed-in agent available; [COMPATIBILITY.md](COMPATIBILITY.md) |
 | 14 | Real-agent benchmark results | BLOCKED | Needs the owner's agent accounts and credits; [REAL-AGENT-EVALUATION-REPORT.md](REAL-AGENT-EVALUATION-REPORT.md) |

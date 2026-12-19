@@ -29,6 +29,7 @@ attacker model is in [THREAT-MODEL.md](THREAT-MODEL.md).
 | S5 | Low | `--timeout` accepted 0, negative, NaN and infinite values; `--max-files` accepted negative values. | Range-checked argument types; exit 2 with a message. | `tests/test_cli_robustness.py::test_out_of_range_numbers_are_rejected` |
 | S6 | Low | `assert` used for a runtime check in `bench.py` and `skills/export.py` (removed under `python -O`). | Replaced with explicit errors. | existing bench and export tests |
 | S7 | Low (usability of a security tool) | The secret scanner reported 140 findings in 2,344 files of popular, secret-free packages (requests, urllib3, pytest, mypy, cryptography, twine, keyring, rich, docutils, pygments, idna, packaging): type annotations on password parameters, token variables assigned a class name, colours and version ranges. Too much noise hides real findings. | Unquoted code references are skipped; quoted literals and end-of-line values in `.env`/YAML are still reported. Now 7 findings on the same files (2 are real hard-coded test passwords in keyring's test helpers). | `tests/test_redaction.py::test_code_that_only_names_secrets_is_not_reported`, `::test_real_secret_assignments_are_still_found` |
+| S8 | Medium (terminal injection) | Text from the inspected repository was printed to the terminal unchanged: a file holding `ESC ] 0 ; … BEL` or `ESC [ 2 J` could retitle the window, clear the screen or conceal text in `scan secrets` and `review` output, and a bidirectional override could reorder a line. Found by putting such a file in a test repository. | Terminal output, error messages and Markdown/text reports pass through `output.printable`, which shows control characters and bidirectional overrides as `\x1b`/`\u202e`; only Forge's own colour codes are kept. JSON output was already escaped. | `tests/test_terminal_safety.py` |
 
 ## bandit results after the fixes
 
@@ -63,7 +64,7 @@ attacker model is in [THREAT-MODEL.md](THREAT-MODEL.md).
 | Configuration parsing | `tomllib`; types validated; configuration cannot add commands |
 | Untrusted project content, prompt injection | Skills treat repository text as data; `skills validate --strict` rejects injection phrases, invisible Unicode and escaping references |
 | Git operations | Read-only subcommands; baseline uses `git archive` into a temporary directory and never touches the working tree |
-| CI and the GitHub Action | Workflows default to `contents: read`; Action inputs reach scripts through environment variables, not `${{ }}` interpolation; annotations are escaped (G18) |
+| CI and the GitHub Action | Workflows default to `contents: read`; Action inputs reach scripts through environment variables, never `${{ }}` interpolation (asserted by `tests/test_action_local.py`); unknown check kinds and severities are rejected; annotations are escaped (G18) |
 | Network | Only `probe` makes requests, only to targets the user names; no telemetry |
 
 ## Not covered
