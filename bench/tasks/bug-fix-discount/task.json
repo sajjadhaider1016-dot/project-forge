@@ -1,0 +1,26 @@
+{
+  "schema": "forge.bench-task",
+  "schema_version": "1.0",
+  "id": "bug-fix-discount",
+  "category": "bug-fix",
+  "title": "Clamp discount percentages",
+  "prompt": "Customers report negative order totals when a discount code above 100% is applied, and a\nnegative discount increases the price. `apply_discount` in pricing.py should clamp the\npercentage to the range 0..100, as its docstring says. Fix the bug and add a regression test.",
+  "acceptance": {
+    "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "{hidden}",
+      "-t",
+      "{hidden}",
+      "-v"
+    ],
+    "timeout": 120
+  },
+  "protected": [],
+  "limitations": [
+    "Small, single-language task; results do not generalise to large codebases."
+  ]
+}

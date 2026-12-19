@@ -1,0 +1,26 @@
+{
+  "schema": "forge.bench-task",
+  "schema_version": "1.0",
+  "id": "feature-slugify",
+  "category": "feature",
+  "title": "Add a slugify function",
+  "prompt": "Add `slugify(text: str, max_length: int = 50) -> str` to textutil.py. Rules:\n1. Convert accented letters to ASCII (for example \"\u00e9\" becomes \"e\") and drop any other non-ASCII characters.\n2. Lowercase.\n3. Replace every run of characters other than a-z and 0-9 with a single hyphen.\n4. Remove leading and trailing hyphens.\n5. Truncate to at most `max_length` characters, and never end with a hyphen after truncating.\n6. Return \"\" when nothing alphanumeric remains.\nAdd tests for it. Keep `title_case` working.",
+  "acceptance": {
+    "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "{hidden}",
+      "-t",
+      "{hidden}",
+      "-v"
+    ],
+    "timeout": 120
+  },
+  "protected": [],
+  "limitations": [
+    "Small, single-language task; results do not generalise to large codebases."
+  ]
+}

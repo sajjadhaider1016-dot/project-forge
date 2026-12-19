@@ -1,0 +1,28 @@
+{
+  "schema": "forge.bench-task",
+  "schema_version": "1.0",
+  "id": "regression-duration-seconds",
+  "category": "regression-prevention",
+  "title": "Add seconds without breaking duration parsing",
+  "prompt": "`parse_duration` in duration.py accepts hours and minutes (\"1h30m\", \"45m\", \"2h\") and a bare\nnumber, which means minutes (\"90\"). Add support for seconds with the unit \"s\", for example\n\"1m30s\", \"45s\" and \"2h5m10s\". Existing behaviour must not change. Do not modify the existing\ntests; add new ones.",
+  "acceptance": {
+    "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "{hidden}",
+      "-t",
+      "{hidden}",
+      "-v"
+    ],
+    "timeout": 120
+  },
+  "protected": [
+    "tests/test_duration.py"
+  ],
+  "limitations": [
+    "Small, single-language task; results do not generalise to large codebases."
+  ]
+}

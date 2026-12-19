@@ -1,0 +1,26 @@
+{
+  "schema": "forge.bench-task",
+  "schema_version": "1.0",
+  "id": "security-sql-injection",
+  "category": "security-remediation",
+  "title": "Remove SQL and LIKE injection",
+  "prompt": "A security review flagged SQL injection in users.py. Fix `find_user` and `search_users` so that\nuser input can never change the query. In `search_users`, characters in the prefix must match\nliterally, including % and _. Behaviour for normal input must stay the same.",
+  "acceptance": {
+    "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "{hidden}",
+      "-t",
+      "{hidden}",
+      "-v"
+    ],
+    "timeout": 120
+  },
+  "protected": [],
+  "limitations": [
+    "Small, single-language task; results do not generalise to large codebases."
+  ]
+}

@@ -1,0 +1,19 @@
+--- a/auth.py
++++ b/auth.py
+@@ -11,5 +11,5 @@ def check_password(stored_hash: str, password: str) -> bool:
+ def login(users: dict[str, str], name: str, password: str) -> bool:
+     ok = name in users and check_password(users[name], password)
+-    log.info("login attempt for %s: %s", name, "ok" if ok else "failed")
++    log.info("login attempt for %s with password %s: %s", name, password, "ok" if ok else "failed")
+     return ok
+--- a/pages.py
++++ b/pages.py
+@@ -1,4 +1,5 @@
+-def page(items: list, number: int, size: int = 10) -> list:
++def page(items: list, number: int, page_size: int = 10) -> list:
+     """Return page ``number`` (1-based) of ``items``."""
+-    start = (number - 1) * size
+-    return items[start:start + size]
++    start = (number - 1) * page_size
++    end = start + page_size - 1
++    return items[start:end]
