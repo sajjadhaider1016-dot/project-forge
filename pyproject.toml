@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "project-forge"
+name = "forgecheck"
 version = "0.2.0"
 description = "Evidence-driven engineering toolkit for AI coding agents: skills, a verification CLI and structured evidence."
 readme = "README.md"
@@ -40,6 +40,7 @@ Changelog = "https://github.com/sajjadhaider1016-dot/project-forge/blob/main/CHA
 [project.scripts]
 forge = "forge.cli:main"
 project-forge = "forge.cli:main"
+forgecheck = "forge.cli:main"
 
 [tool.setuptools]
 # The canonical skills/ and evals/ directories at the repository root are shipped inside the

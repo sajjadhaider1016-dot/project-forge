@@ -24,6 +24,10 @@ Planned as 0.2.0. Not released.
 - Docs: configuration, CI integration, ecosystems, benchmarks, release process, FAQ, name
   evaluation and seven tutorials.
 
+### Changed (0.2.0 work)
+- The Python distribution is renamed from `project-forge` to `forgecheck` (`project-forge` on
+  PyPI is an unrelated project). A `forgecheck` command is added; `forge` and `project-forge` still work.
+
 ### Fixed (0.2.0 work)
 - Passing `pytest -q` runs were reported `INCONCLUSIVE` because the summary line was not
   recognised without `=` framing.

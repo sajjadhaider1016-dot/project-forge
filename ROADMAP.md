@@ -10,8 +10,8 @@ Priorities are ordered. Nothing here is implemented yet unless it says so.
    three or more runs per task and condition, with raw results published.
 3. **Agent integration tests** for each agent in [COMPATIBILITY.md](docs/COMPATIBILITY.md): confirm
    discovery and activation, record versions.
-4. **Name.** "forge" collides with Foundry's `forge` binary and ForgeCode's `.forge/` directory.
-   Decide on a distinct distribution and command name before the first public release.
+4. **Name.** Decided 2026-12-19: keep the Project Forge brand; publish as `forgecheck`, which is
+   also installed as a command.
 5. **Publishing** to PyPI and making the repository installable with `npx skills add`
    (needs the maintainer's decision and credentials).
 

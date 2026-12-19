@@ -16,7 +16,8 @@ reader will hit.
 ### Blockers
 
 1. **Name collision** (`forge` vs Foundry's `forge`): users with Foundry installed run the wrong
-   tool. Needs a maintainer decision before PyPI and before posts that tell people to type `forge`.
+   tool. *Decided 2026-12-19:* keep the brand, publish as `forgecheck`, and install a `forgecheck`
+   command next to `forge` (0.2.0 work). Launch posts should mention `forgecheck`.
 2. **No real-agent evaluation.** The central promise ("skills make agents behave better") is
    untested. At least one recorded, graded run per headline scenario with one agent is needed.
 

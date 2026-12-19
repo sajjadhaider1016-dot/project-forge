@@ -33,7 +33,7 @@ claiming a fix works, and `forge report --release` before saying something is re
 not installed, the skills fall back to the bundled stdlib scripts or plain commands.
 
 If another tool on the machine already provides a `forge` command (Foundry and ForgeCode both
-do), use the `project-forge` command, which is the same program.
+do), use the `forgecheck` command, which is the same program.
 
 ## Keep the agent honest
 

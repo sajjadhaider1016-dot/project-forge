@@ -88,6 +88,9 @@ Python 3.11 or newer.
 | Windows PowerShell | `py -3 -m venv .venv; .venv\Scripts\Activate.ps1; pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git` |
 | From a clone | `git clone https://github.com/sajjadhaider1016-dot/project-forge.git; cd project-forge; pip install .` |
 
+The commands `forge`, `forgecheck` and `project-forge` are the same program; use `forgecheck` if
+another `forge` (Foundry, ForgeCode) is on your `PATH`. On PyPI the package will be `forgecheck`.
+
 Then check the install and give the skills to your agent:
 
 ```bash
@@ -348,8 +351,8 @@ page lives in [`site/`](site/index.html).
 
 ## Roadmap
 
-Next: published real-agent benchmark results, a decision on the name (the `forge` command collides
-with Foundry's; see [docs/NAME-EVALUATION.md](docs/NAME-EVALUATION.md)), a PyPI release and native
+Next: published real-agent benchmark results, a PyPI release as `forgecheck` (see
+[docs/NAME-EVALUATION.md](docs/NAME-EVALUATION.md)) and native
 plugin packaging. Full list: [ROADMAP.md](ROADMAP.md).
 
 ## Founder and maintainer

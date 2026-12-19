@@ -46,11 +46,11 @@ No. The scanner finds common secret patterns. Forge's review is heuristic. Neith
 audit. See [SECURITY-GUARANTEES.md](SECURITY-GUARANTEES.md).
 
 **Is it on PyPI?**
-Not yet. The name `project-forge` is taken on PyPI by another project, so a package name has to
-be chosen first ([NAME-EVALUATION.md](NAME-EVALUATION.md)). Install from GitHub meanwhile.
+Not yet. It will be published as `forgecheck` (`project-forge` on PyPI is an unrelated project).
+Install from GitHub meanwhile.
 
 **Why does `forge` conflict with another tool on my machine?**
-Foundry and ForgeCode also install a `forge` command. Use the `project-forge` command, which is
+Foundry and ForgeCode also install a `forge` command. Use the `forgecheck` command, which is
 installed alongside and behaves the same.
 
 **Does it collect telemetry?**

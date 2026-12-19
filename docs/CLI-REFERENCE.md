@@ -1,6 +1,6 @@
 # CLI Reference
 
-`forge` (also installed as `project-forge`, and runnable as `python -m forge`) — version 0.1.0.
+`forge` (also installed as `forgecheck` and `project-forge`, and runnable as `python -m forge`) — version 0.2.0.
 
 ## Conventions
 

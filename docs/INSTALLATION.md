@@ -47,15 +47,17 @@ For development use `python -m pip install -e ".[dev]"` (adds pytest, ruff, mypy
 ```bash
 python -m pip install build
 python -m build --wheel
-python -m pip install dist/project_forge-0.2.0-py3-none-any.whl
+python -m pip install dist/forgecheck-0.2.0-py3-none-any.whl
 ```
 
 The wheel contains the CLI, the schemas, the fifteen skills (`forge_skills`), the evaluation
 scenarios and fixtures (`forge_evals`) and the benchmark tasks (`forge_bench`). `pipx install .` also works if you prefer an isolated
 tool install.
 
-The package installs two equivalent commands: `forge` and `project-forge`. Use `project-forge`
-if another `forge` (for example Foundry's) is earlier on your `PATH`, or run `python -m forge`.
+The distribution is named `forgecheck` (the brand stays Project Forge; `project-forge` on PyPI is an
+unrelated project). It installs three equivalent commands: `forge`, `forgecheck` and
+`project-forge`. Use `forgecheck` if another `forge` (for example Foundry's or ForgeCode's) is
+earlier on your `PATH`, or run `python -m forge`.
 
 ## 3. Skills only, through ecosystem tooling
 
@@ -101,5 +103,5 @@ takes around 10–20 seconds and needs no network.
 
 ## Uninstall
 
-`python -m pip uninstall project-forge`. Exported skills are plain directories; remove them from
+`python -m pip uninstall forgecheck`. Exported skills are plain directories; remove them from
 the agent's skills directory yourself.

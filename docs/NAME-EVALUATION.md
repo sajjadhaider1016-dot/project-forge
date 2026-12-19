@@ -13,6 +13,12 @@ advice: a trademark search by a qualified person is recommended before any publi
 | 4 | "Forge" is a crowded product name in developer tools | Laravel Forge (forge.laravel.com), Atlassian Forge (developer.atlassian.com/platform/forge), Electron Forge (electronforge.io), Forgejo, SourceForge, Minecraft Forge | Poor search discoverability; possible trademark friction in software |
 | 5 | PyPI `forge` and `forge-cli`, and npm `forge`, are taken | registry lookups returned 200 | No short registry name is available |
 
+## Decision (2026-12-19)
+
+The maintainer chose **option A**: the brand, repository and docs stay "Project Forge"; the PyPI
+distribution is `forgecheck`. Version 0.2.0 installs `forgecheck` as a command next to `forge` and
+`project-forge`, so nothing that works today breaks. Whether to deprecate `forge` later is open.
+
 ## Options
 
 ### A. Keep the brand, rename the package and primary command (smaller change)

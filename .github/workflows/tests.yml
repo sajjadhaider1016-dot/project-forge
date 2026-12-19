@@ -60,6 +60,7 @@ jobs:
           "$BIN/python" -m pip install "$(ls dist/*.whl)"
           mkdir -p "$RUNNER_TEMP/work" && cd "$RUNNER_TEMP/work"
           "$BIN/forge" version
+          "$BIN/forgecheck" version
           "$BIN/forge" doctor
           "$BIN/forge" skills validate --strict
           "$BIN/forge" demo create B .

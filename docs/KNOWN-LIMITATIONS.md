@@ -34,8 +34,8 @@ limitation that is not listed, please open an issue: an undocumented limitation 
 | Python "build" check | `compileall` proves syntax only | By design |
 | Probes | HTTP GET/HEAD only; no authentication; TLS checks do not verify OCSP/CRL | Supported |
 | Windows | Symlink-escape and POSIX permission tests are skipped on Windows; symlink protection is unverified there | Tested (with gaps) |
-| Packaging | Not on PyPI; install from GitHub. The name `project-forge` is already taken on PyPI by an unrelated project, so a different distribution name is needed (see [NAME-EVALUATION.md](NAME-EVALUATION.md)) | Blocked on a name decision |
-| Name | `forge` collides with Foundry's `forge` and ForgeCode's `.forge/`; use `project-forge` or `python -m forge` | Open decision |
+| Packaging | Not on PyPI yet; install from GitHub. The distribution will be published as `forgecheck` (`project-forge` on PyPI is an unrelated project) | Planned (needs the maintainer to publish) |
+| Name | `forge` collides with Foundry's `forge` and ForgeCode's `.forge/`; use `forgecheck` or `python -m forge`. The brand stays Project Forge (decided 2026-12-19) | Mitigated |
 | Evidence integrity | Evidence files are not signed; a person or agent with write access can edit them | Planned (hash chain) |
 | Languages in skills | Skills are written in English only | Unsupported |
 

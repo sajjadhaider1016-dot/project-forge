@@ -19,7 +19,8 @@ Done:
 - Version 0.2.0 in `pyproject.toml` and `src/forge/__init__.py`; demo outputs re-recorded.
 
 Open, needs the maintainer:
-- Name decision before any PyPI upload (`project-forge` is taken on PyPI).
+- Name decided 2026-12-19: keep the Project Forge brand, publish to PyPI as `forgecheck`
+  (command `forgecheck` added next to `forge` and `project-forge`). PyPI upload still needs approval.
 - Push and merge; enable Pages and Discussions; create labels; upload the social preview.
 - Real-agent benchmark runs (cost API credits; the agent must be signed in on the machine).
 

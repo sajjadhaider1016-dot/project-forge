@@ -45,5 +45,5 @@ sha256sum -c SHA256SUMS        # Linux
 shasum -a 256 -c SHA256SUMS    # macOS
 ```
 
-PowerShell: `Get-FileHash .\project_forge-X.Y.Z-py3-none-any.whl -Algorithm SHA256`, then compare
+PowerShell: `Get-FileHash .\forgecheck-X.Y.Z-py3-none-any.whl -Algorithm SHA256`, then compare
 with the line in `SHA256SUMS`.

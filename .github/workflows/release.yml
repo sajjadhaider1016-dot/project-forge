@@ -44,6 +44,7 @@ jobs:
           python -m venv /tmp/clean
           /tmp/clean/bin/pip install --quiet dist/*.whl
           /tmp/clean/bin/forge version
+          /tmp/clean/bin/forgecheck version
           /tmp/clean/bin/forge skills validate --strict
           /tmp/clean/bin/forge eval run
           /tmp/clean/bin/forge bench selftest

@@ -24,8 +24,9 @@ not done. Publishing steps require the maintainer's explicit decision.
       wheel and uploads it with `SHA256SUMS` as an artifact. It publishes nothing.
 - [ ] Inspect the artifact (wheel contents, checksums).
 - [ ] Publish to PyPI: run the `release` workflow manually with `publish=true` and approve the
-      `pypi` environment. **Blocked until the package name is decided**: `project-forge` on PyPI
-      belongs to another project (see [NAME-EVALUATION.md](NAME-EVALUATION.md)).
+      `pypi` environment. The distribution name is `forgecheck`
+      (decided 2026-12-19; see [NAME-EVALUATION.md](NAME-EVALUATION.md)). Create the PyPI project with
+      trusted publishing for this repository first.
 - [ ] Create the GitHub release with the changelog section and attach `SHA256SUMS`.
 
 ## After release

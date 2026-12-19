@@ -232,3 +232,14 @@ def test_assertion_with_equals_is_not_taken_for_a_summary():
     from forge.testresults import parse_summary_text
 
     assert parse_summary_text("E   assert result == 3 failed checks in 0.1s total") is None
+
+
+def test_distribution_name_and_command_aliases():
+    import tomllib
+    from pathlib import Path
+
+    data = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8"))
+    assert data["project"]["name"] == "forgecheck"
+    scripts = data["project"]["scripts"]
+    assert {"forge", "forgecheck", "project-forge"} <= set(scripts)
+    assert len(set(scripts.values())) == 1
