@@ -10,7 +10,7 @@ recorded on 2026-12-19. Nothing has been released or published to PyPI. Where so
 project-forge/
 ├── README.md  LICENSE (Apache-2.0)  CHANGELOG.md  CONTRIBUTING.md  CODE_OF_CONDUCT.md  SECURITY.md
 ├── pyproject.toml                  # package "project-forge"; commands forge, project-forge; no runtime deps
-├── .github/workflows/ci.yml        # Linux/Windows/macOS × py3.11/3.13 + clean wheel install (never run yet)
+├── .github/workflows/ci.yml        # Linux/Windows/macOS × py3.11/3.13 + clean wheel install
 ├── src/forge/
 │   ├── cli.py                      # all commands, exit codes
 │   ├── states.py                   # PASS/FAIL/INCONCLUSIVE/NOT_RUN/ERROR, aggregation, exit codes
@@ -140,7 +140,13 @@ permissions, and the public-network probe test. Symlink protection is therefore 
 Windows. One timeout test prints a harmless `ConnectionAbortedError` traceback from its own local
 server when the client disconnects.
 
-**Not executed:** macOS, Python 3.12, any real AI agent.
+### First CI run (2026-12-19)
+
+All 8 jobs of the [first GitHub Actions run](https://github.com/sajjadhaider1016-dot/project-forge/actions/runs/50418457324)
+passed: tests on Linux, Windows and macOS with Python 3.11 and 3.13, and the clean wheel install on
+Linux and Windows.
+
+**Not executed:** Python 3.12, any real AI agent.
 
 ### Defects found and fixed during hardening
 
@@ -176,10 +182,9 @@ verdicts that ignore agent claims. Details: [SECURITY-MODEL.md](SECURITY-MODEL.m
 
 ## 9. Incomplete work
 
-1. macOS has **not** been tested on a real system. Windows has been tested on one PC only
-   (section 6); Store-alias detection was not exercised there.
+1. macOS has been tested only in CI. Windows has been tested in CI and on one PC (section 6); Store-alias detection was not exercised there.
 2. No real agent has been evaluated; no behavioural results exist.
-3. CI workflow written but never run (the repository has not been pushed anywhere).
+3. CI does not cover Python 3.12 or 3.14.
 4. Not published to PyPI; `npx skills add` path untested.
 5. No native plugin manifests (Claude Code plugin, Codex plugin, Gemini extension).
 
@@ -196,10 +201,9 @@ forge eval run
 
 ## 11. Next steps for the maintainer
 
-1. Create a GitHub repository and push (`main`), so the CI workflow runs on Linux, Windows and
-   macOS. Fix whatever Windows/macOS failures appear.
+1. Done 2026-12-19: repository published; first CI run passed.
 2. Decide the public name (collision with Foundry's `forge`).
 3. Run scenarios A–J with at least two real agents, record transcripts, grade them, and publish
    the raw results in `docs/EVALUATIONS.md` and `docs/COMPATIBILITY.md`.
-4. Enable private vulnerability reporting on the repository (referenced by `SECURITY.md`).
+4. Done 2026-12-19: private vulnerability reporting enabled.
 5. When ready, follow [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) to publish to PyPI.

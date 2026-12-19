@@ -4,7 +4,7 @@ Priorities are ordered. Nothing here is implemented yet unless it says so.
 
 ## Next (0.2)
 
-1. **Run CI on Windows and macOS** and fix what it finds. CI is configured but has never run.
+1. **Run CI on Windows and macOS.** Done 2026-12-19; the first run passed on both.
 2. **Real agent evaluations.** Record transcripts for scenarios A–J with at least two agents,
    several runs each, with and without the skills; publish raw transcripts and counts.
 3. **Agent integration tests** for each agent in [COMPATIBILITY.md](COMPATIBILITY.md): confirm

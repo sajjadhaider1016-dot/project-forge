@@ -72,6 +72,9 @@ evidence of how any agent behaves.
   also passed from a wheel installed in a fresh virtual environment.
 - `forge eval grade`: the three good transcripts PASS and the three bad ones FAIL, as designed.
 
+`forge eval run` also passed in [CI](https://github.com/sajjadhaider1016-dot/project-forge/actions/runs/50418457324) on Linux, Windows and
+macOS with Python 3.11 and 3.13.
+
 ## Recording a real transcript
 
 Transcript format (`forge.transcript` 1.0):

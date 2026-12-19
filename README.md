@@ -207,8 +207,8 @@ testing the grader, not agent output. See [docs/EVALUATIONS.md](docs/EVALUATIONS
 
 ## Limitations
 
-- Not tested inside a real agent yet; not tested on real Windows or macOS hardware yet (CI is
-  configured for both but has not run, because the repository has not been pushed).
+- Not tested inside a real agent yet. The test suite has been run on one Windows 11 PC and in CI on
+  Linux, Windows and macOS (Python 3.11 and 3.13).
 - Framework detection, review rules and secret detection are heuristics and miss things.
 - `compileall` as a "build" check only proves Python syntax.
 - The name `forge` collides with other tools (Foundry's `forge`, ForgeCode's `.forge/`); the
