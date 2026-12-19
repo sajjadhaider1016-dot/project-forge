@@ -159,6 +159,16 @@ def discover(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
                 seen_kinds.add(kind)
                 argv = [runner, "run", script] if runner != "yarn" else ["yarn", script]
                 cmds.append(_cmd(kind, argv, "repository-script", f"package.json scripts.{script} = {body[:160]!r}"))
+        if "typecheck" not in seen_kinds and (root / "tsconfig.json").is_file():
+            cmds.append(
+                _cmd(
+                    "typecheck",
+                    ["npx", "--no-install", "tsc", "--noEmit"],
+                    "tool-convention",
+                    "tsconfig.json present, no typecheck script",
+                    "uses the project's installed TypeScript; --no-install stops npx from downloading anything",
+                )
+            )
         if not (root / "node_modules").is_dir():
             notes.append(
                 "node_modules/ is absent: Node commands will likely fail until dependencies are installed "
@@ -176,6 +186,13 @@ def discover(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
         cmds += [
             _cmd("test", ["cargo", "test"], "tool-convention", "Cargo.toml"),
             _cmd("build", ["cargo", "build"], "tool-convention", "Cargo.toml"),
+            _cmd(
+                "lint",
+                ["cargo", "clippy", "--all-targets"],
+                "tool-convention",
+                "Cargo.toml",
+                "needs the clippy component (rustup component add clippy)",
+            ),
         ]
     if (root / "pom.xml").is_file():
         if (root / ("mvnw.cmd" if os.name == "nt" else "mvnw")).is_file():
@@ -202,10 +219,61 @@ def discover(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
         ]
     if (root / "Gemfile").is_file() and (root / "spec").is_dir():
         cmds.append(_cmd("test", ["bundle", "exec", "rspec"], "repository-script", "Gemfile + spec/"))
+    elif (root / "Rakefile").is_file() and (root / "test").is_dir():
+        cmds.append(_cmd("test", ["bundle", "exec", "rake", "test"], "repository-script", "Rakefile + test/"))
+    if (root / "Package.swift").is_file():
+        cmds += [
+            _cmd("test", ["swift", "test"], "tool-convention", "Package.swift"),
+            _cmd("build", ["swift", "build"], "tool-convention", "Package.swift"),
+        ]
+    pubspec = root / "pubspec.yaml"
+    if pubspec.is_file():
+        text, _ = read_text_capped(pubspec)
+        flutter = bool(re.search(r"^\s+sdk:\s*flutter\s*$", text or "", re.M))
+        tool_name = "flutter" if flutter else "dart"
+        evidence = "pubspec.yaml depends on the Flutter SDK" if flutter else "pubspec.yaml (Dart package)"
+        if (root / "test").is_dir():
+            cmds.append(_cmd("test", [tool_name, "test"], "tool-convention", evidence))
+        cmds.append(_cmd("lint", [tool_name, "analyze"], "tool-convention", evidence))
+    if (root / "CMakeLists.txt").is_file():
+        build_dir = root / "build"
+        if (build_dir / "CMakeCache.txt").is_file():
+            cmds += [
+                _cmd("build", ["cmake", "--build", "build"], "tool-convention", "CMakeLists.txt + configured build/"),
+                _cmd(
+                    "test",
+                    ["ctest", "--test-dir", "build", "--output-on-failure"],
+                    "tool-convention",
+                    "CMakeLists.txt + configured build/",
+                    "runs only tests registered with CTest",
+                ),
+            ]
+        else:
+            notes.append(
+                "CMakeLists.txt found but no configured build/ directory; configure first "
+                "(cmake -S . -B build), then forge can run 'cmake --build build' and 'ctest --test-dir build'"
+            )
+    composer_file = root / "composer.json"
+    if composer_file.is_file() and not any(c["kind"] == "test" and "phpunit" in c["argv"][0] for c in cmds):
+        text, _ = read_text_capped(composer_file)
+        if text and re.search(r'"scripts"\s*:\s*\{[^}]*"test"\s*:', text, re.S):
+            cmds.append(_cmd("test", ["composer", "test"], "repository-script", "composer.json scripts.test"))
     if (root / "composer.json").is_file() and (
         (root / "phpunit.xml").is_file() or (root / "phpunit.xml.dist").is_file()
     ):
         cmds.append(_cmd("test", ["vendor/bin/phpunit"], "repository-script", "phpunit.xml"))
+    if any(root.glob("*.tf")):
+        cmds.append(
+            _cmd(
+                "lint",
+                ["terraform", "fmt", "-check", "-recursive"],
+                "tool-convention",
+                "*.tf files in the project root",
+                "formatting only; 'terraform validate' needs 'terraform init', which downloads providers",
+            )
+        )
+    if (root / "Chart.yaml").is_file():
+        cmds.append(_cmd("lint", ["helm", "lint", "."], "tool-convention", "Chart.yaml (Helm chart)"))
     makefile = root / "Makefile"
     if makefile.is_file():
         targets = _make_targets(makefile)

@@ -61,6 +61,14 @@ AGENTS: dict[str, AgentTarget] = {
         (".claude/skills", ".agents/skills"),
         "https://docs.github.com/en/copilot/concepts/agents/about-agent-skills",
     ),
+    "windsurf": AgentTarget(
+        "windsurf",
+        "Windsurf / Devin Desktop (Cascade)",
+        ".windsurf/skills",
+        ".codeium/windsurf/skills",
+        (".devin/skills", ".agents/skills", ".claude/skills"),
+        "https://docs.devin.ai/desktop/cascade/skills",
+    ),
     "universal": AgentTarget(
         "universal",
         "Any client reading .agents/skills",

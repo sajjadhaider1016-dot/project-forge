@@ -36,13 +36,21 @@ def _sorted(evidence: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def release_verdict(
-    evidence: list[dict[str, Any]], requirements: Iterable[str] = DEFAULT_REQUIREMENTS
+    evidence: list[dict[str, Any]],
+    requirements: Iterable[str] = DEFAULT_REQUIREMENTS,
+    *,
+    block_on: str = "high",
+    policy_source: str = "defaults",
 ) -> dict[str, Any]:
     """Compute READY / NOT_READY / INCONCLUSIVE purely from Forge-recorded checks and findings.
 
-    Agent or user claims never contribute.
+    Agent or user claims never contribute. Findings at ``block_on`` severity or worse block.
     """
     reqs = list(dict.fromkeys(requirements))
+    if not reqs:
+        raise ValueError("at least one requirement is needed; an empty gate would make any release READY")
+    if block_on not in SEVERITY_ORDER or block_on == "info":
+        raise ValueError("block_on must be one of critical, high, medium, low")
     unknown = [r for r in reqs if r not in KNOWN_REQUIREMENTS]
     if unknown:
         raise ValueError(f"unknown requirement(s): {', '.join(unknown)}; known: {', '.join(KNOWN_REQUIREMENTS)}")
@@ -60,7 +68,7 @@ def release_verdict(
         if op == "review":
             by_kind.setdefault("review", []).append(ev["status"])
         for f in ev["findings"]:
-            if f["severity"] in ("critical", "high"):
+            if SEVERITY_ORDER[f["severity"]] <= SEVERITY_ORDER[block_on]:
                 where = f"{f.get('file')}:{f.get('line')}" if f.get("file") else "change set"
                 blockers.append(f"{op}: {f['severity']} finding '{f['title']}' at {where}")
         if ev["errors"]:
@@ -88,6 +96,7 @@ def release_verdict(
         "blockers": sorted(set(blockers)),
         "gaps": gaps,
         "basis": "Computed only from checks and findings recorded by forge; agent claims are excluded.",
+        "policy": {"require": reqs, "block_on": block_on, "source": policy_source},
     }
 
 
@@ -101,6 +110,13 @@ def render_markdown(evidence: list[dict[str, Any]], verdict: dict[str, Any] | No
     lines.append("")
     if verdict:
         lines += ["## Release verdict", "", f"**{verdict['verdict']}**", "", f"_{verdict['basis']}_", ""]
+        pol = verdict.get("policy")
+        if pol:
+            lines += [
+                f"Policy ({_md_escape(pol['source'])}): requires {', '.join(pol['require'])}; "
+                f"findings of severity {pol['block_on']} or worse block.",
+                "",
+            ]
         lines += ["| Requirement | State |", "|---|---|"]
         lines += [f"| {k} | {v} |" for k, v in verdict["requirements"].items()]
         lines.append("")

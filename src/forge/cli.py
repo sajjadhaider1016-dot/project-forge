@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from forge import EVIDENCE_SCHEMA_VERSION, SCENARIO_SCHEMA_VERSION, TRANSCRIPT_SCHEMA_VERSION, __version__
+from forge.evidence.ci_formats import render_github, render_junit, render_sarif
 from forge.evidence.record import (
     CLAIM_BASES,
     Evidence,
@@ -36,6 +37,18 @@ class UsageError(Exception):
 
 
 # --------------------------------------------------------------------------- helpers
+
+
+def _load_config(root: Path) -> Any:
+    from forge.config import ConfigError, load_config
+
+    try:
+        cfg = load_config(root)
+    except ConfigError as exc:
+        raise UsageError(f"invalid configuration: {exc}") from exc
+    for w in cfg.warnings:
+        warn(w)
+    return cfg
 
 
 def _root(path: str | None) -> Path:
@@ -327,7 +340,11 @@ def cmd_verify(args: argparse.Namespace, out: Out) -> int:
     else:
         cmds, notes = discover(root)
         ev.warnings += notes
-        kinds = set(args.check or ["test", "build", "lint", "typecheck"])
+        cfg = _load_config(root)
+        ev.warnings += cfg.warnings
+        if not args.check and cfg.checks:
+            ev.claim("observed", f"checks selected by {cfg.source}: {', '.join(cfg.checks)}")
+        kinds = set(args.check or cfg.checks or ["test", "build", "lint", "typecheck"])
         planned = [c for c in cmds if c["kind"] in kinds]
         execute = args.execute
         if not planned:
@@ -925,9 +942,26 @@ def cmd_report(args: argparse.Namespace, out: Out) -> int:
         return ExitCode.ERROR
     verdict = None
     if args.release:
-        reqs = [r.strip() for r in args.require.split(",") if r.strip()] if args.require else list(DEFAULT_REQUIREMENTS)
+        cfg = _load_config(Path(args.project or ".").expanduser())
+        sources = []
+        if args.require:
+            reqs = [r.strip() for r in args.require.split(",") if r.strip()]
+            sources.append("--require")
+        elif cfg.require:
+            reqs = cfg.require
+            sources.append(f"{cfg.source}: release.require")
+        else:
+            reqs = list(DEFAULT_REQUIREMENTS)
+        if args.block_on:
+            block_on = args.block_on
+            sources.append("--block-on")
+        elif cfg.block_on:
+            block_on = cfg.block_on
+            sources.append(f"{cfg.source}: release.block_on")
+        else:
+            block_on = "high"
         try:
-            verdict = release_verdict(records, reqs)
+            verdict = release_verdict(records, reqs, block_on=block_on, policy_source=", ".join(sources) or "defaults")
         except ValueError as exc:
             raise UsageError(str(exc)) from exc
     fmt = "json" if out.json_mode else args.format
@@ -935,6 +969,12 @@ def cmd_report(args: argparse.Namespace, out: Out) -> int:
         text = render_markdown(records, verdict)
     elif fmt == "text":
         text = render_text(records, verdict)
+    elif fmt == "junit":
+        text = render_junit(records, verdict)
+    elif fmt == "sarif":
+        text = render_sarif(records)
+    elif fmt == "github":
+        text = render_github(records, verdict)
     else:
         text = json.dumps(
             {
@@ -1302,9 +1342,23 @@ def build_parser() -> argparse.ArgumentParser:
         "report", parents=[common], help="render evidence as Markdown/text/JSON; optional release verdict"
     )
     sp.add_argument("evidence", nargs="+", help="evidence files or directories")
-    sp.add_argument("--format", choices=["md", "text", "json"], default="md")
+    sp.add_argument(
+        "--format",
+        choices=["md", "text", "json", "junit", "sarif", "github"],
+        default="md",
+        help="md, text, json; junit (XML for CI test views), sarif (code scanning), github (workflow annotations)",
+    )
     sp.add_argument("--release", action="store_true", help="compute READY / NOT_READY / INCONCLUSIVE")
-    sp.add_argument("--require", help=f"comma-separated requirements (default {','.join(DEFAULT_REQUIREMENTS)})")
+    sp.add_argument(
+        "--require",
+        help=f"comma-separated requirements (default: config, else {','.join(DEFAULT_REQUIREMENTS)})",
+    )
+    sp.add_argument(
+        "--block-on",
+        choices=["critical", "high", "medium", "low"],
+        help="lowest finding severity that blocks a release (default: config, else high)",
+    )
+    sp.add_argument("--project", help="project directory whose forge.toml / [tool.forge] applies (default: .)")
     sp.add_argument("--out", help="write to file instead of stdout")
 
     sp = sub.add_parser("skills", help="list, validate and export skills")
@@ -1318,7 +1372,7 @@ def build_parser() -> argparse.ArgumentParser:
     ke.add_argument(
         "--agent",
         required=True,
-        help="claude-code, codex, gemini-cli, cursor, github-copilot, universal, all (comma-separated)",
+        help="claude-code, codex, gemini-cli, cursor, github-copilot, windsurf, universal, all (comma-separated)",
     )
     ke.add_argument("--scope", choices=["project", "user"], default="project")
     ke.add_argument("--dest", help="project directory (default: current directory)")
