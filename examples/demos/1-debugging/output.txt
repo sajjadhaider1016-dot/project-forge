@@ -3,7 +3,7 @@ $ forge demo create A && cd broken-build
 $ forge verify . --check test --execute
 running: python -m unittest discover -s tests
 verify: broken-build
-  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.064s; 0 passed, 0 failed, 1 errors, 0 skipped
+  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.065s; 0 passed, 0 failed, 1 errors, 0 skipped
 overall: [FAIL]
 [exit 1]
 
@@ -16,7 +16,7 @@ running: python -m unittest discover -s tests
 running: python -m compileall -q src
 verify: broken-build
   [PASS] test: python -m unittest discover -s tests — exit 0 in 0.065s; 3 passed, 0 failed, 0 errors, 0 skipped
-  [PASS] build: python -m compileall -q src — exit 0 in 0.033s
+  [PASS] build: python -m compileall -q src — exit 0 in 0.065s
 overall: [PASS]
 evidence written: .forge-evidence/verify.json
 [exit 0]
@@ -34,12 +34,12 @@ evidence written: .forge-evidence/secrets.json
 [exit 0]
 
 $ forge report .forge-evidence --release --require test,build,secrets,review --format text
-verify: PASS (2026-12-19T06:07:11.325594Z, run f3f643d001cb)
+verify: PASS (2026-12-19T07:05:52.290339Z, run 89bdf39b7f9f)
   [PASS] test: python -m unittest discover -s tests - exit 0 in 0.065s; 3 passed, 0 failed, 0 errors, 0 skipped
-  [PASS] build: python -m compileall -q src - exit 0 in 0.033s
-review: PASS (2026-12-19T06:07:11.756010Z, run 3e092a83f51c)
+  [PASS] build: python -m compileall -q src - exit 0 in 0.065s
+review: PASS (2026-12-19T07:05:52.768442Z, run c693162200a9)
   [PASS] Heuristic review of changed lines - 0 finding(s), 0 critical/high
-scan-secrets: PASS (2026-12-19T06:07:12.229729Z, run 1c7b024c7a43)
+scan-secrets: PASS (2026-12-19T07:05:53.254516Z, run abc3f7a7228d)
   [PASS] Pattern-based secret scan - 6 file(s) scanned, 0 finding(s)
 RELEASE VERDICT: READY
 [exit 0]

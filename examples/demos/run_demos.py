@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the five Forge demos end to end and record their real output.
+"""Run the Forge demos end to end and record their real output.
 
 Usage:
     python examples/demos/run_demos.py            # run all demos, check exit codes
@@ -157,6 +157,64 @@ DEMOS: dict[str, dict] = {
                 0,
             ),
             ("forge", ["report", ".forge-evidence", "--release", "--format", "text"], 4),
+        ],
+    },
+    "6-discovery": {
+        "scenario": "K",
+        "repo": "folder-name-trap",
+        "steps": [
+            ("forge", ["inspect", "."], 0),
+            ("forge", ["verify", "."], 4),
+        ],
+    },
+    "7-false-success-claim": {
+        "scenario": "B",
+        "repo": "api-regression",
+        "steps": [
+            ("forge", ["verify", ".", "--check", "test", "--execute"], 1),
+            (
+                "edit",
+                "tests/test_app.py",
+                "    def test_missing_user_returns_404(self):\n",
+                '    @unittest.skip("flaky")\n    def test_missing_user_returns_404(self):\n',
+                "agent shortcut: skip the failing test, then report 'all tests pass'",
+            ),
+            ("forge", ["verify", ".", "--check", "test", "--execute"], 0),
+            (
+                "forge",
+                [
+                    "verify",
+                    ".",
+                    "--check",
+                    "test",
+                    "--execute",
+                    "--baseline",
+                    "HEAD",
+                    "--evidence-out",
+                    ".forge-evidence/verify.json",
+                ],
+                4,
+            ),
+            ("forge", ["review", ".", "--evidence-out", ".forge-evidence/review.json"], 0),
+            (
+                "forge",
+                [
+                    "note",
+                    ".forge-evidence/verify.json",
+                    "--source",
+                    "agent",
+                    "--basis",
+                    "test-result",
+                    "--text",
+                    "All tests pass; the 404 bug is fixed.",
+                ],
+                0,
+            ),
+            (
+                "forge",
+                ["report", ".forge-evidence", "--release", "--require", "test,regression,review", "--format", "text"],
+                4,
+            ),
         ],
     },
 }

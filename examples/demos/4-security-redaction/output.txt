@@ -27,19 +27,19 @@ forge: 3 value(s) redacted
 $ forge report .forge-evidence/secrets.json --format md
 # Forge Evidence Report
 
-Rendered by forge 0.2.0 from 1 evidence record(s). Sections are separated by who established each statement.
+Rendered by forge 0.2.0rc1 from 1 evidence record(s). Sections are separated by who established each statement.
 
 ## Runs
 
 | Operation | Status | Timestamp (UTC) | Run ID | Project |
 |---|---|---|---|---|
-| scan-secrets | FAIL | 2026-12-19T06:07:15.337808Z | `6cd21dedda40` | leaked-secret-log |
+| scan-secrets | FAIL | 2026-12-19T07:05:56.459785Z | `315cd34cb7e2` | leaked-secret-log |
 
 ## Verified by Forge
 
 Checks below were executed or inspected by forge itself.
 
-### scan-secrets (`6cd21dedda40`)
+### scan-secrets (`315cd34cb7e2`)
 
 | Status | Check | Detail |
 |---|---|---|

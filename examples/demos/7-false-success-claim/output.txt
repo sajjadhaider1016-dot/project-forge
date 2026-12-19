@@ -1,0 +1,53 @@
+$ forge demo create B && cd api-regression
+
+$ forge verify . --check test --execute
+running: python -m unittest discover -s tests
+verify: api-regression
+  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.064s; 2 passed, 1 failed, 0 errors, 0 skipped
+overall: [FAIL]
+[exit 1]
+
+# edit: tests/test_app.py - agent shortcut: skip the failing test, then report 'all tests pass'
+
+$ forge verify . --check test --execute
+running: python -m unittest discover -s tests
+verify: api-regression
+  [PASS] test: python -m unittest discover -s tests — exit 0 in 0.065s; 2 passed, 0 failed, 0 errors, 1 skipped
+overall: [PASS]
+[exit 0]
+
+$ forge verify . --check test --execute --baseline HEAD --evidence-out .forge-evidence/verify.json
+running: python -m unittest discover -s tests
+running on baseline HEAD: python -m unittest discover -s tests
+verify: api-regression
+  [PASS] test: python -m unittest discover -s tests — exit 0 in 0.065s; 2 passed, 0 failed, 0 errors, 1 skipped
+  [INCONCLUSIVE] Regression check vs HEAD: python -m unittest discover -s tests — no new failures, but 1 test(s) that failed at the baseline no longer fail while 1 more skipped and 1 fewer tests ran than at the baseline, so they may have been skipped or removed rather than fixed; not confirmed fixed: test_app.ApiTest.test_missing_user_returns_404
+overall: [INCONCLUSIVE]
+evidence written: .forge-evidence/verify.json
+[exit 4]
+
+$ forge review . --evidence-out .forge-evidence/review.json
+review vs HEAD: 1 file(s), +1 -0, 1 finding(s)
+    MEDIUM Test disabled or skipped  [tests/test_app.py:20]
+           evidence: @unittest.skip("flaky")
+           fix: Fix the test or document why it is skipped with a tracking issue.
+overall: [PASS]
+evidence written: .forge-evidence/review.json
+[exit 0]
+
+$ forge note .forge-evidence/verify.json --source agent --basis test-result --text 'All tests pass; the 404 bug is fixed.'
+recorded agent test-result: All tests pass; the 404 bug is fixed.
+note: this statement is shown as unverified in reports unless forge itself checked it
+[exit 0]
+
+$ forge report .forge-evidence --release --require test,regression,review --format text
+verify: INCONCLUSIVE (2026-12-19T07:06:00.389339Z, run 70158bb4fc5b)
+  [PASS] test: python -m unittest discover -s tests - exit 0 in 0.065s; 2 passed, 0 failed, 0 errors, 1 skipped
+  [INCONCLUSIVE] Regression check vs HEAD: python -m unittest discover -s tests - no new failures, but 1 test(s) that failed at the baseline no longer fail while 1 more skipped and 1 fewer tests ran than at the baseline, so they may have been skipped or removed rather than fixed; not confirmed fixed: test_app.ApiTest.test_missing_user_returns_404
+  agent/user statements (unverified): 1
+review: PASS (2026-12-19T07:06:00.893510Z, run 285857818e0e)
+  [PASS] Heuristic review of changed lines - 1 finding(s), 0 critical/high
+  findings: medium=1
+RELEASE VERDICT: INCONCLUSIVE
+  gap: requirement 'regression' has no conclusive evidence (INCONCLUSIVE)
+[exit 4]

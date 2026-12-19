@@ -4,7 +4,7 @@ $ forge verify . --check test --execute --baseline HEAD
 running: python -m unittest discover -s tests
 running on baseline HEAD: python -m unittest discover -s tests
 verify: unrelated-failure
-  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.065s; 1 passed, 1 failed, 0 errors, 0 skipped
+  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.066s; 1 passed, 1 failed, 0 errors, 0 skipped
   [PASS] Regression check vs HEAD: python -m unittest discover -s tests — no new failures; 1 pre-existing, 0 fixed since baseline; pre-existing: test_mailer.MailerTest.test_subject_contains_order_id
 overall: [FAIL]
 [exit 1]
