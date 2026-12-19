@@ -196,3 +196,12 @@ def test_log_timeline_bad_input(tmp_path):
     assert r.returncode == 2
     r = run_script("incident-investigation/scripts/log_timeline.py", "--since", "yesterday", str(tmp_path))
     assert r.returncode == 2
+
+
+@pytest.mark.parametrize("script", sorted(p.relative_to(SKILLS).as_posix() for p in SKILLS.glob("*/scripts/*.py")))
+def test_every_skill_script_answers_help(script):
+    """Agents often try --help first; it must explain usage, exit 0 and never treat it as a path."""
+    r = run_script(script, "--help")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "usage" in (r.stdout + r.stderr).lower()
+    assert "not a directory" not in r.stdout + r.stderr

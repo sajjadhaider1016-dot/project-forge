@@ -159,3 +159,42 @@ def test_inspect_cli_json(cli, fixture_copy):
     assert data["git"]["clean"] is True
     assert any(c["kind"] == "test" for c in data["commands"])
     assert data["project"]["id_source"] == "git-root-commit"
+
+
+def test_package_managers_infrastructure_and_sensitive_paths(tmp_path):
+    from forge.inspect.repo import inventory
+
+    (tmp_path / "package.json").write_text('{"name": "x"}', encoding="utf-8")
+    (tmp_path / "pnpm-lock.yaml").write_text("lockfileVersion: 9\n", encoding="utf-8")
+    (tmp_path / "poetry.lock").write_text("", encoding="utf-8")
+    (tmp_path / "infra").mkdir()
+    (tmp_path / "infra" / "main.tf").write_text('resource "x" "y" {}\n', encoding="utf-8")
+    (tmp_path / "infra" / "vars.tf").write_text("", encoding="utf-8")
+    (tmp_path / "k8s").mkdir()
+    (tmp_path / "k8s" / "app.yaml").write_text("apiVersion: apps/v1\nkind: Deployment\n", encoding="utf-8")
+    (tmp_path / "k8s" / "notes.yaml").write_text("title: not a manifest\n", encoding="utf-8")
+    (tmp_path / "fly.toml").write_text("app = 'x'\n", encoding="utf-8")
+    (tmp_path / "src" / "auth").mkdir(parents=True)
+    (tmp_path / "src" / "auth" / "login.py").write_text("", encoding="utf-8")
+    (tmp_path / "src" / "payments.py").write_text("", encoding="utf-8")
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "AUTHORING.md").write_text("", encoding="utf-8")
+    (tmp_path / "AUTHORS").write_text("", encoding="utf-8")
+    inv = inventory(tmp_path)
+    managers = {p["manager"] for p in inv["package_managers"]}
+    assert managers == {"pnpm", "poetry"}
+    kinds = [i["kind"] for i in inv["infrastructure"]]
+    assert kinds.count("terraform") == 1 and "kubernetes manifest" in kinds and "fly.io" in kinds
+    assert not any("notes.yaml" in i["evidence"] for i in inv["infrastructure"])
+    sensitive = {s["path"] for s in inv["sensitive_paths"]}
+    assert {"src/auth/login.py", "src/payments.py"} <= sensitive
+    assert "docs/AUTHORING.md" not in sensitive and "AUTHORS" not in sensitive
+
+
+def test_inspect_text_output_shows_new_sections(cli, tmp_path):
+    (tmp_path / "yarn.lock").write_text("", encoding="utf-8")
+    (tmp_path / "Dockerfile").write_text("FROM python:3.13\n", encoding="utf-8")
+    res = cli("inspect", str(tmp_path))
+    assert "package managers: yarn" in res.out
+    assert "containers/infra: Dockerfile" in res.out
+    assert "review carefully" in res.out

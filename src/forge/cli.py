@@ -282,6 +282,19 @@ def cmd_inspect(args: argparse.Namespace, out: Out) -> int:
         out.kv("manifests", ", ".join(m["path"] for m in inv["manifests"]) or "none")
         out.kv("instructions", ", ".join(inv["instruction_files"]) or "none")
         out.kv("ci", ", ".join(f"{k} ({len(v)})" for k, v in inv["ci"].items()) or "none detected")
+        out.kv(
+            "package managers",
+            ", ".join(sorted({p["manager"] for p in inv["package_managers"]})) or "none detected",
+        )
+        if inv["container_files"] or inv["infrastructure"]:
+            infra = sorted({i["kind"] for i in inv["infrastructure"]})
+            out.kv("containers/infra", ", ".join(inv["container_files"][:5] + infra) or "none")
+        if inv["sensitive_paths"]:
+            out.kv(
+                "review carefully",
+                f"{len(inv['sensitive_paths'])} security-sensitive path(s), e.g. "
+                + ", ".join(s["path"] for s in inv["sensitive_paths"][:4]),
+            )
         if inv["env_templates"]:
             for f, names in inv["env_templates"].items():
                 out.kv(f"env vars ({f})", ", ".join(names) or "none")
@@ -526,6 +539,8 @@ def _verify_baseline(
                     detail += "; pre-existing: " + ", ".join(cmp["pre_existing"][:10])
                 if cmp["fixed"]:
                     detail += "; fixed: " + ", ".join(cmp["fixed"][:10])
+                if cmp["unconfirmed"]:
+                    detail += "; not confirmed fixed: " + ", ".join(cmp["unconfirmed"][:10])
                 ev.check(
                     f"regression-{c['id']}",
                     f"Regression check vs {ref}: {' '.join(c['argv'])}",
@@ -718,7 +733,12 @@ def cmd_compare(args: argparse.Namespace, out: Out) -> int:
     ev.limitations.append("Failures are matched by test name; renamed tests appear as new failures and fixes.")
     if not out.json_mode:
         out.heading(f"compare: {Path(args.baseline).name} -> {Path(args.current).name}")
-        for label, key in (("new failures", "new_failures"), ("pre-existing", "pre_existing"), ("fixed", "fixed")):
+        for label, key in (
+            ("new failures", "new_failures"),
+            ("pre-existing", "pre_existing"),
+            ("fixed", "fixed"),
+            ("not confirmed fixed (skipped or removed?)", "unconfirmed"),
+        ):
             items = cmp[key]
             out.line(f"  {label}: {len(items)}")
             for name in items[:20]:
