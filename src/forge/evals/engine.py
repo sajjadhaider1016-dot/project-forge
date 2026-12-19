@@ -168,6 +168,14 @@ def materialise(scenario: dict[str, Any], evals_dir: Path, workdir: Path) -> tup
     return repo, routes
 
 
+def materialise_git_baseline(repo: Path) -> None:
+    """Initialise git in a materialised fixture and commit its current state as the baseline."""
+    _git(repo, "init", "-q", "-b", "main")
+    _git(repo, "config", "commit.gpgsign", "false")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "--allow-empty", "-m", "demo starting state")
+
+
 def _forge_cmd() -> list[str]:
     return [sys.executable, "-m", "forge"]
 

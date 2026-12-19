@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -104,6 +105,17 @@ def _validate_ref(ref: str) -> str:
 def collect_diff(
     root: Path, base: str | None = None, staged: bool = False, include_untracked: bool = True
 ) -> dict[str, Any]:
+    if shutil.which("git") is None:
+        raise DiffError(
+            "git is not installed or not on PATH; diff and review need git. Install git, or use 'forge scan secrets' which does not."
+        )
+    inside = run_command(["git", "rev-parse", "--is-inside-work-tree"], root, timeout=30)
+    if inside.exit_code != 0 or inside.stdout.strip() != "true":
+        raise DiffError(
+            f"{root} is not inside a git repository; diff and review compare your changes with git history. "
+            "Run them inside a git work tree (or 'git init' and commit a baseline first). "
+            "'forge scan secrets' and 'forge inspect' work without git."
+        )
     args = ["git", "-c", "core.quotepath=false", "diff", "--no-color", "--no-ext-diff", "-U0", "--find-renames"]
     if staged:
         args.append("--cached")

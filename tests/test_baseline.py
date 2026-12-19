@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -123,5 +124,7 @@ def test_demo_list_and_create(cli, tmp_path):
     created = tmp_path / "api-regression"
     assert (created / "tests").is_dir()
     assert not list(created.rglob("__pycache__"))
+    if shutil.which("git"):
+        assert (created / ".git").is_dir()
     assert cli("demo", "create", "B", str(tmp_path)).code == 2  # never overwrites
     assert cli("demo", "create", "Z", str(tmp_path)).code == 2

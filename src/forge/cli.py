@@ -335,7 +335,8 @@ def cmd_verify(args: argparse.Namespace, out: Out) -> int:
                 "discovery",
                 "Discover verification commands",
                 Status.NOT_RUN,
-                f"no {'/'.join(sorted(kinds))} command could be discovered",
+                f"no {'/'.join(sorted(kinds))} command could be discovered; "
+                "name one explicitly with: forge verify --cmd -- PROGRAM ARGS...",
                 kind="discovery",
             )
     blocked_any = False
@@ -710,7 +711,13 @@ def cmd_compare(args: argparse.Namespace, out: Out) -> int:
 
 
 def cmd_demo(args: argparse.Namespace, out: Out) -> int:
-    from forge.evals.engine import ScenarioError, default_evals_dir, load_scenarios, materialise
+    from forge.evals.engine import (
+        ScenarioError,
+        default_evals_dir,
+        load_scenarios,
+        materialise,
+        materialise_git_baseline,
+    )
 
     evals_dir = default_evals_dir()
     scenarios = {s["id"]: s for _, s in load_scenarios(evals_dir) if isinstance(s, dict) and "id" in s}
@@ -740,8 +747,12 @@ def cmd_demo(args: argparse.Namespace, out: Out) -> int:
     dest_parent.mkdir(parents=True, exist_ok=True)
     try:
         repo, _ = materialise(scenario, evals_dir, dest_parent)
+        if not (repo / ".git").exists() and shutil.which("git"):
+            materialise_git_baseline(repo)
     except ScenarioError as exc:
         raise UsageError(str(exc)) from exc
+    if not (repo / ".git").exists():
+        warn("git is not installed: the demo was created without git history, so diff/review will not work")
     if out.json_mode:
         out.emit_json({"id": matches[0], "path": str(repo), "user_request": scenario["user_request"]})
         return ExitCode.OK
@@ -1179,7 +1190,12 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="forge",
         description="Evidence-driven engineering toolkit for AI coding agents.",
-        epilog="Exit codes: 0 ok/PASS, 1 FAIL, 2 usage, 3 ERROR, 4 INCONCLUSIVE/NOT_RUN, 5 blocked by policy.",
+        epilog=(
+            "New here? Try: forge doctor, then forge demo create B, then forge verify api-regression --execute.\n"
+            "Exit codes: 0 ok/PASS, 1 FAIL, 2 usage, 3 ERROR, 4 INCONCLUSIVE/NOT_RUN, 5 blocked by policy.\n"
+            "Docs: https://github.com/sajjadhaider1016-dot/project-forge/blob/main/docs/GETTING-STARTED.md"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     p.add_argument("--version", action="version", version=f"forge {__version__}")
     sub = p.add_subparsers(dest="command", metavar="COMMAND")
