@@ -191,7 +191,7 @@ item 13).
 
 1. No real-agent evaluation, so "the skills help agents" is unproven.
 2. Agent discovery and activation are untested for every agent.
-3. The production-readiness round's changes have not run on Windows or macOS (needs a push to PR 6).
+3. Resolved: PR 6 at `57c4e8f` passed all 26 CI checks on Ubuntu, Windows and macOS.
 4. 0.2.0rc1 is not on PyPI (needs the owner's PyPI two-factor authentication and approval).
 5. The GitHub Action has only run in this repository (self-test workflow plus local tests of its
    shell steps against example projects); SARIF has not been seen in GitHub's code
@@ -202,7 +202,7 @@ item 13).
 
 | Action | Why it needs you |
 |---|---|
-| Approve pushing the production-readiness commits to PR 6, then merge it | Nothing is pushed without your OK |
+| Merge PR 6 (pushed with your OK; 26/26 checks green) | Merging is yours |
 | Turn on PyPI two-factor authentication, then approve publishing 0.2.0rc1 | Your account; publishing is permanent |
 | Run `forgecheck bench run` with Claude Code and Codex (commands in the evaluation report), or approve running them on your PC | Your agent accounts and credits |
 | Set the repository description to "Project Forge: the engineering control system for AI coding agents. Created by Sajjad Haider." | Repository settings |
@@ -215,7 +215,7 @@ item 13).
 
 Everything that can be executed here passes: tests on three Python versions, type checks for three
 platforms, skills, evaluations, the benchmark self-test, seven demos, documentation checks, the
-package build and a clean install. A full release needs blockers 1 to 3 closed: real-agent
-evidence and a green cross-platform CI run of these changes. The stricter production gate is in
+package build and a clean install. Cross-platform CI for these changes is green
+(26/26 on PR 6). A full release still needs blockers 1 and 2 closed: real-agent evidence. The stricter production gate is in
 [PRODUCTION-READINESS-REPORT.md](PRODUCTION-READINESS-REPORT.md): release candidate, external validation pending. Publishing 0.2.0rc1 lets early users
 install it with `pip install --pre forgecheck` while that evidence is gathered.

@@ -20,7 +20,7 @@ resetting every status.
 | 9 | Licence and attribution audit | COMPLETE | Canonical Apache appendix, `NOTICE`, repository-wide search: no AI credited as author ([report §11](FINAL-IMPLEMENTATION-REPORT.md#11-founder-and-copyright-attribution)) |
 | 9a | Security review with regression tests | COMPLETE | [SECURITY-REVIEW.md](SECURITY-REVIEW.md): S1–S8 fixed; bandit 0 high; pip-audit no known vulnerabilities |
 | 9b | Robustness of every command (bad arguments, missing files, spaces and Unicode in paths) | COMPLETE | `tests/test_cli_robustness.py`: 34 tests |
-| 10 | Windows and macOS for the production-readiness round | BLOCKED | PR 6 before this round: 26/26 green on Linux, Windows, macOS; this round needs a push |
+| 10 | Windows and macOS for the production-readiness round | COMPLETE | PR 6 at `57c4e8f`: 26/26 checks green on Ubuntu, Windows and macOS |
 | 11a | GitHub Action steps against example projects | COMPLETE | `tests/test_action_local.py`: 6 tests (READY, NOT_READY, fail-on never, INCONCLUSIVE, rejected input, no `${{ }}` in scripts) |
 | 11 | GitHub Action in another repository's workflow | NOT TESTED | Runs in this repository's self-test and the local step tests only |
 | 12 | SARIF upload rendered in GitHub code scanning | NOT TESTED | Needs a pushed workflow run |
@@ -46,7 +46,7 @@ resetting every status.
 
 | # | Item | Status | Evidence |
 |---|---|---|---|
-| 25 | Push the production-readiness commits to PR 6; green CI; merge | BLOCKED | Owner approval |
+| 25 | Push the production-readiness commits to PR 6; green CI; merge | BLOCKED | Pushed and green (26/26); merge needs the owner |
 | 26 | PyPI two-factor authentication; add the trusted publisher (`forgecheck`, `sajjadhaider1016-dot/project-forge`, `release.yml`, environment `pypi`) | BLOCKED | Owner's PyPI account |
 | 27 | Tag `v0.2.0rc1`; run `release` with `publish=true` | BLOCKED | After 25 and 26 |
 | 28 | GitHub release with notes and `SHA256SUMS` | BLOCKED | After 27 |

@@ -8,15 +8,15 @@ item cannot be fully verified from the build environment and the limitation is s
 
 **RELEASE CANDIDATE — EXTERNAL VALIDATION PENDING.** The implementation is complete and everything
 that can be executed in the build environment passes. It is not yet a production (stable) release,
-because two external gates remain:
+because one external gate remains:
 
-1. **This round's changes have not run on Windows and macOS.** They run in CI as soon as the
-   commits are pushed to pull request #6, which needs the owner's approval. The previous head of
-   the same pull request passed all 26 CI checks on Ubuntu, Windows and macOS.
-2. **No real AI agent has been evaluated.** The harness is complete; running it needs the owner's
+- **No real AI agent has been evaluated.** The harness is complete; running it needs the owner's
    agent accounts and spends credits ([REAL-AGENT-EVALUATION-REPORT.md](REAL-AGENT-EVALUATION-REPORT.md)).
 
-Recommendation: publish **0.2.0rc1** as a release candidate once gate 1 is green. Ship 0.2.0
+Cross-platform validation is done: pull request #6 at commit `57c4e8f` passed all 26 CI checks
+(Ubuntu, Windows and macOS on Python 3.11–3.14, CodeQL, the Action self-test, clean installs).
+
+Recommendation: publish **0.2.0rc1** as a release candidate now. Ship 0.2.0
 stable after at least one real-agent benchmark run with and without the skills.
 
 ## Release gate
@@ -33,9 +33,9 @@ stable after at least one real-agent benchmark run with and without the skills.
 | Security checks | Completed, findings resolved or disclosed | [SECURITY-REVIEW.md](SECURITY-REVIEW.md): 3 high, 1 medium, 3 low fixed with regression tests; bandit 0 high; pip-audit 0 known vulnerabilities; CodeQL green on the previous PR head |
 | Packaging | Verified | `python -m build`; `twine check --strict` PASSED; wheel and sdist contents inspected |
 | Clean installation | Verified | Wheel in fresh Python 3.11 venv; sdist in fresh Python 3.12 venv; `forgecheck doctor`, skills, evals, bench self-test; uninstall removes the commands and the package |
-| Linux | Verified | Local runs above; CI (Ubuntu, Python 3.11–3.14) on the previous PR head |
-| Windows | Qualified | CI on the previous PR head green; this round needs the push. Earlier: 0.1.0 on a real Windows 11 PC |
-| macOS | Qualified | CI on the previous PR head green; this round needs the push |
+| Linux | Verified | Local runs above; CI (Ubuntu, Python 3.11–3.14) on PR #6 at `57c4e8f` |
+| Windows | Verified (CI) | PR #6 at `57c4e8f`: test matrix, clean install and Action self-test green on Windows runners. Earlier: 0.1.0 on a real Windows 11 PC |
+| macOS | Verified (CI) | PR #6 at `57c4e8f`: test matrix, clean install and Action self-test green on macOS runners |
 | GitHub Action | Qualified | The Action's own shell steps run locally against example projects (`tests/test_action_local.py`: passing change READY, broken change NOT_READY and a failed step, `fail-on: never`, missing evidence INCONCLUSIVE, rejected input); the self-test workflow ran it on Ubuntu, Windows and macOS runners; not yet used by any other repository |
 | Real-agent evaluation | Marked unavailable | No runs; exact commands and missing prerequisites in the evaluation report |
 | Documentation | Consistent | Command and link checks pass; outdated reports carry a "historical record" banner; demo outputs regenerate from real runs |
@@ -74,7 +74,7 @@ python -m build && python -m twine check --strict dist/*
 
 | Action | Unblocks |
 |---|---|
-| Approve pushing this round to pull request #6 | Gate 1 (Windows and macOS CI) |
-| Run the benchmark with Claude Code and Codex, or approve running it on your PC | Gate 2 |
+| Merge pull request #6 (26/26 checks green) | This work on `main` |
+| Run the benchmark with Claude Code and Codex, or approve running it on your PC | The remaining gate |
 | Enable two-factor authentication on PyPI, then approve publishing 0.2.0rc1 | The release candidate on PyPI |
 | Update the GitHub repository description (it still says "12 Agent Skills") | Accurate public metadata |
