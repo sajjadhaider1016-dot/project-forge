@@ -2,7 +2,8 @@
 """Check that every `forge` command and flag mentioned in the docs exists in the real CLI.
 
 Usage: python scripts/check_cli_docs.py [ROOT]
-Scans code blocks and inline code in README.md, CONTRIBUTING.md, docs/, examples/, launch/ and skills/ for text such as
+Scans code blocks and inline code in README.md, CONTRIBUTING.md, docs/, examples/, launch/ and skills/,
+plus CI YAML in examples/ and action.yml, for text such as
 `forge verify --execute` and asks the installed CLI (`python -m forge <cmd> --help`) whether the
 subcommand and each `--flag` exist. Lines containing "planned" or "roadmap" are skipped, so
 future ideas can be described. Exit 0 if everything matches, 1 otherwise.
@@ -16,7 +17,7 @@ import sys
 from functools import cache
 from pathlib import Path
 
-GROUPS = {"skills", "eval", "probe", "scan", "tests", "demo"}
+GROUPS = {"skills", "eval", "probe", "scan", "tests", "demo", "bench"}
 MENTION = re.compile(r"(?:^|[$(\s])forge ([a-z][a-z-]*)((?: [^|\n]*)?)")
 INLINE = re.compile(r"`([^`]+)`")
 FLAG = re.compile(r"(?<![\w-])(--[a-z][a-z-]*)")
@@ -34,6 +35,7 @@ def files(root: Path) -> list[Path]:
     out = [root / "README.md", root / "CONTRIBUTING.md"]
     for sub in ("docs", "examples", "launch", "skills"):
         out += sorted((root / sub).rglob("*.md")) if (root / sub).is_dir() else []
+    out += sorted((root / "examples").rglob("*.yml")) + [root / "action.yml"]
     return [p for p in out if p.is_file()]
 
 
@@ -51,7 +53,9 @@ def main() -> int:
                 continue
             # Only code is checked: fenced blocks and `inline code`, never prose.
             # In output blocks (text/console) only "$ forge ..." prompt lines are commands.
-            if in_fence:
+            if path.suffix == ".yml":
+                snippets = [line] if not line.lstrip().startswith("#") else []
+            elif in_fence:
                 snippets = [line] if lang not in ("text", "console", "") or line.startswith("$ ") else []
             else:
                 snippets = INLINE.findall(line)

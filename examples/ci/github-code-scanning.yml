@@ -1,0 +1,38 @@
+# Upload Forge's secret-scan and review findings to GitHub code scanning (SARIF).
+# Needs `security-events: write`; on public repositories code scanning is free.
+name: forge-sarif
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  sarif:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install Forge
+        run: python -m pip install "git+https://github.com/sajjadhaider1016-dot/project-forge@<COMMIT-SHA>"
+      - name: Scan and review
+        run: |
+          mkdir -p evidence
+          forge scan secrets . --evidence-out evidence/secrets.json || true
+          forge review . --base "origin/${GITHUB_BASE_REF:-main}" --evidence-out evidence/review.json || true
+          forge report evidence --format sarif --out forge.sarif
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: forge.sarif
+          category: project-forge

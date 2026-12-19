@@ -1,0 +1,143 @@
+name: Project Forge verify
+description: >-
+  Verify a change with evidence: run the project's discovered checks, scan for secrets, review the
+  diff, and gate on an evidence-based release verdict. Writes a job summary, annotations, JUnit XML,
+  SARIF and the raw evidence.
+author: Sajjad Haider
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  path:
+    description: Project directory to verify.
+    default: "."
+  checks:
+    description: Comma-separated check kinds to run (test, build, lint, typecheck). Empty uses forge.toml or all discovered.
+    default: ""
+  allow-repo-scripts:
+    description: Allow commands defined by repository files (npm scripts, Makefile targets). Only enable for trusted code.
+    default: "false"
+  base:
+    description: Git ref to diff and review against. Defaults to the pull request base, otherwise HEAD~1.
+    default: ""
+  baseline:
+    description: Also run tests on the base ref and report which failures are new ("true"/"false").
+    default: "false"
+  require:
+    description: Comma-separated release requirements. Empty uses forge.toml or the default (test,secrets,review).
+    default: ""
+  block-on:
+    description: Lowest finding severity that blocks (critical, high, medium, low). Empty uses forge.toml or high.
+    default: ""
+  fail-on:
+    description: When to fail the step - "not-ready" (default), "inconclusive" (also fail when evidence is missing) or "never".
+    default: "not-ready"
+  python-version:
+    description: Python used to run Forge itself (isolated from your project's interpreter).
+    default: "3.13"
+
+outputs:
+  verdict:
+    description: READY, NOT_READY or INCONCLUSIVE.
+    value: ${{ steps.report.outputs.verdict }}
+  evidence-dir:
+    description: Directory with evidence JSON, report.md, junit.xml and forge.sarif.
+    value: ${{ steps.setup.outputs.out }}
+
+runs:
+  using: composite
+  steps:
+    - id: py
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+        update-environment: false
+
+    - id: setup
+      shell: bash
+      env:
+        FORGE_PY: ${{ steps.py.outputs.python-path }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        venv="$RUNNER_TEMP/forge-venv"
+        "$FORGE_PY" -m venv "$venv"
+        if [ -x "$venv/bin/python" ]; then bin="$venv/bin"; else bin="$venv/Scripts"; fi
+        "$bin/python" -m pip install --quiet --disable-pip-version-check "$ACTION_PATH"
+        out="$RUNNER_TEMP/forge-evidence"
+        mkdir -p "$out"
+        echo "forge=$bin/forge" >> "$GITHUB_OUTPUT"
+        echo "out=$out" >> "$GITHUB_OUTPUT"
+        "$bin/forge" version
+
+    - id: run
+      shell: bash
+      env:
+        FORGE: ${{ steps.setup.outputs.forge }}
+        OUT: ${{ steps.setup.outputs.out }}
+        IN_PATH: ${{ inputs.path }}
+        IN_CHECKS: ${{ inputs.checks }}
+        IN_REPO_SCRIPTS: ${{ inputs.allow-repo-scripts }}
+        IN_BASE: ${{ inputs.base }}
+        IN_BASELINE: ${{ inputs.baseline }}
+        PR_BASE: ${{ github.event.pull_request.base.sha }}
+      run: |
+        set -uo pipefail
+        verify_args=(verify "$IN_PATH" --execute --evidence-out "$OUT/verify.json")
+        IFS=',' read -ra kinds <<< "$IN_CHECKS"
+        for k in "${kinds[@]}"; do
+          k="$(echo "$k" | tr -d '[:space:]')"
+          case "$k" in
+            test|build|lint|typecheck) verify_args+=(--check "$k") ;;
+            "") ;;
+            *) echo "::error::unknown check kind: $k"; exit 2 ;;
+          esac
+        done
+        [ "$IN_REPO_SCRIPTS" = "true" ] && verify_args+=(--allow-repo-scripts)
+        base="${IN_BASE:-${PR_BASE:-}}"
+        if [ -z "$base" ] && git -C "$IN_PATH" rev-parse --verify -q HEAD~1 >/dev/null; then base="HEAD~1"; fi
+        if [ "$IN_BASELINE" = "true" ] && [ -n "$base" ]; then verify_args+=(--baseline "$base"); fi
+        "$FORGE" inspect "$IN_PATH" --evidence-out "$OUT/inspect.json" > /dev/null || true
+        "$FORGE" "${verify_args[@]}" || true
+        "$FORGE" scan secrets "$IN_PATH" --evidence-out "$OUT/secrets.json" > /dev/null || true
+        if [ -n "$base" ]; then
+          "$FORGE" review "$IN_PATH" --base "$base" --evidence-out "$OUT/review.json" > /dev/null || true
+        else
+          echo "::warning::no base ref to review against; the review requirement will be NOT_RUN"
+        fi
+
+    - id: report
+      shell: bash
+      env:
+        FORGE: ${{ steps.setup.outputs.forge }}
+        OUT: ${{ steps.setup.outputs.out }}
+        IN_PATH: ${{ inputs.path }}
+        IN_REQUIRE: ${{ inputs.require }}
+        IN_BLOCK_ON: ${{ inputs.block-on }}
+        IN_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set -uo pipefail
+        files=("$OUT"/*.json)
+        rel=(--release --project "$IN_PATH")
+        [ -n "$IN_REQUIRE" ] && rel+=(--require "$IN_REQUIRE")
+        case "$IN_BLOCK_ON" in
+          critical|high|medium|low) rel+=(--block-on "$IN_BLOCK_ON") ;;
+          "") ;;
+          *) echo "::error::invalid block-on: $IN_BLOCK_ON"; exit 2 ;;
+        esac
+        "$FORGE" report "${files[@]}" "${rel[@]}" --format md --out "$OUT/report.md"
+        code=$?
+        "$FORGE" report "${files[@]}" "${rel[@]}" --format junit --out "$OUT/junit.xml" || true
+        "$FORGE" report "${files[@]}" --format sarif --out "$OUT/forge.sarif" || true
+        "$FORGE" report "${files[@]}" "${rel[@]}" --format github || true
+        cat "$OUT/report.md" >> "$GITHUB_STEP_SUMMARY"
+        case "$code" in 0) verdict=READY ;; 1) verdict=NOT_READY ;; 4) verdict=INCONCLUSIVE ;; *) verdict=ERROR ;; esac
+        echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+        echo "Forge release verdict: $verdict"
+        case "$IN_FAIL_ON:$verdict" in
+          never:*) exit 0 ;;
+          *:READY) exit 0 ;;
+          not-ready:INCONCLUSIVE) exit 0 ;;
+          *) exit 1 ;;
+        esac
