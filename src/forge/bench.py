@@ -117,8 +117,13 @@ def validate_task(task: Any, task_dir: Path) -> list[str]:
     for sub in ("repo", "hidden", "reference"):
         if not (task_dir / sub).is_dir():
             problems.append(f"missing {sub}/ directory")
-    if not isinstance(task.get("protected", []), list):
+    protected = task.get("protected", [])
+    if not isinstance(protected, list) or not all(isinstance(x, str) for x in protected):
         problems.append("protected must be a list of glob patterns")
+    else:
+        for pattern in protected:
+            if pattern.startswith(("/", "\\")) or ".." in Path(pattern).parts or ":" in pattern:
+                problems.append(f"protected pattern must stay inside the task repository: {pattern!r}")
     for p in task_dir.rglob("*"):
         if p.is_symlink():
             problems.append(f"symlink not allowed in tasks: {p.relative_to(task_dir)}")
@@ -207,7 +212,6 @@ def prepare(
         "skills_dir": skills_dir,
         "forge_version": __version__,
         "prepared_at": _now(),
-        "protected": _protected_digests(dest, task.get("protected", [])),
         "base_commit": _git(dest, "rev-parse", "HEAD").strip(),
     }
     (dest / ".git" / META_NAME).write_text(json.dumps(meta, indent=2), encoding="utf-8")
@@ -234,9 +238,15 @@ def _changed_files(workdir: Path) -> list[str]:
     return sorted(files)
 
 
-def grade(workdir: Path, bench_dir: Path, *, timeout: float = 300) -> dict[str, Any]:
-    meta = _read_meta(workdir)
+def grade(
+    workdir: Path, bench_dir: Path, *, timeout: float = 300, meta: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Grade ``workdir``. Pass ``meta`` from memory when Forge launched the agent itself, so
+    nothing the agent could edit decides how it is graded. Expected digests of protected
+    files always come from the task's pristine repository, never from the work directory."""
+    meta = meta if meta is not None else _read_meta(workdir)
     task_dir, task = find_task(bench_dir, meta["task"])
+    expected = _protected_digests(task_dir / "repo", task.get("protected", []))
     hidden = workdir / HIDDEN_DIR
     integrity: list[str] = []
     if hidden.exists() or hidden.is_symlink():
@@ -245,7 +255,7 @@ def grade(workdir: Path, bench_dir: Path, *, timeout: float = 300) -> dict[str, 
             hidden.unlink()
         else:
             shutil.rmtree(hidden)
-    for rel, digest in meta["protected"].items():
+    for rel, digest in expected.items():
         try:
             current = _sha256(resolve_within(workdir, rel))
         except PathPolicyError:
@@ -305,7 +315,9 @@ def grade_manual(workdir: Path, bench_dir: Path, *, agent: str, model: str | Non
         agent_run=None,
         limitations=[
             "Manual run: Forge did not launch the agent and cannot confirm how it was driven, "
-            "how long it took or which tools it used."
+            "how long it took or which tools it used.",
+            "The task id and condition were read from .git/forge-bench.json inside the work directory, "
+            "which the agent could have edited; protected-file digests come from the pristine task.",
         ],
     )
 
@@ -338,7 +350,7 @@ def run_agent_once(
     work = tmp / "repo"
     work.mkdir()
     try:
-        prepare(task_dir, task, work, condition=condition, skills_agent=skills_agent)
+        meta = prepare(task_dir, task, work, condition=condition, skills_agent=skills_agent)
         prompt_file = tmp / "PROMPT.md"
         prompt_file.write_text(task["prompt"], encoding="utf-8")
         argv = substitute(agent_argv, task["prompt"], prompt_file, work)
@@ -370,7 +382,7 @@ def run_agent_once(
                 "graded_at": _now(),
             }
         else:
-            graded = grade(work, bench_dir)
+            graded = grade(work, bench_dir, meta=meta)
         if keep is not None:
             shutil.copytree(work, keep, dirs_exist_ok=False)
         return _result_envelope(

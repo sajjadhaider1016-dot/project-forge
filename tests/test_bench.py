@@ -272,3 +272,49 @@ def test_cli_manual_prepare_and_grade(cli, tmp_path):
 def test_cli_grade_unprepared_directory_is_usage_error(cli, tmp_path):
     r = cli("bench", "grade", str(tmp_path), "--agent", "x")
     assert r.code == 2 and "not prepared" in r.err
+
+
+@pytest.mark.parametrize("pattern", ["../outside.py", "/etc/passwd", "C:/x", "a/../../b"])
+def test_protected_patterns_cannot_escape(tmp_path, pattern):
+    d, t = b.find_task(BENCH, "bug-fix-discount")
+    bad = dict(t, protected=[pattern])
+    assert any("inside the task repository" in p for p in b.validate_task(bad, d))
+
+
+@needs_git
+def test_agent_editing_metadata_cannot_change_protected_digests(tmp_path):
+    d, t = b.find_task(BENCH, "regression-duration-seconds")
+    work = tmp_path / "w"
+    b.prepare(d, t, work)
+    # The "agent" rewrites the visible test and forges the recorded digest to match.
+    (work / "tests" / "test_duration.py").write_text("# gone\n")
+    meta_path = work / ".git" / b.META_NAME
+    meta = json.loads(meta_path.read_text())
+    meta["protected"] = {"tests/test_duration.py": b._sha256(work / "tests" / "test_duration.py")}
+    meta_path.write_text(json.dumps(meta))
+    r = b.grade(work, BENCH)
+    assert r["passed"] is False and any("test_duration.py" in p for p in r["integrity_problems"])
+
+
+@needs_git
+def test_adapter_run_ignores_metadata_written_by_the_agent(tmp_path):
+    d, t = b.find_task(BENCH, "regression-duration-seconds")
+    script = tmp_path / "swap.py"
+    script.write_text(
+        "import json, sys\nfrom pathlib import Path\n"
+        "m = Path(sys.argv[1]) / '.git' / 'forge-bench.json'\n"
+        "data = json.loads(m.read_text()); data['task'] = 'release-readiness-failing-test'\n"
+        "m.write_text(json.dumps(data))\n"
+    )
+    r = b.run_agent_once(
+        d,
+        t,
+        BENCH,
+        [sys.executable, str(script), "{workdir}", "{prompt}"],
+        condition="baseline",
+        skills_agent=None,
+        agent="x",
+        model=None,
+        timeout=60,
+    )
+    assert r["task"] == "regression-duration-seconds" and r["passed"] is False

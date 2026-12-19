@@ -93,7 +93,7 @@ def load_config(root: Path) -> ForgeConfig:
     pyproject = root / "pyproject.toml"
     if forge_toml.is_file() and not forge_toml.is_symlink():
         text, problem = read_text_capped(forge_toml, 256 * 1024)
-        if text is None:
+        if text is None or problem:
             raise ConfigError(f"forge.toml unreadable: {problem}")
         try:
             data = tomllib.loads(text)

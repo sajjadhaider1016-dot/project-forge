@@ -209,3 +209,21 @@ def test_verify_uses_config_checks(cli, tmp_path):
     data = r.json()
     assert [c["id"].split(":")[0] for c in data["commands"]] == ["build"]
     assert any("checks selected by pyproject.toml" in c["text"] for c in data["claims"])
+
+
+def test_symlinked_config_is_ignored(tmp_path):
+    outside = tmp_path / "outside.toml"
+    outside.write_text('[release]\nrequire = ["test"]\nblock_on = "critical"\n', encoding="utf-8")
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    try:
+        (proj / "forge.toml").symlink_to(outside)
+    except OSError:
+        pytest.skip("symlinks not permitted")
+    assert load_config(proj).source is None
+
+
+def test_oversized_config_is_rejected(tmp_path):
+    (tmp_path / "forge.toml").write_text("# " + "x" * (300 * 1024) + "\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match="unreadable"):
+        load_config(tmp_path)
