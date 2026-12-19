@@ -75,3 +75,31 @@ def test_spans_do_not_overlap():
     spans = list(find_secrets(text))
     for a, b in itertools.pairwise(spans):
         assert a.end <= b.start
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'SEVERITY = {"private-key-block": "critical", "github-token": "critical"}',
+        "secret_findings: list[dict[str, Any]] = []",
+        "class SecretMatch:\n    pattern_id: str\n",
+        '"aws-access-key-id": (re.compile(r"\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b"), "high"),',
+        "- Tokens: signature verified, `alg` pinned.",
+        "detects `password=`-style assignments",
+    ],
+)
+def test_code_and_prose_are_not_secrets(line):
+    assert list(find_secrets(line)) == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "password=Winter2026fixture",
+        'API_KEY = "a8F3kLm29QpZx7Rt"',
+        "db_password: hunter2hunter2",
+        "token=correct-horse-battery-staple-long",
+    ],
+)
+def test_real_looking_assignments_still_found(line):
+    assert [m.pattern_id for m in find_secrets(line)] == ["assignment"]

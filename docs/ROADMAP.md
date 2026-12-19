@@ -23,7 +23,7 @@ Priorities are ordered. Nothing here is implemented yet unless it says so.
 - Optional integration with established scanners (e.g. reading SARIF from tools the user already
   runs) instead of growing Forge's own heuristics.
 - Signed evidence (hash chain) so tampering with evidence files is detectable.
-- A `forge verify --sandbox` mode delegating to an OS sandbox where one is available.
+- A sandboxed verify mode (not implemented) delegating to an OS sandbox where one is available.
 
 ## Not planned
 

@@ -83,7 +83,7 @@ PATTERNS: tuple[SecretPattern, ...] = (
         "Secret-looking key/value assignment",
         _p(
             r"(?i)(?<![A-Za-z0-9])[A-Za-z0-9_.\-]*" + _SECRET_WORDS + r"[A-Za-z0-9_.\-]*"
-            r"[\"']?\s*(?::|=|=>)\s*(?!\s)[\"']?([^\s\"',;}{]{6,})"
+            r"[\"']?[ \t]*(?::|=|=>)[ \t]*(?!\s)[\"']?([^\s\"',;}{]{6,})"
         ),
         1,
     ),
@@ -110,8 +110,15 @@ def _is_placeholder(value: str) -> bool:
     value = value.strip().strip("\"'")
     if _PLACEHOLDER.match(value):
         return True
-    # Function calls / attribute access are code, not literal secrets.
-    return bool(re.match(r"^[A-Za-z_][A-Za-z0-9_.]*\(", value))
+    # Function calls, type subscripts, tuples/lists and inline code are code, not literal secrets.
+    if re.match(r"^[A-Za-z_][A-Za-z0-9_.]*[(\[]", value) or value[:1] in "([`":
+        return True
+    # A single plain lowercase word ("critical", "signature") has far too little entropy to be a
+    # credential worth reporting; real secrets almost always mix case, digits or symbols.
+    if re.fullmatch(r"[a-z]+(?:[-_][a-z]+)*", value) and len(value) < 20:
+        return True
+    # Regular-expression source (alternations of escaped tokens) is code.
+    return "|" in value and "\\" in value
 
 
 def find_secrets(text: str) -> Iterator[SecretMatch]:
