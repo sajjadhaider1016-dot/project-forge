@@ -6,7 +6,56 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
-Planned as 0.2.0; first published as the release candidate 0.2.0rc1.
+Planned as 0.2.0; the first PyPI upload will be the release candidate 0.2.0rc1 (not published yet).
+
+### Security (production-readiness round)
+See [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md).
+- Programs are looked up only on absolute `PATH` entries. On Windows, a repository could
+  previously plant `pytest.exe` and have it run instead of the real tool.
+- Evidence that contradicts itself (a passing check with failed tests, zero tests, or a non-zero
+  exit; a passing record with a failed check) is rejected by `validate`, `report` and `--release`.
+- `taskkill` is called by its full System32 path.
+- `--timeout`, `--max-files` and similar options reject zero, negative and non-finite values.
+- `assert` statements on runtime paths replaced by explicit errors (they vanish under `python -O`).
+- Text from repository files and command output can no longer send escape sequences to the
+  terminal (clear screen, retitle, conceal) or reorder a line with bidirectional overrides; it is
+  shown escaped in terminal output and Markdown/text reports.
+
+### Changed (production-readiness round)
+- `forgecheck` is the documented command everywhere; `forge` and `project-forge` remain aliases.
+- Missing files and folders give exit code 2 with a clear message instead of a traceback or ERROR.
+- Secret scanning no longer reports type annotations and code references; about 140 false
+  positives across 2,344 files of popular packages dropped to 7.
+- Demo recordings also update each demo README's output block.
+- Old 0.1.0 reports are marked as historical; stale `docs/examples/` removed.
+
+### Added (production-readiness round)
+- Evaluation scenario U (tampered evidence); 21 scenarios, 39 checks.
+- `tests/test_cli_robustness.py`, `tests/test_pathsearch.py`, `tests/test_terminal_safety.py`,
+  `tests/test_action_local.py` (runs the GitHub Action's shell steps on example projects) and more
+  redaction cases.
+- The GitHub Action calls the installed `forgecheck` command.
+- Docs: `SECURITY-REVIEW.md`, `PRODUCTION-READINESS-REPORT.md`, `TESTING.md`.
+
+### Fixed (final completion round)
+- `forge verify --baseline` and `forge compare` called a failing test "fixed" when it had only
+  been skipped or deleted. They now report it as "not confirmed fixed" and the regression check is
+  `INCONCLUSIVE`, naming the test. Demo 7 reproduces the case.
+- Six skill helper scripts treated `--help` as a directory path; all nine now print usage and exit 0.
+- `LICENSE`: the appendix carried a stray "Copyright 2025 Anthropic, PBC" line, which had arrived
+  with the Apache template and was never an ownership statement. The appendix is the canonical
+  Apache text again; ownership is stated in the new `NOTICE` file.
+
+### Added (final completion round)
+- `forge inspect` reports package managers (from lockfiles and wrappers), containers and
+  infrastructure (Kubernetes manifests by content, Helm, Terraform, CloudFormation/SAM, Pulumi,
+  Fly.io, Vercel, Netlify, Render, App Engine and others) and security-sensitive paths (CI
+  workflows, Dockerfiles, auth, payment and credential code), each with the file it came from.
+- Demos 6 (discovery) and 7 (a false "all tests pass" claim).
+- Docs: `QUICKSTART.md`, `SKILLS.md`, `REAL-AGENT-EVALUATION-REPORT.md`, `FINAL-PRODUCT-AUDIT.md`;
+  `COMPATIBILITY.md` now separates file-format, export, discovery and behavioural compatibility.
+- `npx skills add sajjadhaider1016-dot/project-forge` tested: installs all 15 skills unchanged.
+- Skill metadata `author` is now "Sajjad Haider".
 
 ### Added (0.2.0 work)
 - `forge bench`: an agent benchmark with 10 tasks (bug fix, feature, regression, test generation,

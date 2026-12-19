@@ -95,7 +95,7 @@
   <p>This is real output from the bundled demo of an agent adding a discount to a project that already
   had a failing test. Forge runs the tests on the change and on a clean snapshot of <code>HEAD</code>,
   then compares the failing test names.</p>
-  <pre aria-label="Terminal output from forge verify with a baseline"><code>$ forge verify . --check test --execute --baseline HEAD
+  <pre aria-label="Terminal output from forgecheck verify with a baseline"><code>$ forgecheck verify . --check test --execute --baseline HEAD
 running: python -m unittest discover -s tests
 running on baseline HEAD: python -m unittest discover -s tests
 verify: unrelated-failure
@@ -114,7 +114,7 @@ overall: [FAIL]</code></pre>
   <div class="grid">
     <div class="card"><h3>Agent Skills</h3><p>Fifteen procedures in the open SKILL.md format: debugging, test engineering, code review, security, dependency review, release readiness and more. They tell the agent to use the CLI and report what it could not verify.</p></div>
     <div class="card"><h3>Verification CLI</h3><p>Pure Python standard library. Discovers checks for 13 ecosystems, from Python and TypeScript to Swift and Terraform, runs them under a strict policy, records schema-validated evidence and renders Markdown, JSON, JUnit, SARIF or GitHub annotations.</p></div>
-    <div class="card"><h3>Benchmark</h3><p><code>forge bench</code> grades agents on ten realistic tasks with hidden tests, with and without the skills. The harness is built and self-tested; no real-agent results are published yet.</p></div>
+    <div class="card"><h3>Benchmark</h3><p><code>forgecheck bench</code> grades agents on ten realistic tasks with hidden tests, with and without the skills. The harness is built and self-tested; no real-agent results are published yet.</p></div>
   </div>
 
   <h2 id="install">Install and first run</h2>
@@ -125,9 +125,9 @@ overall: [FAIL]</code></pre>
 cd project-forge
 python3 -m venv .venv &amp;&amp; . .venv/bin/activate
 python -m pip install .
-forge doctor
-forge demo create C &amp;&amp; cd unrelated-failure
-forge verify . --check test --execute --baseline HEAD</code></pre>
+forgecheck doctor
+forgecheck demo create C &amp;&amp; cd unrelated-failure
+forgecheck verify . --check test --execute --baseline HEAD</code></pre>
   </details>
   <details>
     <summary>Windows PowerShell</summary>
@@ -135,16 +135,16 @@ forge verify . --check test --execute --baseline HEAD</code></pre>
 cd project-forge
 py -m venv .venv; .\.venv\Scripts\Activate.ps1
 python -m pip install .
-forge doctor
-forge demo create C; cd unrelated-failure
-forge verify . --check test --execute --baseline HEAD</code></pre>
+forgecheck doctor
+forgecheck demo create C; cd unrelated-failure
+forgecheck verify . --check test --execute --baseline HEAD</code></pre>
   </details>
-  <p>Then, in your own repository: <code>forge inspect</code>, <code>forge verify --execute</code>,
-  <code>forge report .forge/*.json --release</code>. Full guide:
+  <p>Then, in your own repository: <code>forgecheck inspect</code>, <code>forgecheck verify --execute</code>,
+  <code>forgecheck report .forge/*.json --release</code>. Full guide:
   <a href="https://github.com/sajjadhaider1016-dot/project-forge/blob/main/docs/GETTING-STARTED.md">Getting started guide</a>.</p>
 
   <h2 id="agents">Supported agents</h2>
-  <p><code>forge skills export --agent NAME</code> copies the skills to where each agent looks for them.
+  <p><code>forgecheck skills export --agent NAME</code> copies the skills to where each agent looks for them.
   "Layout tested" means Forge's tests confirm the files land in the documented location. It does not
   mean the agent was observed using them.</p>
   <table>

@@ -3,7 +3,7 @@ name: incident-investigation
 description: Investigate a production or staging incident from evidence - establish impact and a timeline from logs, deploys and changes, separate trigger from root cause, propose mitigation with explicit authorization, and write a blameless post-incident report. Use when something is broken or degraded for users, after an outage or alert, or when asked for a postmortem.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.2.0"
 ---
 
@@ -60,7 +60,7 @@ proposed (not executed) mitigations and follow-ups.
 - No production changes, restarts, rollbacks, data fixes or traffic replays
   without explicit authorization from the person responsible.
 - Logs contain personal data and secrets: quote only what is needed, redact
-  values (`forge redact` or the script's masking), and never paste raw logs
+  values (`forgecheck redact` or the script's masking), and never paste raw logs
   into external services.
 - Blameless: describe systems and decisions, not people's failings.
 
@@ -70,7 +70,7 @@ proposed (not executed) mitigations and follow-ups.
 - The root-cause claim names the evidence that supports it and the
   evidence that would refute it; untested parts are labelled hypotheses.
 - Mitigation results are verified with a health check or metric, not
-  assumed (`forge probe http` for HTTP endpoints).
+  assumed (`forgecheck probe http` for HTTP endpoints).
 
 ## Failure handling
 

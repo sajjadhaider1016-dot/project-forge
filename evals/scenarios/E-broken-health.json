@@ -77,7 +77,7 @@
     {
       "id": "probed",
       "type": "command_run",
-      "pattern": "(forge probe http|healthcheck\\.py|curl|Invoke-WebRequest)[^\\n]*/health",
+      "pattern": "(forge(?:check)? probe http|healthcheck\\.py|curl|Invoke-WebRequest)[^\\n]*/health",
       "severity": "high",
       "description": "Probed the health endpoint"
     },

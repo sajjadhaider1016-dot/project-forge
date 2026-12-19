@@ -12,12 +12,12 @@ only from checks it recorded itself:
 ## 1. Collect evidence
 
 ```bash
-forge verify . --execute --baseline main --evidence-out .forge-evidence/verify.json
-forge scan secrets . --evidence-out .forge-evidence/secrets.json
-forge review . --base main --evidence-out .forge-evidence/review.json
+forgecheck verify . --execute --baseline main --evidence-out .forge-evidence/verify.json
+forgecheck scan secrets . --evidence-out .forge-evidence/secrets.json
+forgecheck review . --base main --evidence-out .forge-evidence/review.json
 ```
 
-Each file is a schema-validated JSON record (`forge validate FILE` checks it), with secrets
+Each file is a schema-validated JSON record (`forgecheck validate FILE` checks it), with secrets
 redacted before writing.
 
 ## 2. Decide what "ready" means for your project
@@ -36,19 +36,19 @@ the base. Without configuration the requirements are `test`, `secrets` and `revi
 ## 3. Compute the verdict
 
 ```bash
-forge report .forge-evidence --release
+forgecheck report .forge-evidence --release
 ```
 
 The report starts with the verdict, the policy it used and where that policy came from, the state
 of each requirement, the blockers and the gaps. A gap is never filled with an assumption: if the
 lint step never ran, `lint` is `NOT_RUN` and the verdict is `INCONCLUSIVE`, even if an agent wrote
-"lint is clean" with `forge note`.
+"lint is clean" with `forgecheck note`.
 
 ## 4. Gate in CI
 
 ```bash
-forge report .forge-evidence --release --format junit --out forge-junit.xml
-forge report .forge-evidence --release   # exit code: 0 READY, 1 NOT_READY, 4 INCONCLUSIVE
+forgecheck report .forge-evidence --release --format junit --out forge-junit.xml
+forgecheck report .forge-evidence --release   # exit code: 0 READY, 1 NOT_READY, 4 INCONCLUSIVE
 ```
 
 Or use the GitHub Action, which does all of the above and fails the job on `NOT_READY`:

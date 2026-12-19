@@ -1,0 +1,147 @@
+{
+  "schema": "forge.evidence",
+  "schema_version": "1.0",
+  "run_id": "6b6f5760d34c40baac42866bf378b5ee",
+  "timestamp": "2026-12-18T22:59:48.966008Z",
+  "project": {
+    "name": "app",
+    "id": "a172cedcae47474b",
+    "id_source": "path-name",
+    "vcs": null
+  },
+  "operation": "verify",
+  "tool": {
+    "name": "forge",
+    "version": "0.1.0",
+    "command": [
+      "verify",
+      "app",
+      "--execute",
+      "--check",
+      "test",
+      "--check",
+      "build",
+      "--evidence-out",
+      "verify.json",
+      "--json"
+    ]
+  },
+  "environment": {
+    "os": "Linux",
+    "os_release": "6.18.44-fc-v3140",
+    "machine": "x86_64",
+    "python": "3.13.18",
+    "ci": false
+  },
+  "inspected_files": [],
+  "actions": [
+    {
+      "kind": "execute",
+      "description": "ran python3 -m unittest discover -s tests"
+    },
+    {
+      "kind": "execute",
+      "description": "ran python3 -m compileall -q src"
+    }
+  ],
+  "commands": [
+    {
+      "id": "test:python3 -m unittest",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "cwd": ".",
+      "source": "tool-convention",
+      "status": "FAIL",
+      "exit_code": 1,
+      "duration_s": 0.064,
+      "policy": "forge-default-v1",
+      "timed_out": false,
+      "interrupted": false,
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_tail": "",
+      "stderr_tail": "E\n======================================================================\nERROR: test_totals (unittest.loader._FailedTest.test_totals)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_totals\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.13/unittest/loader.py\", line 403, in _find_test_path\n    module = self._get_module_from_name(name)\n  File \"/usr/local/lib/python3.13/unittest/loader.py\", line 346, in _get_module_from_name\n    __import__(name)\n    ~~~~~~~~~~^^^^^^\n  File \"/tmp/tmp.kUDdzuNVnb/app/tests/test_totals.py\", line 8, in <module>\n    from invoice.totals import invoice_total, line_total  # noqa: E402\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp.kUDdzuNVnb/app/src/invoice/totals.py\", line 10\n    def invoice_total(lines, tax_rate: Decimal) -> Decimal\n                                                          ^\nSyntaxError: expected ':'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+      "error": null
+    },
+    {
+      "id": "build:python3 -m compileall",
+      "argv": [
+        "python3",
+        "-m",
+        "compileall",
+        "-q",
+        "src"
+      ],
+      "cwd": ".",
+      "source": "tool-convention",
+      "status": "FAIL",
+      "exit_code": 1,
+      "duration_s": 0.032,
+      "policy": "forge-default-v1",
+      "timed_out": false,
+      "interrupted": false,
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_tail": "*** Error compiling 'src/invoice/totals.py'...\n  File \"src/invoice/totals.py\", line 10\n    def invoice_total(lines, tax_rate: Decimal) -> Decimal\n                                                          ^\nSyntaxError: expected ':'\n\n",
+      "stderr_tail": "",
+      "error": null
+    }
+  ],
+  "checks": [
+    {
+      "id": "test:python3 -m unittest",
+      "title": "test: python3 -m unittest discover -s tests",
+      "status": "PASS",
+      "kind": "test",
+      "detail": "exit 1 in 0.064s; 0 passed, 0 failed, 1 errors, 0 skipped",
+      "tests": {
+        "total": 1,
+        "passed": 0,
+        "failed": 0,
+        "errors": 1,
+        "skipped": 0,
+        "status": "FAIL",
+        "source": "unittest-summary",
+        "failures": []
+      }
+    },
+    {
+      "id": "build:python3 -m compileall",
+      "title": "build: python3 -m compileall -q src",
+      "status": "PASS",
+      "kind": "build",
+      "detail": "exit 1 in 0.032s"
+    }
+  ],
+  "tests": {
+    "total": 1,
+    "passed": 0,
+    "failed": 0,
+    "errors": 1,
+    "skipped": 0,
+    "status": "FAIL",
+    "source": "unittest-summary",
+    "failures": []
+  },
+  "findings": [],
+  "claims": [],
+  "warnings": [],
+  "errors": [],
+  "status": "PASS",
+  "limitations": [
+    "Forge records what its own commands observed; it does not verify statements made by an agent.",
+    "Executing tests runs repository code with the user's privileges; forge does not sandbox it.",
+    "A passing command proves only what that command checks."
+  ],
+  "data": {},
+  "redaction": {
+    "applied": true,
+    "count": 0
+  }
+}

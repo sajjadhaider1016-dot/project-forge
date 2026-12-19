@@ -30,7 +30,7 @@ to. Everything here is public so that contributors never need private instructio
 ## Triage
 
 1. New issues are labelled within about a week (best effort; volunteers).
-2. Bugs need a reproduction: command, output, `forge doctor --json`, platform.
+2. Bugs need a reproduction: command, output, `forgecheck doctor --json`, platform.
 3. A good first issue states the files involved, the expected change and how to test it.
 4. Skill proposals follow [SKILL-CONTRIBUTION-GUIDE.md](SKILL-CONTRIBUTION-GUIDE.md).
 

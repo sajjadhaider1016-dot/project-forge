@@ -13,7 +13,6 @@ test runner) can still execute arbitrary code from the repository.
 from __future__ import annotations
 
 import os
-import shutil
 import signal
 import subprocess
 import sys
@@ -22,6 +21,8 @@ import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from forge.pathsearch import which as safe_which
 
 DEFAULT_TIMEOUT_S = 600.0
 DEFAULT_MAX_OUTPUT = 256 * 1024
@@ -304,7 +305,7 @@ def check_policy(argv: Sequence[str], policy: ExecutionPolicy = DEFAULT_POLICY) 
     if prog == "docker" and first == "compose" and second in _INFRA_SUBCOMMANDS["docker-compose"]:
         return f"'docker compose {second}' is blocked"
     if prog in _NETWORK_TOOLS and not policy.allow_network_tools:
-        return f"network tool '{prog}' is blocked; use 'forge probe' for endpoint checks"
+        return f"network tool '{prog}' is blocked; use 'forgecheck probe' for endpoint checks"
     if prog in {"npm", "pnpm", "yarn"} and any(a in {"deploy", "release"} for a in args[:2]):
         return f"'{prog} {' '.join(args[:2])}' looks like a release/deploy and is blocked"
     return None
@@ -362,8 +363,10 @@ def _kill_tree(proc: subprocess.Popen[bytes]) -> None:
         return
     try:
         if sys.platform == "win32":
+            # Full path: a taskkill.exe earlier on PATH (for example in the repository) must not run.
+            taskkill = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "taskkill.exe"
             subprocess.run(
-                ["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True, timeout=15, check=False
+                [str(taskkill), "/F", "/T", "/PID", str(proc.pid)], capture_output=True, timeout=15, check=False
             )
         else:
             os.killpg(proc.pid, signal.SIGKILL)
@@ -395,7 +398,13 @@ def run_command(
     if not argv:
         result.error = "empty command"
         return result
-    program = shutil.which(argv[0]) if not os.path.isabs(argv[0]) else argv[0]
+    if os.path.isabs(argv[0]):
+        program: str | None = argv[0]
+    elif os.sep in argv[0] or (os.altsep and os.altsep in argv[0]):
+        local = Path(cwd) / argv[0]  # an explicit relative path means the command's directory
+        program = str(local) if local.is_file() else None
+    else:
+        program = safe_which(argv[0])
     if program is None:
         result.error = f"program not found on PATH: {argv[0]}"
         return result

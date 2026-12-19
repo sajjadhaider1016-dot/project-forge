@@ -2,9 +2,9 @@
 name: deployment-engineering
 description: Prepares and verifies deployments without performing them unasked - checks build artifacts, runtime configuration (environment variable names only), container setup, health endpoints, DNS, TLS, HTTP status and logs, and runs post-deployment verification. Use when preparing a release for deployment, when a deployed service is unhealthy, or when asked to confirm a deployment worked.
 license: Apache-2.0
-compatibility: Network probes (forge probe / scripts/healthcheck.py) need access to the target; everything else is local.
+compatibility: Network probes (forgecheck probe / scripts/healthcheck.py) need access to the target; everything else is local.
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 
@@ -31,7 +31,7 @@ infrastructure unless the user explicitly authorises that specific action.
    variables from code (`os.environ`, `process.env`, config loaders) and env
    templates. Compare with what the target documents as set. Never read or
    print values. See [references/config-and-env.md](references/config-and-env.md).
-3. **Build artifact check**: build locally if the user wants (`forge verify
+3. **Build artifact check**: build locally if the user wants (`forgecheck verify
    --execute --check build`), confirm the artifact/image tag matches the
    intended commit.
 4. **Container review** (if present): non-root user, pinned base image,
@@ -41,9 +41,9 @@ infrastructure unless the user explicitly authorises that specific action.
    Hand the actual deploy command to the user unless they explicitly
    authorised you to run it.
 6. **Post-deploy verification** against user-named targets:
-   - `forge probe dns <host>`
-   - `forge probe tls <host>`
-   - `forge probe http https://<host>/health --expect-status 200 --contains <marker> --evidence-out .forge-evidence/health.json`
+   - `forgecheck probe dns <host>`
+   - `forgecheck probe tls <host>`
+   - `forgecheck probe http https://<host>/health --expect-status 200 --contains <marker> --evidence-out .forge-evidence/health.json`
    - Add `--expect-header Strict-Transport-Security` (or other required
      headers) and `--expect-final-url <url>` when redirects matter.
    - `python scripts/healthcheck.py <url> --retries 5` when Forge is absent.

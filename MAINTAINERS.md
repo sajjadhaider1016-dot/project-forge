@@ -2,7 +2,7 @@
 
 | Role | Person | GitHub |
 |---|---|---|
-| Founder, creator and lead maintainer | Sajjad Haider | [@sajjadhaider1016-dot](https://github.com/sajjadhaider1016-dot) |
+| Founder, creator, developer and lead maintainer | Sajjad Haider | [@sajjadhaider1016-dot](https://github.com/sajjadhaider1016-dot) |
 
 ## How decisions are made
 

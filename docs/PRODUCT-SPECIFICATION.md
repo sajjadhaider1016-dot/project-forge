@@ -80,25 +80,25 @@ on stderr) and `--no-color`. Commands that produce evidence accept
 
 | Command | Inputs | Output | Side effects |
 |---|---|---|---|
-| `forge version` | – | version, schema versions | none |
-| `forge doctor` | – | environment checks (python, git, toolchains, writable temp) | none |
-| `forge inspect [PATH]` | repo path | metadata, languages, frameworks (with evidence), manifests, git state, discovered commands, instruction files | reads files; runs `git` read-only subcommands |
-| `forge verify [PATH] [--check KIND]... [--execute] [--allow-repo-scripts] [--timeout S]` | repo path | plan or executed checks with states | **without `--execute`: none (plan, exit 4)**. With `--execute`: runs discovered commands under policy |
-| `forge verify --cmd -- ARGV...` | explicit argv | one executed check | runs the user-supplied argv (still subject to the deny policy) |
-| `forge diff [PATH] [--base REF] [--staged]` | git repo | per-file change summary | `git diff` read-only |
-| `forge review [PATH] [--base REF]` | git repo | heuristic findings with severity, file:line, evidence, remediation | read-only |
-| `forge scan secrets [PATH]` | path | findings (values redacted) | read-only |
-| `forge redact [FILE\|-]` | text | redacted text | none |
-| `forge tests collect FILE...` | JUnit XML / TAP / pytest or jest summary text | normalized test results | none |
-| `forge probe http URL [--expect-status N] [--contains TEXT]` | URL | status, timing, TLS info, verdict | one HTTP(S) request |
-| `forge probe dns HOST` / `forge probe tls HOST[:PORT]` | host | resolution / certificate facts | DNS lookup / TLS handshake |
-| `forge validate FILE\|DIR [--kind evidence\|scenario\|skill]` | file | schema problems | none |
-| `forge note EVIDENCE --basis B --text T` | evidence file | appends an agent claim with explicit basis | writes the given evidence file |
-| `forge report EVIDENCE... [--format md\|json\|text] [--release] [--out FILE]` | evidence files | combined report; with `--release` a READY / NOT_READY / INCONCLUSIVE verdict | writes `--out` only if given |
-| `forge skills list [--dir D]` | skills dir | name, description, files | none |
-| `forge skills validate [--dir D] [--strict]` | skills dir | problems per skill incl. security lint | none |
-| `forge skills export --agent A [--dest D \| --scope user] [--dry-run] [--force]` | agent id | files written | writes into the agent's documented skills directory; refuses to overwrite modified files without `--force` |
-| `forge eval list\|validate\|run\|grade` | scenarios dir / transcript | scenario validation, deterministic checks, transcript grades | `run` copies fixtures into a temp dir only |
+| `forgecheck version` | – | version, schema versions | none |
+| `forgecheck doctor` | – | environment checks (python, git, toolchains, writable temp) | none |
+| `forgecheck inspect [PATH]` | repo path | metadata, languages, frameworks (with evidence), manifests, git state, discovered commands, instruction files | reads files; runs `git` read-only subcommands |
+| `forgecheck verify [PATH] [--check KIND]... [--execute] [--allow-repo-scripts] [--timeout S]` | repo path | plan or executed checks with states | **without `--execute`: none (plan, exit 4)**. With `--execute`: runs discovered commands under policy |
+| `forgecheck verify --cmd -- ARGV...` | explicit argv | one executed check | runs the user-supplied argv (still subject to the deny policy) |
+| `forgecheck diff [PATH] [--base REF] [--staged]` | git repo | per-file change summary | `git diff` read-only |
+| `forgecheck review [PATH] [--base REF]` | git repo | heuristic findings with severity, file:line, evidence, remediation | read-only |
+| `forgecheck scan secrets [PATH]` | path | findings (values redacted) | read-only |
+| `forgecheck redact [FILE\|-]` | text | redacted text | none |
+| `forgecheck tests collect FILE...` | JUnit XML / TAP / pytest or jest summary text | normalized test results | none |
+| `forgecheck probe http URL [--expect-status N] [--contains TEXT]` | URL | status, timing, TLS info, verdict | one HTTP(S) request |
+| `forgecheck probe dns HOST` / `forgecheck probe tls HOST[:PORT]` | host | resolution / certificate facts | DNS lookup / TLS handshake |
+| `forgecheck validate FILE\|DIR [--kind evidence\|scenario\|skill]` | file | schema problems | none |
+| `forgecheck note EVIDENCE --basis B --text T` | evidence file | appends an agent claim with explicit basis | writes the given evidence file |
+| `forgecheck report EVIDENCE... [--format md\|json\|text] [--release] [--out FILE]` | evidence files | combined report; with `--release` a READY / NOT_READY / INCONCLUSIVE verdict | writes `--out` only if given |
+| `forgecheck skills list [--dir D]` | skills dir | name, description, files | none |
+| `forgecheck skills validate [--dir D] [--strict]` | skills dir | problems per skill incl. security lint | none |
+| `forgecheck skills export --agent A [--dest D \| --scope user] [--dry-run] [--force]` | agent id | files written | writes into the agent's documented skills directory; refuses to overwrite modified files without `--force` |
+| `forgecheck eval list\|validate\|run\|grade` | scenarios dir / transcript | scenario validation, deterministic checks, transcript grades | `run` copies fixtures into a temp dir only |
 
 ## 7. Out of scope (0.1)
 

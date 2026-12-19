@@ -23,7 +23,7 @@ Every evidence record separates:
 
 - **Checks**: what Forge executed or inspected, with argv, exit code, duration and output tail.
 - **Findings**: issues Forge detected, with file, line and evidence.
-- **Claims** (`forge note`): what an agent or user stated, with a basis (`observed`, `assumption`,
+- **Claims** (`forgecheck note`): what an agent or user stated, with a basis (`observed`, `assumption`,
   `hypothesis`, `user-provided`, …). Reports print them under *"not verified by Forge"* whatever
   basis is given.
 
@@ -34,7 +34,7 @@ to see tests run. Zero tests, all skipped, or an unrecognised summary is `INCONC
 
 ## 4. Regressions
 
-`forge verify --baseline REF` runs the same test command on a snapshot of `REF` and compares the
+`forgecheck verify --baseline REF` runs the same test command on a snapshot of `REF` and compares the
 sets of failing test names:
 
 - new failures (fail now, passed or absent at the baseline) → regression check `FAIL`;
@@ -43,7 +43,7 @@ sets of failing test names:
 
 ## 5. Release verdict
 
-`forge report --release` computes:
+`forgecheck report --release` computes:
 
 - `NOT_READY` if any required check is `FAIL`/`ERROR`, any critical/high finding exists, or Forge
   recorded errors;

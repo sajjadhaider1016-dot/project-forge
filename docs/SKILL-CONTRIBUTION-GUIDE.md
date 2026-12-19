@@ -12,9 +12,9 @@ than a large set of untested ones. How to write the skill itself is in
 | 1 | **Problem definition** | A [skill proposal](https://github.com/sajjadhaider1016-dot/project-forge/issues/new?template=skill_proposal.yml) describing what agents get wrong | The problem is real, recurring and not covered by an existing skill |
 | 2 | **Evidence of usefulness** | Examples: transcripts, incidents, review comments | Evidence is concrete; not hypothetical |
 | 3 | **Implementation** | `skills/<name>/` from the [template](../templates/skill/) | Procedure is specific; progressive disclosure; no copied text |
-| 4 | **Validation** | `forge skills validate --strict` output | Passes, no warnings left unexplained |
+| 4 | **Validation** | `forgecheck skills validate --strict` output | Passes, no warnings left unexplained |
 | 5 | **Security review** | A note on what the skill lets an agent do | No instruction to run destructive, publishing or network actions without authorisation; no injection patterns; scripts are stdlib-only and safe |
-| 6 | **Evaluation** | A fixture + scenario with deterministic checks and a rubric; ideally one recorded real-agent transcript | `forge eval run --scenario <id>` passes; rubric catches a known-bad transcript |
+| 6 | **Evaluation** | A fixture + scenario with deterministic checks and a rubric; ideally one recorded real-agent transcript | `forgecheck eval run --scenario <id>` passes; rubric catches a known-bad transcript |
 | 7 | **Documentation** | README skills table row, CHANGELOG entry, references | Commands in docs exist (`python scripts/check_cli_docs.py`) |
 | 8 | **Merge** | — | Two maintainer approvals for a new skill, one for changes to existing skills |
 

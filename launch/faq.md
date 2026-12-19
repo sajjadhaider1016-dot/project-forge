@@ -18,7 +18,7 @@ commands, which can do anything your tests do. Forge refuses push, publish, depl
 commands, but it is not a sandbox.
 
 **Does it send my code anywhere?**
-No. There is no telemetry and no network access except `forge probe` against a host you name.
+No. There is no telemetry and no network access except `forgecheck probe` against a host you name.
 
 **How is this different from superpowers / addyosmani/agent-skills / OpenSelfHosting/skills?**
 Those are good skill collections and some share the evidence-first idea. Forge's focus is the

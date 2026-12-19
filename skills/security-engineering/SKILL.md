@@ -4,7 +4,7 @@ description: Defensive security review of a codebase and its configuration - sec
 license: Apache-2.0
 compatibility: Local static review. Any dynamic testing requires explicit authorization for the named target.
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 
@@ -27,7 +27,7 @@ not a complete audit.
 1. **Map the attack surface** from discovery: entry points (HTTP routes, CLI,
    message consumers, file parsers), trust boundaries, data stores, external
    calls, auth mechanism.
-2. **Scan for secrets**: `forge scan secrets --evidence-out .forge-evidence/secrets.json`
+2. **Scan for secrets**: `forgecheck scan secrets --evidence-out .forge-evidence/secrets.json`
    (or `python scripts/secret_scan.py .`). Check `.gitignore` covers env and
    key files. Confirm each hit manually; never print the value.
 3. **Authentication and authorisation**: every state-changing or data-reading

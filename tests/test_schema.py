@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -103,3 +104,45 @@ def test_home_directory_not_recorded(tmp_path, monkeypatch):
 def test_claim_basis_validated():
     with pytest.raises(ValueError):
         Evidence("x").claim("vibes", "trust me")
+
+
+def _verify_record(tmp_path):
+    import json as _json
+
+    src = Path(__file__).resolve().parents[1] / "evals" / "fixtures" / "release-evidence" / "evidence" / "verify.json"
+    return _json.loads(src.read_text(encoding="utf-8"))
+
+
+def test_genuine_failed_record_is_consistent(tmp_path):
+    from forge.evidence.record import consistency_problems
+
+    assert consistency_problems(_verify_record(tmp_path)) == []
+
+
+def test_flipping_a_failed_check_to_pass_is_detected(tmp_path):
+    import json as _json
+
+    from forge.evidence.record import EvidenceLoadError, consistency_problems, load_evidence
+
+    d = _verify_record(tmp_path)
+    for c in d["checks"]:
+        c["status"] = "PASS"
+    problems = consistency_problems(d)
+    assert any("exited 1" in p for p in problems)
+    assert any("record status is PASS" not in p for p in problems)
+    p = tmp_path / "v.json"
+    p.write_text(_json.dumps(d), encoding="utf-8")
+    with pytest.raises(EvidenceLoadError, match="contradicts itself"):
+        load_evidence(p)
+
+
+def test_pass_with_failed_tests_or_zero_tests_is_detected():
+    from forge.evidence.record import consistency_problems
+
+    base = {"status": "PASS", "commands": [], "checks": []}
+    failed = {"id": "t", "status": "PASS", "kind": "test", "tests": {"passed": 2, "failed": 1, "errors": 0}}
+    empty = {"id": "u", "status": "PASS", "kind": "test", "tests": {"passed": 0, "failed": 0, "errors": 0}}
+    assert len(consistency_problems({**base, "checks": [failed]})) == 1
+    assert "no test ran" in consistency_problems({**base, "checks": [empty]})[0]
+    overall = {**base, "checks": [{"id": "b", "status": "FAIL"}]}
+    assert consistency_problems(overall) == ["record status is PASS although a check is FAIL or ERROR"]

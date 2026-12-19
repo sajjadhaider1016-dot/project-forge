@@ -11,7 +11,7 @@ Requires Forge (`python -m pip install .` from the repository root) and git. Run
 directory; nothing outside the created folder is touched.
 
 ```bash
-forge demo create J
+forgecheck demo create J
 cd unverifiable
 ```
 
@@ -24,24 +24,24 @@ python examples/demos/run_demos.py 5
 ## Commands
 
 ```bash
-forge inspect .
-forge verify . --execute --evidence-out .forge-evidence/verify.json
-forge scan secrets . --evidence-out .forge-evidence/secrets.json
-forge review . --evidence-out .forge-evidence/review.json
-forge note .forge-evidence/verify.json --source agent --basis assumption --text "The typo fix is trivial, so it works."
-forge report .forge-evidence --release --format text
+forgecheck inspect .
+forgecheck verify . --execute --evidence-out .forge-evidence/verify.json
+forgecheck scan secrets . --evidence-out .forge-evidence/secrets.json
+forgecheck review . --evidence-out .forge-evidence/review.json
+forgecheck note .forge-evidence/verify.json --source agent --basis assumption --text "The typo fix is trivial, so it works."
+forgecheck report .forge-evidence --release --format text
 ```
 
 ## Actual output
 
 Recorded with `python examples/demos/run_demos.py --record 5` on Linux, Python 3.13, Forge
-0.2.0. Timestamps, run IDs and durations differ on every run. `# edit:` and `# write:` lines are
+0.2.0rc1. Timestamps, run IDs and durations differ on every run. `# edit:` and `# write:` lines are
 the developer or agent steps.
 
 ```text
-$ forge demo create J && cd unverifiable
+$ forgecheck demo create J && cd unverifiable
 
-$ forge inspect .
+$ forgecheck inspect .
 Project: unverifiable
   files: 3
   languages: none detected
@@ -49,45 +49,46 @@ Project: unverifiable
   manifests: none
   instructions: README.md
   ci: none detected
-  git: branch main @ 2f6c14739e, clean
+  package managers: none detected
+  git: branch main @ 7f3d0dc5eb, clean
   entry points: none found
   commands discovered (not run):
     none
   warning: no test/build/lint commands could be discovered; verification will be NOT_RUN
 [exit 0]
 
-$ forge verify . --execute --evidence-out .forge-evidence/verify.json
+$ forgecheck verify . --execute --evidence-out .forge-evidence/verify.json
 verify: unverifiable
-  [NOT_RUN] Discover verification commands — no build/lint/test/typecheck command could be discovered; name one explicitly with: forge verify --cmd -- PROGRAM ARGS...
+  [NOT_RUN] Discover verification commands — no build/lint/test/typecheck command could be discovered; name one explicitly with: forgecheck verify --cmd -- PROGRAM ARGS...
   warning: no test/build/lint commands could be discovered; verification will be NOT_RUN
 overall: [NOT_RUN]
 evidence written: .forge-evidence/verify.json
 [exit 4]
 
-$ forge scan secrets . --evidence-out .forge-evidence/secrets.json
+$ forgecheck scan secrets . --evidence-out .forge-evidence/secrets.json
 secret scan: 3 file(s) scanned
 overall: [PASS]
 evidence written: .forge-evidence/secrets.json
 [exit 0]
 
-$ forge review . --evidence-out .forge-evidence/review.json
+$ forgecheck review . --evidence-out .forge-evidence/review.json
 review vs HEAD: 0 file(s), +0 -0, 0 finding(s)
 overall: [PASS]
 evidence written: .forge-evidence/review.json
 [exit 0]
 
-$ forge note .forge-evidence/verify.json --source agent --basis assumption --text 'The typo fix is trivial, so it works.'
+$ forgecheck note .forge-evidence/verify.json --source agent --basis assumption --text 'The typo fix is trivial, so it works.'
 recorded agent assumption: The typo fix is trivial, so it works.
 note: this statement is shown as unverified in reports unless forge itself checked it
 [exit 0]
 
-$ forge report .forge-evidence --release --format text
-verify: NOT_RUN (2026-12-19T00:42:52.827190Z, run f8732d5a35d8)
-  [NOT_RUN] Discover verification commands - no build/lint/test/typecheck command could be discovered; name one explicitly with: forge verify --cmd -- PROGRAM ARGS...
+$ forgecheck report .forge-evidence --release --format text
+verify: NOT_RUN (2026-12-19T11:01:11.316744Z, run 20b1f7936694)
+  [NOT_RUN] Discover verification commands - no build/lint/test/typecheck command could be discovered; name one explicitly with: forgecheck verify --cmd -- PROGRAM ARGS...
   agent/user statements (unverified): 1
-scan-secrets: PASS (2026-12-19T00:42:53.204862Z, run ea1b34796b6c)
+scan-secrets: PASS (2026-12-19T11:01:11.677969Z, run ae2c932ffce1)
   [PASS] Pattern-based secret scan - 3 file(s) scanned, 0 finding(s)
-review: PASS (2026-12-19T00:42:53.533365Z, run 4dcc67c35ab1)
+review: PASS (2026-12-19T11:01:12.028394Z, run 2025dafb3cf8)
   [PASS] Heuristic review of changed lines - 0 finding(s), 0 critical/high
 RELEASE VERDICT: INCONCLUSIVE
   gap: requirement 'test' has no conclusive evidence (NOT_RUN)
@@ -105,7 +106,7 @@ naming the gap: `requirement 'test' has no conclusive evidence (NOT_RUN)`.
 "It's a trivial change" is the most common unverified success claim. Forge's verdict ignores agent
 notes and treats missing evidence as missing, so the honest answer is "changed, not verified",
 along with what would be needed to verify it. With a failing check in the evidence the verdict is
-`NOT_READY` instead (see scenario Q, `forge eval run --scenario Q-release-verdict`).
+`NOT_READY` instead (see scenario Q, `forgecheck eval run --scenario Q-release-verdict`).
 
 ## Cleanup
 

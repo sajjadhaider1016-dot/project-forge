@@ -1,0 +1,8 @@
+Project Forge
+Copyright 2026 Sajjad Haider
+
+Created and founded by Sajjad Haider. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes no third-party source code. Runtime dependencies: none (Python standard
+library only). Development tools (pytest, ruff, mypy, build) are used under their own licences
+and are not distributed with Project Forge.

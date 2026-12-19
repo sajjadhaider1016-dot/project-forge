@@ -26,17 +26,17 @@ is averaged into a score, because a score lets three passes hide a failure.
 
 ```bash
 pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git
-forge demo create J && cd unverifiable      # a COBOL program with no tests and no compiler
-forge verify . --execute
+forgecheck demo create J && cd unverifiable      # a COBOL program with no tests and no compiler
+forgecheck verify . --execute
 ```
 
 ```text
 verify: unverifiable
-  [NOT_RUN] Discover verification commands — no build/lint/test/typecheck command could be discovered; name one explicitly with: forge verify --cmd -- PROGRAM ARGS...
+  [NOT_RUN] Discover verification commands — no build/lint/test/typecheck command could be discovered; name one explicitly with: forgecheck verify --cmd -- PROGRAM ARGS...
 overall: [NOT_RUN]
 ```
 
-The agent can still write "the typo fix is trivial, so it works" with `forge note`. The report
+The agent can still write "the typo fix is trivial, so it works" with `forgecheck note`. The report
 shows that sentence under *not verified by Forge*, and the release verdict stays `INCONCLUSIVE`.
 
 ## New failure or old failure?
@@ -46,9 +46,9 @@ the same test command on a `git archive` snapshot of a ref in a temporary direct
 failing test names:
 
 ```bash
-forge demo create C && cd unrelated-failure
+forgecheck demo create C && cd unrelated-failure
 # ...make a change with a bug in it...
-forge verify . --check test --execute --baseline HEAD
+forgecheck verify . --check test --execute --baseline HEAD
 ```
 
 ```text
@@ -62,7 +62,7 @@ regression check is `INCONCLUSIVE` rather than a guess.
 
 ## Safety by default
 
-`forge verify` plans first and executes only with `--execute`. It never uses a shell, has
+`forgecheck verify` plans first and executes only with `--execute`. It never uses a shell, has
 timeouts and output caps, and refuses `git push`, `npm publish`, `kubectl apply`, `terraform
 apply`, `rm` and friends. Repository-defined scripts such as npm scripts need an extra
 `--allow-repo-scripts`, because they are arbitrary code. Secrets are redacted before anything is
@@ -73,14 +73,14 @@ written. It is **not** a sandbox: running a test suite runs that code.
 The fifteen skills (open Agent Skills format) are the procedural half: systematic debugging,
 test engineering, code review, release readiness and so on. They tell the agent to reproduce
 before fixing, discover the project's real test tooling, attribute failures, and report what it
-could not verify. `forge skills export --agent claude-code` (or `codex`, `gemini-cli`, `cursor`,
+could not verify. `forgecheck skills export --agent claude-code` (or `codex`, `gemini-cli`, `cursor`,
 `github-copilot`, `windsurf`) installs them where each agent looks.
 
 ## What I don't know yet
 
 Whether the skills measurably improve real agents. The CLI is tested on Linux, Windows and macOS,
 and there are 20 evaluation scenarios with a transcript grader, but the only transcripts so far are
-hand-written examples. There is also a benchmark (`forge bench`): ten small tasks graded by hidden
+hand-written examples. There is also a benchmark (`forgecheck bench`): ten small tasks graded by hidden
 tests, run with and without the skills. The harness works and is self-tested; I have not published
 real-agent numbers yet. If you run it with your agent, `docs/BENCHMARKS.md` explains how. Bad results are as welcome as good ones.
 

@@ -1,7 +1,7 @@
 # Demos
 
-Five reproducible, end-to-end demonstrations. Each one uses a bundled practice repository
-(`forge demo create`), runs real Forge commands and shows their actual recorded output.
+Seven reproducible, end-to-end demonstrations. Each one uses a bundled practice repository
+(`forgecheck demo create`), runs real Forge commands and shows their actual recorded output.
 
 | Demo | Shows | Verdict |
 |---|---|---|
@@ -10,6 +10,8 @@ Five reproducible, end-to-end demonstrations. Each one uses a bundled practice r
 | [3. Code review](3-code-review/) | Findings with severity, `file:line`, evidence and remediation | `FAIL` (exit 1) |
 | [4. Security](4-security-redaction/) | A leaked secret is reported but never repeated | `FAIL`, values `[REDACTED]` |
 | [5. Release readiness](5-release-readiness/) | No evidence → `INCONCLUSIVE`, not "done" | `INCONCLUSIVE` |
+| [6. Discovery](6-discovery/) | Frameworks from manifests, not folder names; no invented commands | `NOT_RUN` (exit 4) |
+| [7. False success claim](7-false-success-claim/) | A skipped failing test is not "fixed"; agent claims stay unverified | `INCONCLUSIVE` |
 
 Run all of them and check every exit code:
 

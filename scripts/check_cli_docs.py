@@ -4,7 +4,7 @@
 Usage: python scripts/check_cli_docs.py [ROOT]
 Scans code blocks and inline code in README.md, CONTRIBUTING.md, docs/, examples/, launch/ and skills/,
 plus CI YAML in examples/ and action.yml, for text such as
-`forge verify --execute` and asks the installed CLI (`python -m forge <cmd> --help`) whether the
+`forgecheck verify --execute` and asks the installed CLI (`python -m forge <cmd> --help`) whether the
 subcommand and each `--flag` exist. Lines containing "planned" or "roadmap" are skipped, so
 future ideas can be described. Exit 0 if everything matches, 1 otherwise.
 """
@@ -18,7 +18,7 @@ from functools import cache
 from pathlib import Path
 
 GROUPS = {"skills", "eval", "probe", "scan", "tests", "demo", "bench"}
-MENTION = re.compile(r"(?:^|[$(\s])forge ([a-z][a-z-]*)((?: [^|\n]*)?)")
+MENTION = re.compile(r"(?:^|[$(\s])forge(?:check)? ([a-z][a-z-]*)((?: [^|\n]*)?)")
 INLINE = re.compile(r"`([^`]+)`")
 FLAG = re.compile(r"(?<![\w-])(--[a-z][a-z-]*)")
 
@@ -35,7 +35,7 @@ def files(root: Path) -> list[Path]:
     out = [root / "README.md", root / "CONTRIBUTING.md"]
     for sub in ("docs", "examples", "launch", "skills"):
         out += sorted((root / sub).rglob("*.md")) if (root / sub).is_dir() else []
-    out += sorted((root / "examples").rglob("*.yml")) + [root / "action.yml"]
+    out += [*sorted((root / "examples").rglob("*.yml")), root / "action.yml"]
     return [p for p in out if p.is_file()]
 
 
@@ -71,7 +71,8 @@ def main() -> int:
                     if help_text((name,)) is None:
                         problems.append(f"{where}: unknown command 'forge {name}'")
                     continue
-                scope = rest.split("--cmd")[0]
+                # Options after --cmd, --agent-cmd or a bare -- belong to another program.
+                scope = re.split(r"\s--(?:agent-)?cmd\b|\s--(?:\s|$)", " " + rest)[0]
                 for flag in FLAG.findall(scope):
                     if flag not in text:
                         problems.append(f"{where}: 'forge {' '.join(cmd)}' has no option {flag}")

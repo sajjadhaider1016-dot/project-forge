@@ -3,7 +3,7 @@ name: systematic-debugging
 description: Evidence-driven debugging procedure - reproduce, capture the exact error, establish a baseline, trace the failure path, test competing hypotheses, fix the root cause minimally, add a regression test and verify. Use when a build, test, command or runtime behaviour fails or misbehaves, including CI failures and intermittent (flaky) errors, before changing any code.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 
@@ -45,7 +45,7 @@ changes before the cause is supported by evidence.
 9. **Add a regression test** that fails before the fix and passes after
    (run it both ways and record both results).
 10. **Verify**: rerun the original reproduction and the related test suite
-    (`forge verify --execute --check test`). Compare with the baseline.
+    (`forgecheck verify --execute --check test`). Compare with the baseline.
 11. **Report** root cause, evidence, fix, verification, and remaining
     uncertainty (e.g. "could not reproduce on Windows").
 
@@ -63,7 +63,7 @@ the fix, the regression test, and evidence files when Forge is used.
   failure disappear.
 - Do not attach debuggers to or restart production services without
   explicit authorisation.
-- Error logs can contain secrets: redact before quoting (`forge redact`).
+- Error logs can contain secrets: redact before quoting (`forgecheck redact`).
 
 ## Verification
 

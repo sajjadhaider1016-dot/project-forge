@@ -10,7 +10,7 @@ failures were "unrelated".
   security, dependency review, incident investigation, CI/CD, deployment and release readiness,
   among others. They install into Claude Code, Codex, Gemini CLI, Cursor, Copilot and Windsurf.
 - **CI output** as JUnit, SARIF or GitHub annotations, and a GitHub Action (experimental).
-- **`forge bench`**, a benchmark harness for measuring an agent with and without the skills.
+- **`forgecheck bench`**, a benchmark harness for measuring an agent with and without the skills.
   No real-agent results yet.
 - **`forge`, a small CLI** (Python standard library only) that runs the project's own checks under
   a strict execution policy and records the results as structured, redacted evidence.
@@ -18,7 +18,7 @@ failures were "unrelated".
 What Forge focuses on (other skill collections, such as OpenSelfHosting/skills, share parts of this):
 
 - Five states (`PASS`, `FAIL`, `INCONCLUSIVE`, `NOT_RUN`, `ERROR`); "not run" is never success.
-- `forge verify --baseline HEAD` tells you which failures are **new** and which were already there.
+- `forgecheck verify --baseline HEAD` tells you which failures are **new** and which were already there.
 - A release verdict (`READY` / `NOT_READY` / `INCONCLUSIVE`) computed only from checks Forge ran.
   Agent claims are shown separately and never count.
 - Refuses `git push`, publishing, deploys and deletes. Plans before it runs anything.
@@ -27,8 +27,8 @@ Try it:
 
 ```bash
 pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git
-forge demo create B && cd api-regression
-forge verify . --check test --execute
+forgecheck demo create B && cd api-regression
+forgecheck verify . --check test --execute
 ```
 
 **Limitations, honestly:** the CLI is tested on Linux, Windows and macOS, but the skills have not

@@ -5,7 +5,7 @@ Priorities are ordered. Nothing here is implemented yet unless it says so.
 ## Next (0.2)
 
 1. **Run CI on Windows and macOS.** Done 2026-12-19; the first run passed on both.
-2. **Real agent evaluations.** The harness is built (`forge bench`, see
+2. **Real agent evaluations.** The harness is built (`forgecheck bench`, see
    [docs/BENCHMARKS.md](docs/BENCHMARKS.md)); what remains is running it: at least two agents,
    three or more runs per task and condition, with raw results published.
 3. **Agent integration tests** for each agent in [COMPATIBILITY.md](docs/COMPATIBILITY.md): confirm
@@ -23,8 +23,8 @@ Priorities are ordered. Nothing here is implemented yet unless it says so.
 
 ## Done in 0.1.x
 
-- Regression attribution: `forge verify --baseline REF` and `forge compare`.
-- `forge demo` practice repositories and five recorded demos.
+- Regression attribution: `forgecheck verify --baseline REF` and `forgecheck compare`.
+- `forgecheck demo` practice repositories and five recorded demos.
 - CI split into tests (3 OS × Python 3.11–3.14), lint, security (adversarial tests, secret scan,
   pip-audit, CodeQL), skills/evals and documentation workflows.
 

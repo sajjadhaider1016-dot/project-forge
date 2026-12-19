@@ -17,7 +17,7 @@ and no guaranteed fix time.
 ## What counts as a vulnerability
 
 - A secret value appearing in Forge output, evidence or reports despite matching a supported pattern.
-- `forge verify` running a command its policy should block, running anything without `--execute`,
+- `forgecheck verify` running a command its policy should block, running anything without `--execute`,
   or invoking a shell.
 - File writes outside the requested destination (path traversal, symlink following).
 - Forge making a network connection other than a probe to a target the user named.
@@ -26,7 +26,7 @@ and no guaranteed fix time.
 
 ## What Forge does not promise
 
-Forge is **not a sandbox**. `forge verify --execute` runs the project's tests with your
+Forge is **not a sandbox**. `forgecheck verify --execute` runs the project's tests with your
 privileges, and those tests can do anything. Forge's secret scanner and review rules are
 heuristics; a clean result is not a security audit. See [docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md)
 and [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).

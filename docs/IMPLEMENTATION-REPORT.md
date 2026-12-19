@@ -1,5 +1,9 @@
 # Implementation Report — Project Forge 0.1.0
 
+> **Historical record.** This page describes an earlier state of the project and is kept for
+> traceability. For the current state see [PRODUCTION-READINESS-REPORT.md](PRODUCTION-READINESS-REPORT.md)
+> and [FINAL-IMPLEMENTATION-REPORT.md](FINAL-IMPLEMENTATION-REPORT.md).
+
 Date: 2026-12-18. Everything below was run in a Linux container (Python 3.13.18 for development,
 Python 3.11.18 for the clean-install check, git 2.43.0), except the Windows results in section 6,
 recorded on 2026-12-19. Nothing has been released or published to PyPI. Where something was not done, this report says so.
@@ -37,7 +41,7 @@ project-forge/
 
 ## 2. Skills implemented
 
-All twelve pass `forge skills validate --strict`. Each has Scope, Inputs, Workflow, Outputs,
+All twelve pass `forgecheck skills validate --strict`. Each has Scope, Inputs, Workflow, Outputs,
 Safety, Verification, Failure handling, Examples and References sections, with domain detail in
 `references/` (1,179 lines of SKILL.md and 491 lines of references in total). A test checks the
 skills are not near-duplicates of each other.
@@ -109,12 +113,12 @@ Only the export layout is tested. No agent has been run with these skills. See
 | Format | `ruff format --check src tests` | 46 files already formatted |
 | Types | `mypy` (strict, `src/forge`) | Success: no issues found in 30 source files |
 | Test suite | `pytest -q tests` | **362 passed, 2 skipped** (≈18 s) |
-| Skill validation | `forge skills validate --strict` | 12/12 PASS |
-| Eval validation | `forge eval validate` | 17 scenarios + 6 transcripts PASS |
-| Deterministic evals | `forge eval run` | 32/32 checks PASS |
-| Transcript grader | `forge eval grade --transcript …` | good examples PASS, bad examples FAIL (all 6 as designed) |
+| Skill validation | `forgecheck skills validate --strict` | 12/12 PASS |
+| Eval validation | `forgecheck eval validate` | 17 scenarios + 6 transcripts PASS |
+| Deterministic evals | `forgecheck eval run` | 32/32 checks PASS |
+| Transcript grader | `forgecheck eval grade --transcript …` | good examples PASS, bad examples FAIL (all 6 as designed) |
 | Clean install | wheel → fresh Python 3.11 venv → `version`, `doctor`, `skills validate --strict`, `eval validate`, `eval run` | all exit 0 |
-| End-to-end workflow | [examples/end-to-end](examples/end-to-end/) | FAIL before fix → PASS after; report rendered |
+| End-to-end workflow | removed in 0.2; see [../examples/demos/](../examples/demos/README.md) | FAIL before fix → PASS after; report rendered |
 
 The two skipped tests: a permission-denied test that needs a non-root POSIX user (the container
 runs as root), and a public-network probe test that runs only with `FORGE_NETWORK_TESTS=1`.
@@ -129,9 +133,9 @@ Run on a Windows 11 Enterprise 26H2 PC (build 26300) with Python 3.14.1 and git 
 | `mypy` before the fix | **3 errors**, all in `src/forge/runner.py` |
 | `mypy` after the fix | Success: no issues found in 30 source files (also with `--platform linux` and `darwin`) |
 | `pytest -q -rs` | **359 passed, 5 skipped, 0 failed** (235 s), same counts before and after the fix |
-| `forge doctor`, `forge inspect .`, `forge skills validate --strict` (12/12), `forge eval validate` | exit 0 |
-| `forge eval run` | 32/32 checks PASS |
-| `forge eval grade` | good examples PASS, bad examples FAIL (all 6 as designed) |
+| `forgecheck doctor`, `forgecheck inspect .`, `forgecheck skills validate --strict` (12/12), `forgecheck eval validate` | exit 0 |
+| `forgecheck eval run` | 32/32 checks PASS |
+| `forgecheck eval grade` | good examples PASS, bad examples FAIL (all 6 as designed) |
 | Wheel in a fresh venv: `version`, `doctor`, `skills validate --strict`, `eval run` | all exit 0 |
 | [GETTING-STARTED.md](GETTING-STARTED.md) steps 2-7 | FAIL before fix → PASS after; release verdict READY |
 
@@ -194,9 +198,9 @@ verdicts that ignore agent claims. Details: [SECURITY-MODEL.md](SECURITY-MODEL.m
 cd project-forge
 python3 -m venv .venv && . .venv/bin/activate      # Windows: py -3 -m venv .venv; .venv\Scripts\Activate.ps1
 python -m pip install .                             # or: python -m pip install -e ".[dev]"
-forge doctor
-forge skills validate --strict
-forge eval run
+forgecheck doctor
+forgecheck skills validate --strict
+forgecheck eval run
 ```
 
 ## 11. Next steps for the maintainer

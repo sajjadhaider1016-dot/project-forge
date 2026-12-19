@@ -3,7 +3,7 @@ name: implementation-planning
 description: Produces a small, ordered implementation plan that names exact files and functions, the test for each change, verification commands, risks, migration and rollback steps, and tracks task status as work proceeds. Use after requirements are clear and before writing code for any change touching more than one file, or when the user asks for a plan.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 
@@ -19,7 +19,7 @@ code.
 
 - Requirements with acceptance criteria (from `requirements-engineering` or the user).
 - Discovery facts: architecture, conventions, test and build commands
-  (from `project-discovery` / `forge inspect --json`).
+  (from `project-discovery` / `forgecheck inspect --json`).
 
 ## Workflow
 
@@ -35,7 +35,7 @@ code.
    boundary, negative, regression). Map each requirement/AC to at least one
    test. See [references/plan-quality.md](references/plan-quality.md).
 5. **Specify verification commands** using commands that exist in this
-   repository (from discovery), e.g. `forge verify --execute --check test`
+   repository (from discovery), e.g. `forgecheck verify --execute --check test`
    or the project's own test command with a narrowed selector.
 6. **Identify risks and dependencies**: new packages (justify each), external
    services, feature flags, ordering constraints with other teams.

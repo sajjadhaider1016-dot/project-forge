@@ -1,6 +1,6 @@
 # Release assessment: <version> (<commit>)
 
-**Verdict: READY | NOT_READY | INCONCLUSIVE** — computed by `forge report --release` from the evidence below.
+**Verdict: READY | NOT_READY | INCONCLUSIVE** — computed by `forgecheck report --release` from the evidence below.
 
 ## Evidence
 | Area | State | Evidence |

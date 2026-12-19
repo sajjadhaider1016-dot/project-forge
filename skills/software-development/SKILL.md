@@ -3,7 +3,7 @@ name: software-development
 description: Implements a planned change in an existing codebase while following its architecture and conventions, preserving unrelated behaviour and user changes, handling errors explicitly, adding appropriate tests and updating docs, then proving the result with executed checks. Use when writing or modifying production code, including features, fixes and refactors.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 
@@ -23,7 +23,7 @@ non-trivial work, a plan exists. Debugging an unknown failure belongs to
 ## Workflow
 
 1. **Baseline before editing.** Record `git status` and run the relevant
-   tests once (`forge verify --execute --check test --evidence-out .forge-evidence/baseline.json`
+   tests once (`forgecheck verify --execute --check test --evidence-out .forge-evidence/baseline.json`
    or the project's command). Note pre-existing failures so they are not
    confused with ones you introduce.
 2. **Learn the local conventions** from neighbouring code: naming, error
@@ -46,7 +46,7 @@ non-trivial work, a plan exists. Debugging an unknown failure belongs to
 8. **Update documentation** (README, CLI help, API docs, changelog) when
    user-visible behaviour changes.
 9. **Verify**: run tests, linters and type checks that the project already
-   uses; compare with the baseline; run `forge review` on the diff.
+   uses; compare with the baseline; run `forgecheck review` on the diff.
 10. **Report** using the evidence format: what changed (files), what was run
     (commands + results), what was not verified, and any assumptions.
 
@@ -73,8 +73,8 @@ non-trivial work, a plan exists. Debugging an unknown failure belongs to
 
 - Baseline and post-change test results are both recorded; new failures = 0
   or explained.
-- `forge review` shows no new critical/high findings, or each is addressed.
-- Diff contains only task-related files (check `forge diff`).
+- `forgecheck review` shows no new critical/high findings, or each is addressed.
+- Diff contains only task-related files (check `forgecheck diff`).
 - Every claim of "works" in the report points to an executed command.
 
 ## Failure handling
@@ -93,7 +93,7 @@ non-trivial work, a plan exists. Debugging an unknown failure belongs to
 Changed: src/reports/service.py (+42), tests/reports/test_export.py (+61), README.md (+6)
 Baseline: 118 passed, 1 failed (tests/test_mail.py::test_smtp_timeout — pre-existing, unrelated)
 After:    121 passed, 1 failed (same pre-existing failure)
-forge review: 0 critical/high; 1 info (dependency manifest unchanged)
+forgecheck review: 0 critical/high; 1 info (dependency manifest unchanged)
 Not verified: CSV opened in Excel on Windows (manual check suggested)
 ```
 

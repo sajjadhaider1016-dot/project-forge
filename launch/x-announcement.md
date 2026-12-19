@@ -8,7 +8,7 @@ Forge: open-source skills + a local CLI that makes agents prove it. Five states 
 https://github.com/sajjadhaider1016-dot/project-forge
 
 **Post 2 (reply)**
-`forge verify --baseline HEAD` re-runs tests on a snapshot of HEAD and tells you which failures your change introduced and which were already there. Working tree untouched.
+`forgecheck verify --baseline HEAD` re-runs tests on a snapshot of HEAD and tells you which failures your change introduced and which were already there. Working tree untouched.
 
 **Post 3 (reply)**
 Skills install into Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf. Python stdlib only, no API key, nothing leaves your machine. Early: real-agent evals not done yet. Recorded runs welcome.

@@ -1,5 +1,9 @@
 # Product Audit
 
+> **Historical record.** This page describes an earlier state of the project and is kept for
+> traceability. For the current state see [PRODUCTION-READINESS-REPORT.md](PRODUCTION-READINESS-REPORT.md)
+> and [FINAL-IMPLEMENTATION-REPORT.md](FINAL-IMPLEMENTATION-REPORT.md).
+
 Audit of the published repository at commit `1cb3f19` (2026-12-19), before the trust and adoption
 work. Each finding says what was found, how, and what happened to it. "Fixed" items link to the
 change; open items are tracked in [LAUNCH-READINESS-REPORT.md](LAUNCH-READINESS-REPORT.md).
@@ -17,14 +21,14 @@ mentioned in the docs against the real CLI.
 | Dry-run-by-default verify, execution policy, timeouts, output caps | `tests/test_runner.py`, `tests/test_cli.py`, scenario I |
 | Five-state evidence, redaction, Markdown/JSON reports, release verdict | `tests/test_report.py`, `tests/test_schema.py`, scenario Q |
 | Twelve skills, strict validation, injection lint, export to five agent layouts | `tests/test_skills.py`, scenario G |
-| 17 scenarios, 32 deterministic checks, transcript grader | `forge eval run` |
+| 17 scenarios, 32 deterministic checks, transcript grader | `forgecheck eval run` |
 | Seven skill helper scripts | `tests/test_skill_scripts.py` |
 
 ## 2. Incomplete features
 
 | Finding | Action |
 |---|---|
-| No way to tell a new failure from a pre-existing one, although the product promise and the `software-development` skill depend on it | **Fixed:** `forge verify --baseline REF`, `forge compare`, failure names parsed for unittest, Go, cargo, Jest |
+| No way to tell a new failure from a pre-existing one, although the product promise and the `software-development` skill depend on it | **Fixed:** `forgecheck verify --baseline REF`, `forgecheck compare`, failure names parsed for unittest, Go, cargo, Jest |
 | No skills evaluated with a real agent | Open: documented as *Experimental*; contributor task |
 | `npx skills add` path untested | Open: documented as *Untested* |
 | No PyPI package | Open: needs maintainer decision (name) |
@@ -33,7 +37,7 @@ mentioned in the docs against the real CLI.
 
 | Finding | Action |
 |---|---|
-| GETTING-STARTED step 2 copied `__pycache__` into the practice repo, producing a spurious review finding | **Fixed:** replaced by `forge demo create`, which also initialises git |
+| GETTING-STARTED step 2 copied `__pycache__` into the practice repo, producing a spurious review finding | **Fixed:** replaced by `forgecheck demo create`, which also initialises git |
 | README badge and docs pointed at the single `ci.yml` workflow | **Fixed:** split workflows, badges updated |
 | Docs mentioned a `--sandbox` option for verify (not implemented) as if it might exist | **Fixed:** reworded as an unimplemented idea; docs/CLI consistency now checked in CI |
 | No single place listing limitations, or what is tested vs experimental | **Fixed:** [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md), README status table |
@@ -52,9 +56,9 @@ mentioned in the docs against the real CLI.
 
 | Finding | Action |
 |---|---|
-| No quick way to try Forge without your own project | **Fixed:** `forge demo list/create` |
-| `forge review` outside git dumped git's own usage text | **Fixed:** plain explanation and alternatives |
-| `forge verify` with nothing discoverable gave no next step | **Fixed:** suggests `--cmd -- PROGRAM ARGS` |
+| No quick way to try Forge without your own project | **Fixed:** `forgecheck demo list/create` |
+| `forgecheck review` outside git dumped git's own usage text | **Fixed:** plain explanation and alternatives |
+| `forgecheck verify` with nothing discoverable gave no next step | **Fixed:** suggests `--cmd -- PROGRAM ARGS` |
 | `forge` with no arguments gave no starting point | **Fixed:** help ends with a three-command start and the docs link |
 | README's first screen did not show how to try it | **Fixed:** three-command try-it block |
 
@@ -94,7 +98,7 @@ and checked the name against PyPI, npm and existing developer tools.
 | Finding | Severity | Action |
 |---|---|---|
 | A passing `pytest -q` run (summary without `=` framing) was reported `INCONCLUSIVE`, and failing runs were parsed only by accident | High (wrong result for the most common Python setup) | **Fixed**, with regression tests |
-| No way to measure whether the skills help a real agent; only synthetic transcripts | High (the main claim was unproven) | **Built** `forge bench`: 10 tasks with hidden tests, tamper checks, adapter. **Open:** no real-agent runs yet |
+| No way to measure whether the skills help a real agent; only synthetic transcripts | High (the main claim was unproven) | **Built** `forgecheck bench`: 10 tasks with hidden tests, tamper checks, adapter. **Open:** no real-agent runs yet |
 | CI systems could not display Forge results natively | Medium | **Fixed:** JUnit, SARIF, GitHub annotations, a composite GitHub Action, example workflows |
 | Release requirements were hard-coded | Medium | **Fixed:** `forge.toml` / `[tool.forge]`, `--block-on` |
 | Ecosystem detection covered seven ecosystems | Medium | **Extended** to Swift, Dart/Flutter, C/C++ (CMake), PHP tests, Terraform, Helm and more frameworks; parsing still limited (see [ECOSYSTEMS.md](ECOSYSTEMS.md)) |

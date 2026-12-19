@@ -3,7 +3,7 @@ name: test-engineering
 description: Discovers a project's existing test tooling and conventions, then designs and writes unit, integration, API, end-to-end, regression, negative, security and (where appropriate) performance tests, builds fixtures and investigates flaky tests - reporting only results that were actually executed. Use when adding or improving tests, when a change needs test coverage, or when tests are flaky or slow.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 
@@ -17,7 +17,7 @@ project's existing framework; never assumes pytest, Jest or any other tool.
 ## Inputs
 
 - What behaviour needs coverage (requirement, bug, diff).
-- Discovered test tooling (`forge inspect --json` → `commands`, `frameworks`;
+- Discovered test tooling (`forgecheck inspect --json` → `commands`, `frameworks`;
   or `python scripts/inventory_tests.py .`).
 
 ## Workflow
@@ -27,7 +27,7 @@ project's existing framework; never assumes pytest, Jest or any other tool.
    tests. Run `python scripts/inventory_tests.py .` for counts and skip markers.
 2. **Run the existing suite once** (or the relevant subset) to get a baseline.
    Record pass/fail/skip counts from the runner's own summary
-   (`forge verify --execute --check test`, or `forge tests collect report.xml`).
+   (`forgecheck verify --execute --check test`, or `forgecheck tests collect report.xml`).
 3. **Choose test levels** using [references/test-levels.md](references/test-levels.md):
    the cheapest level that can observe the behaviour; add a higher level only
    for integration risk.

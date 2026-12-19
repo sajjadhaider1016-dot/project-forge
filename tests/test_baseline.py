@@ -69,6 +69,30 @@ def test_compare_unknown_names_inconclusive():
     assert compare(_t(0, []), None)["status"] == "INCONCLUSIVE"
 
 
+def test_compare_skipped_failure_is_not_called_fixed():
+    # An agent "fixes" a failing test by skipping it: same total, one more skip, one fewer run.
+    base = {"total": 3, "passed": 2, "failed": 1, "errors": 0, "skipped": 0, "failures": ["t404"]}
+    cur = {"total": 3, "passed": 2, "failed": 0, "errors": 0, "skipped": 1, "failures": []}
+    cmp = compare(base, cur)
+    assert cmp["status"] == "INCONCLUSIVE"
+    assert cmp["fixed"] == [] and cmp["unconfirmed"] == ["t404"]
+    assert "skipped or removed" in cmp["detail"]
+
+
+def test_compare_deleted_failure_is_not_called_fixed():
+    base = {"total": 3, "passed": 2, "failed": 1, "errors": 0, "skipped": 0, "failures": ["t404"]}
+    cur = {"total": 2, "passed": 2, "failed": 0, "errors": 0, "skipped": 0, "failures": []}
+    cmp = compare(base, cur)
+    assert cmp["status"] == "INCONCLUSIVE" and cmp["unconfirmed"] == ["t404"]
+
+
+def test_compare_real_fix_is_pass():
+    base = {"total": 3, "passed": 2, "failed": 1, "errors": 0, "skipped": 0, "failures": ["t404"]}
+    cur = {"total": 3, "passed": 3, "failed": 0, "errors": 0, "skipped": 0, "failures": []}
+    cmp = compare(base, cur)
+    assert cmp["status"] == "PASS" and cmp["fixed"] == ["t404"] and cmp["unconfirmed"] == []
+
+
 def test_snapshot_rejects_bad_refs(tmp_path):
     for ref in ("--output=/tmp/x", "a..b", "-x", ""):
         with pytest.raises(BaselineError):

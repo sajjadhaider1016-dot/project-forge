@@ -51,8 +51,8 @@ See [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md). The ones that matter most for 
 git clone https://github.com/sajjadhaider1016-dot/project-forge.git && cd project-forge
 python -m pip install -e ".[dev]"
 python -m pytest -q
-forge skills validate --strict
-forge eval run
+forgecheck skills validate --strict
+forgecheck eval run
 python examples/demos/run_demos.py
 python scripts/check_cli_docs.py
 ```

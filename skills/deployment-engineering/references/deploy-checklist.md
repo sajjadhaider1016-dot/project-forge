@@ -2,7 +2,7 @@
 
 ## Before (agent can prepare; user authorises)
 - [ ] Intended commit/tag and artifact digest recorded
-- [ ] Tests/build evidence for that commit (forge report)
+- [ ] Tests/build evidence for that commit (forgecheck report)
 - [ ] Required env var names present in target (confirmed by the user/platform UI)
 - [ ] Migrations: backward compatible with the currently running version? Order (before/after code)?
 - [ ] Feature flags defaults reviewed

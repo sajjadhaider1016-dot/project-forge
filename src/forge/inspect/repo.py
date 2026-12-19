@@ -75,6 +75,57 @@ CONTAINER_FILES = (
     "compose.yaml",
     ".dockerignore",
 )
+# Lockfiles and wrappers that name the package manager in use (evidence: the file itself).
+PACKAGE_MANAGER_FILES = {
+    "package-lock.json": "npm",
+    "npm-shrinkwrap.json": "npm",
+    "pnpm-lock.yaml": "pnpm",
+    "yarn.lock": "yarn",
+    "bun.lockb": "bun",
+    "bun.lock": "bun",
+    "poetry.lock": "poetry",
+    "uv.lock": "uv",
+    "Pipfile.lock": "pipenv",
+    "pdm.lock": "pdm",
+    "requirements.txt": "pip",
+    "Cargo.lock": "cargo",
+    "go.sum": "go modules",
+    "Gemfile.lock": "bundler",
+    "composer.lock": "composer",
+    "pubspec.lock": "pub",
+    "packages.lock.json": "nuget",
+    "gradlew": "gradle (wrapper)",
+    "mvnw": "maven (wrapper)",
+    "Package.resolved": "swiftpm",
+    "mix.lock": "mix",
+}
+INFRA_FILES = {
+    "Chart.yaml": "helm",
+    "kustomization.yaml": "kustomize",
+    "kustomization.yml": "kustomize",
+    "serverless.yml": "serverless framework",
+    "serverless.yaml": "serverless framework",
+    "Pulumi.yaml": "pulumi",
+    "fly.toml": "fly.io",
+    "vercel.json": "vercel",
+    "netlify.toml": "netlify",
+    "render.yaml": "render",
+    "app.yaml": "google app engine",
+    "Procfile": "procfile (heroku-style)",
+    "cdk.json": "aws cdk",
+    "skaffold.yaml": "skaffold",
+    "Tiltfile": "tilt",
+}
+_K8S_DIRS = re.compile(r"(^|/)(k8s|kubernetes|manifests|deploy|deployment|charts|helm)(/|$)", re.I)
+_K8S_DOC = re.compile(r"^apiVersion:\s*\S+.*^kind:\s*\S+", re.M | re.S)
+_CFN = re.compile(r"AWSTemplateFormatVersion|Transform:\s*AWS::Serverless")
+SENSITIVE_PATH = re.compile(
+    r"(?i)(^|[/_.-])(auth|authn|authz|authentication|authori[sz]ation|login|logout|signin|signup|password\w*|passwd|session\w*|oauth\w*|"
+    r"jwt|tokens?|crypto\w*|encrypt\w*|payments?|billing|checkout|stripe|secrets?|permissions?|rbac|acl|"
+    r"admin|iam|migrations?)([/_.-]|$)"
+)
+
+
 ENV_TEMPLATES = (".env.example", ".env.sample", ".env.template", "example.env", ".env.dist")
 _ENV_NAME = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=")
 
@@ -156,6 +207,67 @@ def components(root: Path, files: list[Path]) -> list[dict[str, Any]]:
     return out[:40]
 
 
+def _package_managers(rels: dict[str, Path]) -> list[dict[str, str]]:
+    found = []
+    for r in sorted(rels):
+        name = Path(r).name
+        if name in PACKAGE_MANAGER_FILES and r.count("/") <= 1:
+            found.append({"manager": PACKAGE_MANAGER_FILES[name], "evidence": r})
+    return found
+
+
+def _infrastructure(rels: dict[str, Path]) -> list[dict[str, str]]:
+    found = []
+    for r, p in sorted(rels.items()):
+        name = Path(r).name
+        suffix = Path(r).suffix.lower()
+        if suffix in {".yml", ".yaml", ".json", ".template"} and (_K8S_DIRS.search(r) or "template" in name):
+            # Content wins over file name: k8s/app.yaml is a manifest, not App Engine config.
+            text, _ = read_text_capped(p, 4096)
+            if text and _K8S_DOC.search(text):
+                found.append({"kind": "kubernetes manifest", "evidence": f"{r} (apiVersion and kind)"})
+                continue
+            if text and _CFN.search(text):
+                found.append({"kind": "aws cloudformation/sam", "evidence": r})
+                continue
+        if name in INFRA_FILES and r.count("/") <= 2:
+            if name == "app.yaml" and "/" in r:
+                continue  # App Engine config lives at the service root; elsewhere it is ambiguous
+            found.append({"kind": INFRA_FILES[name], "evidence": r})
+        elif suffix == ".tf":
+            found.append({"kind": "terraform", "evidence": r})
+    # Many .tf files are one Terraform configuration: report each directory once.
+    seen: set[tuple[str, str]] = set()
+    unique = []
+    for item in found:
+        key = (
+            (item["kind"], str(Path(item["evidence"].split(" ")[0]).parent))
+            if item["kind"] == "terraform"
+            else (
+                item["kind"],
+                item["evidence"],
+            )
+        )
+        if key not in seen:
+            seen.add(key)
+            unique.append(item)
+    return unique[:100]
+
+
+def _sensitive_paths(rels: dict[str, Path]) -> list[dict[str, str]]:
+    found = []
+    for r in sorted(rels):
+        if r.startswith(".github/workflows/"):
+            found.append({"path": r, "reason": "CI workflow: runs with repository secrets and tokens"})
+        elif Path(r).name in {"Dockerfile", "Containerfile"}:
+            found.append({"path": r, "reason": "container build: base image, users and installed software"})
+        else:
+            m = SENSITIVE_PATH.search(r)
+            if m:
+                found.append({"path": r, "reason": f"path mentions '{m.group(2).lower()}'"})
+    return found[:50]
+
+
 def inventory(root: Path, max_files: int = 20000) -> dict[str, Any]:
     files, truncated = walk_files(root, max_files=max_files)
     rels = {relpath(f, root): f for f in files}
@@ -188,6 +300,9 @@ def inventory(root: Path, max_files: int = 20000) -> dict[str, Any]:
         "instruction_files": instructions,
         "ci": ci,
         "container_files": sorted(containers),
+        "package_managers": _package_managers(rels),
+        "infrastructure": _infrastructure(rels),
+        "sensitive_paths": _sensitive_paths(rels),
         "env_templates": env_files,
         "env_files_present": real_env,
         "test_locations": test_dirs,

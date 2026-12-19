@@ -6,7 +6,7 @@ worked on really builds, passes its tests, introduces no new failures, leaks no 
 ready to release.
 
 **Is it an AI agent?**
-No. Forge contains no model and makes no network calls (except `forge probe` against hosts you
+No. Forge contains no model and makes no network calls (except `forgecheck probe` against hosts you
 name). It is the verification layer next to whichever agent you use.
 
 **Which agents does it work with?**
@@ -19,7 +19,7 @@ export layout is tested; whether a given agent follows the skills well has not b
 No. Python 3.11+ and, for diff-based features, git.
 
 **Will it run my tests without asking?**
-No. `forge verify` only plans until you pass `--execute`. Commands defined by the repository
+No. `forgecheck verify` only plans until you pass `--execute`. Commands defined by the repository
 (npm scripts, Makefile targets) also need `--allow-repo-scripts`. Destructive, publishing and
 deployment commands are refused.
 
@@ -33,7 +33,7 @@ summary, a skipped check, or a check that never ran is not proof of success. See
 [VERIFICATION-METHODOLOGY.md](VERIFICATION-METHODOLOGY.md).
 
 **How does it know a failure is new?**
-`forge verify --execute --baseline main` runs the same test command on a snapshot of `main`
+`forgecheck verify --execute --baseline main` runs the same test command on a snapshot of `main`
 (via `git archive`, without touching your working tree) and compares the failing test names.
 
 **Can a pull request weaken the release gate through `forge.toml`?**

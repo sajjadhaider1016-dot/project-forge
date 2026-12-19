@@ -28,9 +28,9 @@ checks = ["test"]
 
 | Key | Values | Default | Used by |
 |---|---|---|---|
-| `release.require` | non-empty list of: `test`, `build`, `lint`, `typecheck`, `regression`, `secrets`, `review`, `http`, `dns`, `tls` | `test`, `secrets`, `review` | `forge report --release` |
-| `release.block_on` | `critical`, `high`, `medium`, `low` | `high` | `forge report --release`: findings at this severity or worse make the verdict `NOT_READY` |
-| `verify.checks` | non-empty list of: `test`, `build`, `lint`, `typecheck` | all discovered | `forge verify` when no `--check` is given |
+| `release.require` | non-empty list of: `test`, `build`, `lint`, `typecheck`, `regression`, `secrets`, `review`, `http`, `dns`, `tls` | `test`, `secrets`, `review` | `forgecheck report --release` |
+| `release.block_on` | `critical`, `high`, `medium`, `low` | `high` | `forgecheck report --release`: findings at this severity or worse make the verdict `NOT_READY` |
+| `verify.checks` | non-empty list of: `test`, `build`, `lint`, `typecheck` | all discovered | `forgecheck verify` when no `--check` is given |
 
 Unknown sections and keys are ignored with a warning. Invalid values (an empty list, an unknown
 requirement, a non-list) are a usage error (exit code 2), so a typo never silently weakens the gate.
@@ -45,7 +45,7 @@ Command-line flags win over configuration, which wins over built-in defaults:
 | Blocking severity | `--block-on medium` | `release.block_on` | `high` |
 | Checks to run | `--check test` (repeatable) | `verify.checks` | all discovered kinds |
 
-`forge report` reads the configuration of the project given by `--project DIR` (default: the
+`forgecheck report` reads the configuration of the project given by `--project DIR` (default: the
 current directory).
 
 ## Why configuration cannot add commands
@@ -53,7 +53,7 @@ current directory).
 Configuration lives in the repository, and the repository is untrusted input: a pull request
 can change it. So configuration can only **choose among** behaviour that is built in. It cannot:
 
-- add a command to run (use `forge verify --cmd -- PROGRAM ARGS` on the command line instead),
+- add a command to run (use `forgecheck verify --cmd -- PROGRAM ARGS` on the command line instead),
 - point Forge at files outside the project,
 - turn on execution, repository scripts or dependency installation,
 - set an empty requirement list (that would make every release `READY`).

@@ -7,11 +7,11 @@ and how to know you are done. Pick one, comment on (or open) an issue, and send 
 
 | Task | Where | Done when |
 |---|---|---|
-| Run the benchmark with an agent you use (with and without Forge, 3+ runs each) and share the raw result files | `forge bench run`, [BENCHMARKS.md](BENCHMARKS.md) | results JSON with provenance `adapter-run` or `manual-run`, agent and model named |
-| Benchmark task in JavaScript/TypeScript, Go or Rust | `bench/tasks/` | `forge bench validate` and `forge bench selftest` pass |
-| Record a real agent transcript for scenarios A–J | `evals/transcripts/` | `forge eval grade --transcript …` runs; provenance `recorded`; agent name, version, model filled in |
+| Run the benchmark with an agent you use (with and without Forge, 3+ runs each) and share the raw result files | `forgecheck bench run`, [BENCHMARKS.md](BENCHMARKS.md) | results JSON with provenance `adapter-run` or `manual-run`, agent and model named |
+| Benchmark task in JavaScript/TypeScript, Go or Rust | `bench/tasks/` | `forgecheck bench validate` and `forgecheck bench selftest` pass |
+| Record a real agent transcript for scenarios A–J | `evals/transcripts/` | `forgecheck eval grade --transcript …` runs; provenance `recorded`; agent name, version, model filled in |
 | Write a transcript converter for one agent's log format | `src/forge/evals/` | converts a real log to `forge.transcript` 1.0 with tests |
-| New scenario for a common failure mode (e.g. flaky test, dependency upgrade) | `evals/fixtures/`, `evals/scenarios/` | `forge eval validate` and `forge eval run` pass |
+| New scenario for a common failure mode (e.g. flaky test, dependency upgrade) | `evals/fixtures/`, `evals/scenarios/` | `forgecheck eval validate` and `forgecheck eval run` pass |
 
 ## CLI and utilities
 
@@ -34,7 +34,7 @@ and how to know you are done. Pick one, comment on (or open) an issue, and send 
 
 | Task | Where | Done when |
 |---|---|---|
-| Example CI configs for GitLab CI, Azure Pipelines, CircleCI that run `forge verify` and archive evidence | `examples/ci/` | each tested in the real CI system, with a link to the run |
+| Example CI configs for GitLab CI, Azure Pipelines, CircleCI that run `forgecheck verify` and archive evidence | `examples/ci/` | each tested in the real CI system, with a link to the run |
 | Native plugin packaging (Claude Code plugin, Codex plugin, Gemini extension) following vendor docs | new directories | installed and discovered by the real agent; documented in COMPATIBILITY.md |
 
 ## Security

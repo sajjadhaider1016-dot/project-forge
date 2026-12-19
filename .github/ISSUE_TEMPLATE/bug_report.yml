@@ -18,12 +18,12 @@ body:
   - type: input
     id: version
     attributes:
-      label: forge version and platform
+      label: forgecheck version and platform
       placeholder: "forge 0.1.0, Windows 11, Python 3.12"
     validations:
       required: true
   - type: textarea
     id: doctor
     attributes:
-      label: forge doctor --json output (optional)
+      label: forgecheck doctor --json output (optional)
       render: json

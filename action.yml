@@ -67,9 +67,9 @@ runs:
         "$bin/python" -m pip install --quiet --disable-pip-version-check "$ACTION_PATH"
         out="$RUNNER_TEMP/forge-evidence"
         mkdir -p "$out"
-        echo "forge=$bin/forge" >> "$GITHUB_OUTPUT"
+        echo "forge=$bin/forgecheck" >> "$GITHUB_OUTPUT"
         echo "out=$out" >> "$GITHUB_OUTPUT"
-        "$bin/forge" version
+        "$bin/forgecheck" version
 
     - id: run
       shell: bash

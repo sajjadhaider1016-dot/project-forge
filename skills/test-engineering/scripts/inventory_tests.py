@@ -30,6 +30,9 @@ MARKERS = re.compile(
 
 
 def main() -> int:
+    if any(a in {"-h", "--help"} for a in sys.argv[1:]):
+        print((__doc__ or "").strip())
+        return 0
     root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
     if not root.is_dir():
         print(json.dumps({"error": f"not a directory: {root}"}))

@@ -3,7 +3,7 @@ name: code-review
 description: Reviews a diff or pull request for correctness, regressions, security, data integrity, error handling, performance, maintainability, compatibility and missing tests, producing findings with severity, file:line, evidence, impact and remediation while keeping style preferences out of critical findings. Use when asked to review code, before merging, or to self-review your own change.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 
@@ -16,13 +16,13 @@ Findings only; fixes are made separately and only if requested.
 
 ## Inputs
 
-- The change set: `forge diff --base <ref>` / `git diff <base>...HEAD`, or a PR.
+- The change set: `forgecheck diff --base <ref>` / `git diff <base>...HEAD`, or a PR.
 - Context: requirements/plan, related tests, discovery facts.
 
 ## Workflow
 
-1. **Establish the change set** and its intent. Run `forge diff` for a file
-   summary and `forge review --json --evidence-out .forge-evidence/review.json`
+1. **Establish the change set** and its intent. Run `forgecheck diff` for a file
+   summary and `forgecheck review --json --evidence-out .forge-evidence/review.json`
    for automated heuristic findings (secrets, conflict markers, disabled TLS,
    skipped tests, missing tests…). Treat those as leads to confirm, not as
    conclusions.

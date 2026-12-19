@@ -39,6 +39,9 @@ def anchors(path: Path) -> set[str]:
 
 
 def main() -> int:
+    if any(a in {"-h", "--help"} for a in sys.argv[1:]):
+        print((__doc__ or "").strip())
+        return 0
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     root = Path(args[0] if args else ".").resolve()
     if not root.exists():

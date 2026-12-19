@@ -17,7 +17,7 @@ Built on the trust and adoption round (pull request #4, branch `launch-readiness
 Done:
 - Engine: JUnit/SARIF/GitHub annotation output, project configuration, configurable release
   gate, more ecosystems, Windsurf export, `pytest -q` parsing fix.
-- `forge bench` with 10 tasks; selftest 10/10.
+- `forgecheck bench` with 10 tasks; selftest 10/10.
 - Skills: dependency-review, incident-investigation, architecture-decisions (15 total), scenarios
   R, S, T (37 deterministic checks).
 - GitHub Action (`action.yml`), example workflows, release workflow (build, check, checksums;
@@ -35,3 +35,12 @@ Open, needs the maintainer:
 Not done yet:
 - Action, SARIF upload and the new scenarios have not run on GitHub-hosted Windows/macOS.
 - Test-count parsing for .NET, Maven/Gradle, PHPUnit, RSpec, Swift.
+
+## 2026-12-19: final completion round (branch `forge-final`, not pushed)
+
+- Fixed: `--baseline`/`compare` called a skipped or deleted failing test "fixed"; now "not confirmed fixed", INCONCLUSIVE.
+- Added: inspect reports package managers, infrastructure and security-sensitive paths; demos 6 and 7; `--help` on every skill script.
+- Licence: canonical Apache appendix restored; ownership in `NOTICE`.
+- Docs: FINAL-PRODUCT-AUDIT, QUICKSTART, SKILLS, REAL-AGENT-EVALUATION-REPORT, compatibility matrix by level, release checklist, final report.
+- Tested `npx skills add` (skills 1.11.0): works.
+- Open: real-agent runs, Windows/macOS CI for this round (needs push), PyPI publish (owner 2FA + approval).

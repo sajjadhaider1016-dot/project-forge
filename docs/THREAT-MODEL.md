@@ -35,7 +35,7 @@ workstation or CI runner, operated by a human or an AI coding agent.
 | T9 | Malicious XML (billion laughs / XXE) in test reports | DOCTYPE/ENTITY declarations rejected before parsing; size cap | `tests/test_testresults.py::test_junit_entity_attacks_rejected` |
 | T10 | Oversized / binary files exhausting memory | Read caps (default 2 MiB per file for scans), binary detection, file-count caps on inventory | `tests/test_inspect.py`, `tests/security/test_adversarial.py::test_huge_output_does_not_exhaust_memory` |
 | T11 | Forged PASS (evidence tampered or agent-written) | Agent notes are stored as `claims` with a basis and rendered under "Agent-reported (not verified by Forge)"; checks carry the executed argv and exit code; schema validation | `tests/test_report.py::test_agent_claims_cannot_upgrade`, `::test_markdown_separates_agent_claims` |
-| T12 | Network exfiltration | No network access except `forge probe` with a user-named target; nothing uploads code or logs | `tests/security/test_adversarial.py::test_only_probes_module_uses_network`, `::test_eval_server_binds_loopback_only` |
+| T12 | Network exfiltration | No network access except `forgecheck probe` with a user-named target; nothing uploads code or logs | `tests/security/test_adversarial.py::test_only_probes_module_uses_network`, `::test_eval_server_binds_loopback_only` |
 | T13 | Production changes | Forge has no deploy/apply/publish features; deployment skill requires explicit user authorisation; denied by runner policy | `tests/test_runner.py::test_policy_blocks` |
 
 ## Residual risks (not mitigated)

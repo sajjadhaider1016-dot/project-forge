@@ -26,13 +26,13 @@ jobs:
         run: python -m pytest -q tests/security tests/test_runner.py tests/test_redaction.py
       - name: Secret scan of shipped code and docs (fixtures contain deliberate fake secrets and are excluded)
         run: |
-          forge scan secrets src
-          forge scan secrets skills
-          forge scan secrets docs
-          forge scan secrets .github
-          forge scan secrets bench
-          forge scan secrets launch
-          forge scan secrets site
+          forgecheck scan secrets src
+          forgecheck scan secrets skills
+          forgecheck scan secrets docs
+          forgecheck scan secrets .github
+          forgecheck scan secrets bench
+          forgecheck scan secrets launch
+          forgecheck scan secrets site
 
   dependency-audit:
     name: dependency audit (dev tools; the runtime has no dependencies)

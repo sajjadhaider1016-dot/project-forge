@@ -3,7 +3,7 @@ name: ci-cd-engineering
 description: Inspects and repairs CI/CD pipelines across providers (GitHub Actions, GitLab CI, Azure Pipelines, CircleCI, Jenkins, Bitbucket and others) - build stages, test execution, dependency installation, caching, secret handling, artifacts, deployment conditions and failure logs. Use when CI fails, when creating or changing pipeline configuration, or when auditing pipeline security and reliability.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.1.0"
 ---
 
@@ -16,7 +16,7 @@ which system(s) the repository uses; never assume GitHub Actions.
 
 ## Inputs
 
-- Pipeline files (found by `forge inspect` → `ci`, or `python scripts/ci_inventory.py .`).
+- Pipeline files (found by `forgecheck inspect` → `ci`, or `python scripts/ci_inventory.py .`).
 - Failure logs (pasted by the user or downloaded by them) and the commit/branch.
 
 ## Workflow
@@ -27,13 +27,13 @@ which system(s) the repository uses; never assume GitHub Actions.
    dependency install steps, caches (keys!), test commands, artifacts,
    deployment jobs and their conditions (branches, tags, manual approvals,
    environments). Provider specifics: [references/provider-adapters.md](references/provider-adapters.md).
-3. **For a failure**: redact the log (`forge redact log.txt`), find the
+3. **For a failure**: redact the log (`forgecheck redact log.txt`), find the
    *first* failing step and first error line, classify it
    ([references/failure-triage.md](references/failure-triage.md)): code/test
    failure, environment/toolchain drift, dependency resolution, cache
    corruption, flaky test, permissions/secrets, infrastructure/timeouts.
 4. **Reproduce locally** with the same command the pipeline runs
-   (`forge verify --cmd -- <argv>`), matching runtime versions where possible.
+   (`forgecheck verify --cmd -- <argv>`), matching runtime versions where possible.
    Note differences you cannot replicate (OS, services, secrets).
 5. **Fix at the cause**: pin toolchain versions, correct cache keys (include
    lockfile hash), fix the test, add missing service containers. Do not mask

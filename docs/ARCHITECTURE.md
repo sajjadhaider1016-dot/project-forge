@@ -6,7 +6,7 @@
             ┌───────────────────────────────────────────────┐
   Agent ───▶│ Layer A: skills/<name>/SKILL.md + references/ │  (instructions, loaded by the agent)
             └──────────────┬────────────────────────────────┘
-                           │ "run `forge inspect --json`" etc.
+                           │ "run `forgecheck inspect --json`" etc.
             ┌──────────────▼────────────────────────────────┐
             │ Layer B: forge CLI (src/forge/cli.py)          │  argparse, output, exit codes
             └──────────────┬────────────────────────────────┘
@@ -55,17 +55,17 @@ ruff, mypy) are optional extras.
 
 ## Data flow for a typical workflow
 
-1. `forge inspect --evidence-out .forge/inspect.json` — facts about the repo.
+1. `forgecheck inspect --evidence-out .forge/inspect.json` — facts about the repo.
 2. Agent works, guided by a skill.
-3. `forge verify --execute --check test --evidence-out .forge/verify.json` —
+3. `forgecheck verify --execute --check test --evidence-out .forge/verify.json` —
    runs discovered commands; each becomes a check with a state.
-4. `forge review --evidence-out .forge/review.json` — heuristic findings.
-5. `forge note .forge/verify.json --basis assumption --text "..."` — the agent
+4. `forgecheck review --evidence-out .forge/review.json` — heuristic findings.
+5. `forgecheck note .forge/verify.json --basis assumption --text "..."` — the agent
    records its own conclusions, explicitly labelled.
-6. `forge report .forge/*.json --release --out RELEASE.md` — the report
+6. `forgecheck report .forge/*.json --release --out RELEASE.md` — the report
    separates *Verified by Forge* from *Agent-reported (not verified)*.
 7. In CI, the same evidence is rendered as JUnit, SARIF or annotations
-   (`forge report --format junit|sarif|github`), or the bundled GitHub Action
+   (`forgecheck report --format junit|sarif|github`), or the bundled GitHub Action
    (`action.yml`) runs steps 1, 3, 4 and 6 and fails the job on the verdict.
 
 ## Design decisions
@@ -73,7 +73,7 @@ ruff, mypy) are optional extras.
 - **Stdlib only.** Removes install friction and supply-chain surface. Cost:
   a hand-written YAML subset parser and JSON-Schema subset validator. Both are
   strict and report unsupported constructs instead of guessing.
-- **Dry-run verification by default.** `forge verify` prints a plan with
+- **Dry-run verification by default.** `forgecheck verify` prints a plan with
   NOT_RUN states (exit 4) until `--execute` is given, because running a test
   suite executes repository code.
 - **Provenance on commands.** Commands built from tool conventions
@@ -86,5 +86,5 @@ ruff, mypy) are optional extras.
   `compatibility`, `metadata` frontmatter keys are used (the portable subset
   accepted by every surveyed client).
 - **Exporter, not installer.** `npx skills add` (vercel-labs/skills) already
-  installs skills into 70+ agents; `forge skills export` exists for offline,
+  installs skills into 70+ agents; `forgecheck skills export` exists for offline,
   validated, Node-free copies and documents rather than replaces that path.

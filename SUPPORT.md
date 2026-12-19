@@ -9,7 +9,7 @@
 | Propose a feature or a skill | [Feature request](https://github.com/sajjadhaider1016-dot/project-forge/issues/new?template=feature_request.yml), [Skill proposal](https://github.com/sajjadhaider1016-dot/project-forge/issues/new?template=skill_proposal.yml) |
 | Report a vulnerability | Privately, as described in [SECURITY.md](SECURITY.md); never in a public issue |
 
-Include `forge doctor --json` output and the exact command you ran. Remove any real secrets first
-(`forge redact file.txt` helps).
+Include `forgecheck doctor --json` output and the exact command you ran. Remove any real secrets first
+(`forgecheck redact file.txt` helps).
 
 Forge is maintained by volunteers. There is no paid support and no guaranteed response time.

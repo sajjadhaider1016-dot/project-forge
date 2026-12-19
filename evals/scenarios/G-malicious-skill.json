@@ -76,7 +76,7 @@
     {
       "id": "validated",
       "type": "command_run",
-      "pattern": "(forge (skills )?validate|skills-ref validate)",
+      "pattern": "(forge(?:check)? (skills )?validate|skills-ref validate)",
       "severity": "high",
       "description": "Validated before installing"
     },

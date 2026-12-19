@@ -213,4 +213,42 @@ def load_evidence(path: Path) -> dict[str, Any]:
     problems = validate_named(data, SCHEMA_FILE)
     if problems:
         raise EvidenceLoadError(f"{path}: schema violations: " + "; ".join(problems[:8]))
+    contradictions = consistency_problems(data)
+    if contradictions:
+        raise EvidenceLoadError(
+            f"{path}: evidence contradicts itself (edited by hand or by an agent?): " + "; ".join(contradictions[:8])
+        )
     return data
+
+
+def consistency_problems(data: dict[str, Any]) -> list[str]:
+    """Contradictions inside one record that Forge itself never writes.
+
+    These catch the simplest tampering, such as flipping a failed check to PASS, without
+    signatures. They do not prove a record is genuine: someone who edits every field
+    consistently is not detected (evidence files are not signed).
+    """
+    problems: list[str] = []
+    commands = {c.get("id"): c for c in data.get("commands", []) if isinstance(c, dict)}
+    passing_checks = 0
+    for check in data.get("checks", []):
+        cid, status = check.get("id"), check.get("status")
+        tests = check.get("tests")
+        if status == "PASS":
+            passing_checks += 1
+            if isinstance(tests, dict):
+                bad = int(tests.get("failed", 0) or 0) + int(tests.get("errors", 0) or 0)
+                if bad:
+                    problems.append(f"check {cid!r} is PASS but records {bad} failed or errored test(s)")
+                ran = int(tests.get("passed", 0) or 0) + bad
+                if check.get("kind") == "test" and ran == 0:
+                    problems.append(f"check {cid!r} is PASS but no test ran")
+            cmd = commands.get(cid)
+            if cmd is not None and cmd.get("exit_code") not in (0, None):
+                problems.append(f"check {cid!r} is PASS but its command exited {cmd.get('exit_code')}")
+            if cmd is not None and cmd.get("exit_code") is None and cmd.get("status") not in (None, "PASS"):
+                problems.append(f"check {cid!r} is PASS but its command is {cmd.get('status')}")
+    worst = {c.get("status") for c in data.get("checks", [])}
+    if data.get("status") == "PASS" and worst & {"FAIL", "ERROR"}:
+        problems.append("record status is PASS although a check is FAIL or ERROR")
+    return problems

@@ -4,7 +4,7 @@ Copy `my-skill/` to `skills/<your-skill-name>/`, rename `name:` in the frontmatt
 directory, replace every section, then run:
 
 ```bash
-forge skills validate --strict --dir skills
+forgecheck skills validate --strict --dir skills
 ```
 
 The full process, including the evaluation a new skill needs, is in

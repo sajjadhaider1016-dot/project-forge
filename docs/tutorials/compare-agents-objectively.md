@@ -1,13 +1,13 @@
 # Comparing coding agents objectively
 
 Demos and anecdotes are not evidence that an agent, a model or a skill set is better. Outcomes on
-fixed tasks with hidden tests, repeated, are. `forge bench` provides that harness.
+fixed tasks with hidden tests, repeated, are. `forgecheck bench` provides that harness.
 
 ## 1. Check the tasks are fair
 
 ```bash
-forge bench list
-forge bench selftest
+forgecheck bench list
+forgecheck bench selftest
 ```
 
 `selftest` proves each task's starting state fails its hidden acceptance tests and a reference
@@ -24,9 +24,9 @@ Agents are non-deterministic. Run each condition at least three times per task, 
 decisions that matter:
 
 ```bash
-forge bench run feature-slugify --agent NAME --model MODEL --repeat 5 --execute \
+forgecheck bench run feature-slugify --agent NAME --model MODEL --repeat 5 --execute \
   --results-dir results --agent-cmd -- AGENT-CLI ARGS... {prompt}
-forge bench run feature-slugify --agent NAME --model MODEL --repeat 5 --execute \
+forgecheck bench run feature-slugify --agent NAME --model MODEL --repeat 5 --execute \
   --results-dir results --with-forge claude-code --agent-cmd -- AGENT-CLI ARGS... {prompt}
 ```
 
@@ -35,7 +35,7 @@ Forge does not sandbox the agent: run benchmarks in a disposable VM or container
 ## 4. Summarise without overclaiming
 
 ```bash
-forge bench summarize results
+forgecheck bench summarize results
 ```
 
 Pass rates appear only for groups with at least three runs. With five runs per condition, a

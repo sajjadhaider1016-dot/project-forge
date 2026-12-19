@@ -3,7 +3,7 @@ name: dependency-review
 description: Review a project's dependencies and configuration for supply-chain and reproducibility risk - missing lockfiles, unpinned or URL/git dependencies, install-time scripts, committed secrets files, and risky version changes in a diff. Use when adding, upgrading or auditing dependencies, when a build breaks after an upgrade, or before a release.
 license: Apache-2.0
 metadata:
-  author: project-forge
+  author: Sajjad Haider
   version: "0.2.0"
 ---
 

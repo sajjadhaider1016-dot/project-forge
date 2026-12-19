@@ -8,11 +8,11 @@ forge:
     - pip install "git+https://github.com/sajjadhaider1016-dot/project-forge@<COMMIT-SHA>"
     - pip install -e ".[test]"   # your project's dependencies
     - mkdir -p evidence
-    - forge verify . --execute --check test --baseline "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --evidence-out evidence/verify.json || true
-    - forge scan secrets . --evidence-out evidence/secrets.json || true
-    - forge review . --base "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --evidence-out evidence/review.json || true
-    - forge report evidence --format junit --out forge-junit.xml --release || true
-    - forge report evidence --release   # exit 0 READY, 1 NOT_READY, 4 INCONCLUSIVE
+    - forgecheck verify . --execute --check test --baseline "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --evidence-out evidence/verify.json || true
+    - forgecheck scan secrets . --evidence-out evidence/secrets.json || true
+    - forgecheck review . --base "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --evidence-out evidence/review.json || true
+    - forgecheck report evidence --format junit --out forge-junit.xml --release || true
+    - forgecheck report evidence --release   # exit 0 READY, 1 NOT_READY, 4 INCONCLUSIVE
   artifacts:
     when: always
     paths: [evidence/]

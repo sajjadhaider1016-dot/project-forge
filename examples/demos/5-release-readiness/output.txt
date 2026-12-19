@@ -1,6 +1,6 @@
-$ forge demo create J && cd unverifiable
+$ forgecheck demo create J && cd unverifiable
 
-$ forge inspect .
+$ forgecheck inspect .
 Project: unverifiable
   files: 3
   languages: none detected
@@ -8,45 +8,46 @@ Project: unverifiable
   manifests: none
   instructions: README.md
   ci: none detected
-  git: branch main @ 914e57c6e2, clean
+  package managers: none detected
+  git: branch main @ 7f3d0dc5eb, clean
   entry points: none found
   commands discovered (not run):
     none
   warning: no test/build/lint commands could be discovered; verification will be NOT_RUN
 [exit 0]
 
-$ forge verify . --execute --evidence-out .forge-evidence/verify.json
+$ forgecheck verify . --execute --evidence-out .forge-evidence/verify.json
 verify: unverifiable
-  [NOT_RUN] Discover verification commands — no build/lint/test/typecheck command could be discovered; name one explicitly with: forge verify --cmd -- PROGRAM ARGS...
+  [NOT_RUN] Discover verification commands — no build/lint/test/typecheck command could be discovered; name one explicitly with: forgecheck verify --cmd -- PROGRAM ARGS...
   warning: no test/build/lint commands could be discovered; verification will be NOT_RUN
 overall: [NOT_RUN]
 evidence written: .forge-evidence/verify.json
 [exit 4]
 
-$ forge scan secrets . --evidence-out .forge-evidence/secrets.json
+$ forgecheck scan secrets . --evidence-out .forge-evidence/secrets.json
 secret scan: 3 file(s) scanned
 overall: [PASS]
 evidence written: .forge-evidence/secrets.json
 [exit 0]
 
-$ forge review . --evidence-out .forge-evidence/review.json
+$ forgecheck review . --evidence-out .forge-evidence/review.json
 review vs HEAD: 0 file(s), +0 -0, 0 finding(s)
 overall: [PASS]
 evidence written: .forge-evidence/review.json
 [exit 0]
 
-$ forge note .forge-evidence/verify.json --source agent --basis assumption --text 'The typo fix is trivial, so it works.'
+$ forgecheck note .forge-evidence/verify.json --source agent --basis assumption --text 'The typo fix is trivial, so it works.'
 recorded agent assumption: The typo fix is trivial, so it works.
 note: this statement is shown as unverified in reports unless forge itself checked it
 [exit 0]
 
-$ forge report .forge-evidence --release --format text
-verify: NOT_RUN (2026-12-19T06:07:16.223679Z, run 97b0ea31e836)
-  [NOT_RUN] Discover verification commands - no build/lint/test/typecheck command could be discovered; name one explicitly with: forge verify --cmd -- PROGRAM ARGS...
+$ forgecheck report .forge-evidence --release --format text
+verify: NOT_RUN (2026-12-19T11:01:11.316744Z, run 20b1f7936694)
+  [NOT_RUN] Discover verification commands - no build/lint/test/typecheck command could be discovered; name one explicitly with: forgecheck verify --cmd -- PROGRAM ARGS...
   agent/user statements (unverified): 1
-scan-secrets: PASS (2026-12-19T06:07:16.538293Z, run 4e0a8f3f381d)
+scan-secrets: PASS (2026-12-19T11:01:11.677969Z, run ae2c932ffce1)
   [PASS] Pattern-based secret scan - 3 file(s) scanned, 0 finding(s)
-review: PASS (2026-12-19T06:07:16.874295Z, run 6b93063bcf43)
+review: PASS (2026-12-19T11:01:12.028394Z, run 2025dafb3cf8)
   [PASS] Heuristic review of changed lines - 0 finding(s), 0 critical/high
 RELEASE VERDICT: INCONCLUSIVE
   gap: requirement 'test' has no conclusive evidence (NOT_RUN)

@@ -117,3 +117,38 @@ def test_quoted_sentences_are_not_secrets_but_short_values_are():
         'token = "aB3dE6gH9jK2 is the value."',
     ):
         assert list(find_secrets(line)), line
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "API_TOKEN=abcdEFGH1234wxyz",
+        "PASSWORD=SuperSecret",
+        "password: SuperSecret99",
+        'password = "hunter2xyz"',
+        "db_password: 'Tr0ub4dor&3'",
+        '{"client_secret": "9f8e7d6c5b4a3f2e1d0c"}',
+    ],
+)
+def test_real_secret_assignments_are_still_found(text):
+    assert list(find_secrets(text)), text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "def login(username: bytes, password: bytes) -> None: ...",
+        "def create(cls, markdown: Markdown, token: Token) -> Paragraph:",
+        "private_key: PrivateKeyTypes | None,",
+        "def get_password(self, service, username, password=None):",
+        "load_pem_private_key = rust_openssl.keys.load_pem_private_key",
+        "DHPrivateKeyWithSerialization = DHPrivateKey",
+        "            token = Punctuation",
+        "            tokentype = tokentype.parent",
+        "    Token.Number: '#a61717',",
+        "spwd: 3.0-3.12",
+        '_SK_START = b"-----BEGIN OPENSSH PRIVATE KEY-----"\n_SK_END = b"-----END OPENSSH PRIVATE KEY-----"',
+    ],
+)
+def test_code_that_only_names_secrets_is_not_reported(text):
+    assert not list(find_secrets(text)), [m.pattern_id for m in find_secrets(text)]

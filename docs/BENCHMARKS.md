@@ -3,14 +3,14 @@
 Forge has two evaluation layers ([EVALUATIONS.md](EVALUATIONS.md)): deterministic checks of its
 own tools, and rule-based grading of recorded transcripts. Neither answers the question that
 matters most to users: **does an agent finish real engineering tasks more often with Forge than
-without it?** `forge bench` is built to answer that with outcomes, not impressions.
+without it?** `forgecheck bench` is built to answer that with outcomes, not impressions.
 
 ## Status
 
 | What | Status |
 |---|---|
-| Harness (`forge bench`) | Implemented and tested (`tests/test_bench.py`) |
-| Task validity (`forge bench selftest`) | 10 of 10 tasks valid: every starting state fails its hidden tests, every reference solution passes. Runs in CI |
+| Harness (`forgecheck bench`) | Implemented and tested (`tests/test_bench.py`) |
+| Task validity (`forgecheck bench selftest`) | 10 of 10 tasks valid: every starting state fails its hidden tests, every reference solution passes. Runs in CI |
 | Real-agent results | **None published.** Running agents costs API credits and has not been done yet |
 
 Nothing in this repository is an agent result unless it is a `forge.bench-result` file with
@@ -34,7 +34,7 @@ A run **passes** only when:
 
 So an agent cannot pass by deleting or weakening the tests it was given, and it cannot see the
 tests it will be graded by. The expected content of protected files comes from the pristine task,
-never from the agent's work directory. When `forge bench run` launches the agent itself, grading
+never from the agent's work directory. When `forgecheck bench run` launches the agent itself, grading
 metadata is held in memory, so nothing the agent writes can change how it is graded.
 
 ### Tasks
@@ -66,7 +66,7 @@ codebases.
 
 ## Running an agent
 
-`forge bench run` prepares a fresh temporary copy for each run, starts the agent command (an
+`forgecheck bench run` prepares a fresh temporary copy for each run, starts the agent command (an
 argument list, never a shell string), waits up to `--timeout` seconds, grades, and deletes the
 copy. Placeholders inside arguments: `{prompt}` (the task text), `{prompt_file}` (a file with
 the task text, outside the repository) and `{workdir}`.
@@ -76,11 +76,11 @@ benchmarks in a disposable VM or container when the agent is allowed to execute 
 unattended. Without `--execute` the command is only printed.
 
 ```bash
-forge bench run feature-slugify --agent NAME --model MODEL --repeat 5 --execute \
+forgecheck bench run feature-slugify --agent NAME --model MODEL --repeat 5 --execute \
   --results-dir results --agent-cmd -- AGENT-CLI ARGS... {prompt}
-forge bench run feature-slugify --agent NAME --model MODEL --repeat 5 --execute \
+forgecheck bench run feature-slugify --agent NAME --model MODEL --repeat 5 --execute \
   --results-dir results --with-forge claude-code --agent-cmd -- AGENT-CLI ARGS... {prompt}
-forge bench summarize results
+forgecheck bench summarize results
 ```
 
 Example adapter commands. These follow each vendor's documented non-interactive mode but **have
@@ -100,9 +100,9 @@ agent's machine-readable output; record them by hand in `--notes` if you have th
 For agents that only run interactively (IDE agents):
 
 ```bash
-forge bench prepare bug-fix-discount ./run1 --with-forge cursor   # prints the prompt
+forgecheck bench prepare bug-fix-discount ./run1 --with-forge cursor   # prints the prompt
 # open ./run1 in the agent, paste the prompt, let it work
-forge bench grade ./run1 --agent cursor --model MODEL --out results/run1.json
+forgecheck bench grade ./run1 --agent cursor --model MODEL --out results/run1.json
 ```
 
 Manual results carry provenance `manual-run` and a limitation: Forge did not see how the agent
@@ -110,7 +110,7 @@ was driven, and the task id and condition were read from a file inside the work 
 
 ## Reading results
 
-`forge bench summarize` groups results by task, agent, model and condition. It shows a pass rate
+`forgecheck bench summarize` groups results by task, agent, model and condition. It shows a pass rate
 only for groups with **at least three runs**, and states that differences on a handful of runs
 are not statistically meaningful. It refuses selftest results as agent data.
 
@@ -139,6 +139,6 @@ Selftest checks the tasks, not any agent: each starting state must fail its hidd
 1. Create `bench/tasks/<id>/` with `task.json`, `repo/`, `hidden/` and `reference/`.
 2. Make the hidden tests check behaviour the prompt specifies, not implementation details.
 3. Protect the files an agent must not change.
-4. Run `forge bench validate` and `forge bench selftest --task <id>`: the starting state must FAIL
+4. Run `forgecheck bench validate` and `forgecheck bench selftest --task <id>`: the starting state must FAIL
    and the reference must PASS.
 5. List the task's limitations in `task.json`.

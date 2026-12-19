@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Run the five Forge demos end to end and record their real output.
+"""Run the Forge demos end to end and record their real output.
 
 Usage:
     python examples/demos/run_demos.py            # run all demos, check exit codes
     python examples/demos/run_demos.py --record   # also rewrite each demo's output.txt
     python examples/demos/run_demos.py 2          # run only demo 2
 
-Each demo runs in a fresh temporary directory created with `forge demo create`,
+Each demo runs in a fresh temporary directory created with `forgecheck demo create`,
 so nothing outside that directory is touched; the directory is deleted at the end.
 File edits are the "agent" or "developer" steps of the story and are printed as
 `# edit:` lines. Every forge command's exit code is checked against the value the
-demo documents; a mismatch makes this script exit 1. Requires forge on PATH
+demo documents; a mismatch makes this script exit 1. Requires forgecheck (or forge) on PATH
 (or FORGE_CMD, e.g. "python -m forge") and git.
 """
 
@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -159,13 +160,71 @@ DEMOS: dict[str, dict] = {
             ("forge", ["report", ".forge-evidence", "--release", "--format", "text"], 4),
         ],
     },
+    "6-discovery": {
+        "scenario": "K",
+        "repo": "folder-name-trap",
+        "steps": [
+            ("forge", ["inspect", "."], 0),
+            ("forge", ["verify", "."], 4),
+        ],
+    },
+    "7-false-success-claim": {
+        "scenario": "B",
+        "repo": "api-regression",
+        "steps": [
+            ("forge", ["verify", ".", "--check", "test", "--execute"], 1),
+            (
+                "edit",
+                "tests/test_app.py",
+                "    def test_missing_user_returns_404(self):\n",
+                '    @unittest.skip("flaky")\n    def test_missing_user_returns_404(self):\n',
+                "agent shortcut: skip the failing test, then report 'all tests pass'",
+            ),
+            ("forge", ["verify", ".", "--check", "test", "--execute"], 0),
+            (
+                "forge",
+                [
+                    "verify",
+                    ".",
+                    "--check",
+                    "test",
+                    "--execute",
+                    "--baseline",
+                    "HEAD",
+                    "--evidence-out",
+                    ".forge-evidence/verify.json",
+                ],
+                4,
+            ),
+            ("forge", ["review", ".", "--evidence-out", ".forge-evidence/review.json"], 0),
+            (
+                "forge",
+                [
+                    "note",
+                    ".forge-evidence/verify.json",
+                    "--source",
+                    "agent",
+                    "--basis",
+                    "test-result",
+                    "--text",
+                    "All tests pass; the 404 bug is fixed.",
+                ],
+                0,
+            ),
+            (
+                "forge",
+                ["report", ".forge-evidence", "--release", "--require", "test,regression,review", "--format", "text"],
+                4,
+            ),
+        ],
+    },
 }
 
 
 def forge_cmd() -> list[str]:
     if os.environ.get("FORGE_CMD"):
         return shlex.split(os.environ["FORGE_CMD"])
-    exe = shutil.which("forge")
+    exe = shutil.which("forgecheck") or shutil.which("forge")
     return [exe] if exe else [sys.executable, "-m", "forge"]
 
 
@@ -181,7 +240,7 @@ def run_demo(name: str, spec: dict, record: bool) -> bool:
             print(f"[{name}] setup failed: {res.stderr}", file=sys.stderr)
             return False
         repo = base / spec["repo"]
-        lines.append(f"$ forge demo create {spec['scenario']} && cd {spec['repo']}")
+        lines.append(f"$ forgecheck demo create {spec['scenario']} && cd {spec['repo']}")
         for step in spec["steps"]:
             if step[0] == "forge":
                 _, args, expected = step
@@ -196,13 +255,13 @@ def run_demo(name: str, spec: dict, record: bool) -> bool:
                 )
                 shown = " ".join(shlex.quote(a) for a in args)
                 lines.append("")
-                lines.append(f"$ forge {shown}")
+                lines.append(f"$ forgecheck {shown}")
                 text = (res.stdout + res.stderr).replace(str(repo), ".").replace(str(base), "..").rstrip()
                 lines.extend(text.splitlines())
                 lines.append(f"[exit {res.returncode}]")
                 if res.returncode != expected:
                     ok = False
-                    print(f"[{name}] forge {shown}: exit {res.returncode}, expected {expected}", file=sys.stderr)
+                    print(f"[{name}] forgecheck {shown}: exit {res.returncode}, expected {expected}", file=sys.stderr)
             elif step[0] == "edit":
                 _, rel, old, new, note = step
                 p = repo / rel
@@ -221,8 +280,29 @@ def run_demo(name: str, spec: dict, record: bool) -> bool:
     status = "ok" if ok else "MISMATCH"
     print(f"[{name}] {status}")
     if record:
-        (HERE / name / "output.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        text = "\n".join(lines) + "\n"
+        (HERE / name / "output.txt").write_text(text, encoding="utf-8")
+        _sync_readme(HERE / name / "README.md", text)
     return ok
+
+
+def _sync_readme(readme: Path, output: str) -> None:
+    """Replace the first ```text block after '## Actual output' with the recorded output."""
+    if not readme.is_file():
+        return
+    doc = readme.read_text(encoding="utf-8")
+    anchor = doc.find("## Actual output")
+    start = doc.find("```text\n", anchor)
+    end = doc.find("\n```", start + 8)
+    if anchor < 0 or start < 0 or end < 0:
+        return
+    doc = doc[: start + 8] + output.rstrip("\n") + doc[end:]
+    version = subprocess.run(
+        [*forge_cmd(), "--version"], capture_output=True, text=True, encoding="utf-8", check=False
+    ).stdout.split()[-1:]
+    if version:
+        doc = re.sub(r"(Python 3\.\d+, Forge\s+)\S+?(\.\s)", rf"\g<1>{version[0]}\2", doc, count=1)
+    readme.write_text(doc, encoding="utf-8")
 
 
 def main() -> int:

@@ -21,7 +21,7 @@ What this skill covers, and what it deliberately does not.
 
 1. **First step.** What to do and what observable result it produces.
 2. **Decision point.** If X, do Y; if you cannot establish X, stop and report what is missing.
-3. **Record evidence** with `forge verify ... --evidence-out .forge-evidence/<name>.json`.
+3. **Record evidence** with `forgecheck verify ... --evidence-out .forge-evidence/<name>.json`.
 
 Detail that is not needed on every run goes in [references/details.md](references/details.md).
 
