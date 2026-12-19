@@ -1,5 +1,10 @@
 # Project Forge
 
+[![ci](https://github.com/sajjadhaider1016-dot/project-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/sajjadhaider1016-dot/project-forge/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
+![Runtime dependencies: none](https://img.shields.io/badge/runtime%20dependencies-none-brightgreen.svg)
+
 **The evidence-driven engineering toolkit for AI coding agents.**
 
 Forge gives AI coding agents (and the people supervising them) two things:
@@ -68,7 +73,7 @@ Requires Python 3.11 or newer. Full details, including PowerShell, are in
 [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 ```bash
-git clone <your-clone-url> project-forge
+git clone https://github.com/sajjadhaider1016-dot/project-forge.git
 cd project-forge
 python -m venv .venv
 . .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1

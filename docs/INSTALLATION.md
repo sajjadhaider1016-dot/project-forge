@@ -11,7 +11,7 @@ Forge is **not published to PyPI yet**. Install from a clone or from a wheel you
 Linux / macOS:
 
 ```bash
-git clone <your-clone-url> project-forge
+git clone https://github.com/sajjadhaider1016-dot/project-forge.git
 cd project-forge
 python3 -m venv .venv
 . .venv/bin/activate
@@ -22,7 +22,7 @@ forge doctor
 Windows PowerShell:
 
 ```powershell
-git clone <your-clone-url> project-forge
+git clone https://github.com/sajjadhaider1016-dot/project-forge.git
 cd project-forge
 py -3 -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -56,7 +56,7 @@ if another `forge` (for example Foundry's) is earlier on your `PATH`, or run `py
 If you only want the skills, not the CLI:
 
 ```bash
-npx skills add <owner>/<repo>          # after the repository is published; untested
+npx skills add sajjadhaider1016-dot/project-forge   # untested
 ```
 
 Or copy a skill directory from `skills/` into your agent's skills directory by hand. The skills
