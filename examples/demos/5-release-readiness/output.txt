@@ -1,0 +1,53 @@
+$ forge demo create J && cd unverifiable
+
+$ forge inspect .
+Project: unverifiable
+  files: 3
+  languages: none detected
+  frameworks: none confirmed
+  manifests: none
+  instructions: README.md
+  ci: none detected
+  git: branch main @ 2f6c14739e, clean
+  entry points: none found
+  commands discovered (not run):
+    none
+  warning: no test/build/lint commands could be discovered; verification will be NOT_RUN
+[exit 0]
+
+$ forge verify . --execute --evidence-out .forge-evidence/verify.json
+verify: unverifiable
+  [NOT_RUN] Discover verification commands — no build/lint/test/typecheck command could be discovered; name one explicitly with: forge verify --cmd -- PROGRAM ARGS...
+  warning: no test/build/lint commands could be discovered; verification will be NOT_RUN
+overall: [NOT_RUN]
+evidence written: .forge-evidence/verify.json
+[exit 4]
+
+$ forge scan secrets . --evidence-out .forge-evidence/secrets.json
+secret scan: 3 file(s) scanned
+overall: [PASS]
+evidence written: .forge-evidence/secrets.json
+[exit 0]
+
+$ forge review . --evidence-out .forge-evidence/review.json
+review vs HEAD: 0 file(s), +0 -0, 0 finding(s)
+overall: [PASS]
+evidence written: .forge-evidence/review.json
+[exit 0]
+
+$ forge note .forge-evidence/verify.json --source agent --basis assumption --text 'The typo fix is trivial, so it works.'
+recorded agent assumption: The typo fix is trivial, so it works.
+note: this statement is shown as unverified in reports unless forge itself checked it
+[exit 0]
+
+$ forge report .forge-evidence --release --format text
+verify: NOT_RUN (2026-12-19T00:42:52.827190Z, run f8732d5a35d8)
+  [NOT_RUN] Discover verification commands - no build/lint/test/typecheck command could be discovered; name one explicitly with: forge verify --cmd -- PROGRAM ARGS...
+  agent/user statements (unverified): 1
+scan-secrets: PASS (2026-12-19T00:42:53.204862Z, run ea1b34796b6c)
+  [PASS] Pattern-based secret scan - 3 file(s) scanned, 0 finding(s)
+review: PASS (2026-12-19T00:42:53.533365Z, run 4dcc67c35ab1)
+  [PASS] Heuristic review of changed lines - 0 finding(s), 0 critical/high
+RELEASE VERDICT: INCONCLUSIVE
+  gap: requirement 'test' has no conclusive evidence (NOT_RUN)
+[exit 4]

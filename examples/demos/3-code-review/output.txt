@@ -1,0 +1,23 @@
+$ forge demo create N && cd review-diff
+
+$ forge diff .
+diff vs HEAD: 1 file(s), +12 -0
+  modified  +12    -0     app/orders.py
+[exit 0]
+
+$ forge review .
+review vs HEAD: 1 file(s), +12 -0, 4 finding(s)
+      HIGH TLS certificate verification disabled  [app/orders.py:17]
+           evidence: return requests.get("https://rates.example.invalid", verify=False).json()
+           fix: Keep verification on; trust a specific CA bundle instead.
+    MEDIUM Code changed without test changes  [(change set)]
+           evidence: app/orders.py
+           fix: Add or update tests covering the change, or state why existing tests cover it.
+    MEDIUM Debugger breakpoint left in code  [app/orders.py:12]
+           evidence: breakpoint()
+           fix: Remove the breakpoint.
+    MEDIUM SQL built from string formatting  [app/orders.py:13]
+           evidence: return conn.execute(f"SELECT id FROM orders WHERE note LIKE '%{term}%'").fetchall()
+           fix: Use parameterised queries.
+overall: [FAIL]
+[exit 1]

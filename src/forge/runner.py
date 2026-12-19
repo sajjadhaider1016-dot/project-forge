@@ -406,6 +406,9 @@ def run_command(
     run_env = dict(os.environ if env is None else env)
     run_env.setdefault("PYTHONIOENCODING", "utf-8")
     run_env.setdefault("NO_COLOR", "1")
+    # Do not litter the inspected repository with __pycache__ directories, and avoid stale
+    # bytecode when a file is edited and re-run within the same second.
+    run_env.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     run_env.setdefault("CI", run_env.get("CI", "1"))
     kwargs: dict[str, object] = {}
     if sys.platform == "win32":

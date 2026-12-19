@@ -181,3 +181,10 @@ def test_permission_denied_executable(tmp_path):
     exe.chmod(0o644)
     r = run_command([str(exe)], tmp_path)
     assert r.error and ("permission" in r.error.lower() or "could not start" in r.error)
+
+
+def test_python_children_do_not_write_bytecode(tmp_path):
+    (tmp_path / "mod.py").write_text("X = 1\n", encoding="utf-8")
+    res = run_command([sys.executable, "-c", "import mod"], tmp_path, enforce_policy=False)
+    assert res.ok, res.stderr
+    assert not (tmp_path / "__pycache__").exists()
