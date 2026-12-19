@@ -14,7 +14,7 @@ from forge.states import Status, aggregate_status
 
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 DEFAULT_REQUIREMENTS = ("test", "secrets", "review")
-KNOWN_REQUIREMENTS = ("test", "build", "lint", "typecheck", "secrets", "review", "http", "dns", "tls")
+KNOWN_REQUIREMENTS = ("test", "build", "lint", "typecheck", "regression", "secrets", "review", "http", "dns", "tls")
 _BASIS_TITLES = {
     "observed": "Observed facts",
     "user-provided": "User-provided information",
