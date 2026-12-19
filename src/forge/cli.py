@@ -335,10 +335,14 @@ def cmd_verify(args: argparse.Namespace, out: Out) -> int:
                 "discovery",
                 "Discover verification commands",
                 Status.NOT_RUN,
-                f"no {'/'.join(sorted(kinds))} command could be discovered",
+                f"no {'/'.join(sorted(kinds))} command could be discovered; "
+                "name one explicitly with: forge verify --cmd -- PROGRAM ARGS...",
                 kind="discovery",
             )
     blocked_any = False
+    ran_tests: list[tuple[dict[str, Any], dict[str, Any] | None]] = []
+    if args.baseline and not execute:
+        ev.warnings.append("--baseline has no effect without --execute")
     for c in planned:
         title = f"{c['kind']}: {' '.join(c['argv'])}"
         entry: dict[str, Any] = {
@@ -427,9 +431,13 @@ def cmd_verify(args: argparse.Namespace, out: Out) -> int:
                 ev.tests = tests
         entry["status"] = status.value
         ev.check(c["id"], title, status, detail, kind=c["kind"], tests=tests)
+        if c["kind"] == "test" and not res.interrupted:
+            ran_tests.append((c, tests))
         if res.interrupted:
             ev.errors.append("interrupted by user")
             break
+    if args.baseline and execute:
+        _verify_baseline(args, out, ev, root, policy, ran_tests)
     ev.limitations += [
         "Executing tests runs repository code with the user's privileges; forge does not sandbox it.",
         "A passing command proves only what that command checks.",
@@ -444,6 +452,76 @@ def cmd_verify(args: argparse.Namespace, out: Out) -> int:
     if args.cmd is not None and blocked_any:
         code = ExitCode.BLOCKED
     return _finish(args, out, ev, exit_code=code)
+
+
+def _verify_baseline(
+    args: argparse.Namespace,
+    out: Out,
+    ev: Evidence,
+    root: Path,
+    policy: ExecutionPolicy,
+    ran_tests: list[tuple[dict[str, Any], dict[str, Any] | None]],
+) -> None:
+    """Re-run the executed test commands on a snapshot of the baseline ref and attribute failures."""
+    from forge.baseline import BaselineError, compare, snapshot
+    from forge.testresults import parse_summary_text
+
+    ref = args.baseline
+    if not ran_tests:
+        ev.check(
+            "regression",
+            f"Regression check vs {ref}",
+            Status.NOT_RUN,
+            "no test command was executed",
+            kind="regression",
+        )
+        return
+    try:
+        with snapshot(root, ref) as snap:
+            ev.action("execute", f"exported {ref} with git archive into a temporary directory")
+            for c, current in ran_tests:
+                if not out.json_mode:
+                    out.line(f"running on baseline {ref}: {' '.join(c['argv'])}")
+                res = run_command(c["argv"], snap, timeout=args.timeout, policy=policy)
+                base = None if res.error else parse_summary_text(res.stdout + "\n" + res.stderr)
+                ev.commands.append(
+                    {
+                        "id": f"baseline-{c['id']}",
+                        "argv": c["argv"],
+                        "cwd": f"<snapshot of {ref}>",
+                        "source": c["source"],
+                        "status": _command_status(res).value,
+                        "exit_code": res.exit_code,
+                        "duration_s": res.duration_s,
+                        "timed_out": res.timed_out,
+                        "stdout_tail": redact_text(tail(res.stdout))[0],
+                        "stderr_tail": redact_text(tail(res.stderr))[0],
+                        "error": res.error,
+                        "policy": policy.name,
+                    }
+                )
+                cmp = compare(base, current)
+                detail = cmp["detail"]
+                if cmp["new_failures"]:
+                    detail += ": " + ", ".join(cmp["new_failures"][:10])
+                if cmp["pre_existing"]:
+                    detail += "; pre-existing: " + ", ".join(cmp["pre_existing"][:10])
+                if cmp["fixed"]:
+                    detail += "; fixed: " + ", ".join(cmp["fixed"][:10])
+                ev.check(
+                    f"regression-{c['id']}",
+                    f"Regression check vs {ref}: {' '.join(c['argv'])}",
+                    Status(cmp["status"]),
+                    detail,
+                    kind="regression",
+                )
+    except BaselineError as exc:
+        ev.check("regression", f"Regression check vs {ref}", Status.ERROR, str(exc), kind="regression")
+        ev.errors.append(str(exc))
+    ev.limitations.append(
+        "The baseline snapshot contains only tracked files at the ref; untracked dependencies (virtualenvs, "
+        "node_modules, generated files) are absent, which can make baseline results differ."
+    )
 
 
 def cmd_diff(args: argparse.Namespace, out: Out) -> int:
@@ -594,6 +672,100 @@ def cmd_tests_collect(args: argparse.Namespace, out: Out) -> int:
         _print_checks(out, ev.checks)
         out.line(f"overall: {out.status(ev.status.value)}")
     return _finish(args, out, ev, payload={"tests": ev.tests, "reports": results, "errors": ev.errors})
+
+
+def _tests_of(path: Path) -> dict[str, Any] | None:
+    data = load_evidence(path)
+    if data.get("tests"):
+        return dict(data["tests"])
+    for chk in data.get("checks", []):
+        if chk.get("kind") == "test" and chk.get("tests"):
+            return dict(chk["tests"])
+    return None
+
+
+def cmd_compare(args: argparse.Namespace, out: Out) -> int:
+    from forge.baseline import compare
+
+    ev = Evidence("compare", command_line=sys.argv[1:])
+    try:
+        base, current = _tests_of(Path(args.baseline)), _tests_of(Path(args.current))
+    except EvidenceLoadError as exc:
+        raise UsageError(str(exc)) from exc
+    ev.inspected_files += [Path(args.baseline).name, Path(args.current).name]
+    cmp = compare(base, current)
+    ev.check(
+        "regression", "Compare test failures with the baseline", Status(cmp["status"]), cmp["detail"], kind="regression"
+    )
+    ev.limitations.append("Failures are matched by test name; renamed tests appear as new failures and fixes.")
+    if not out.json_mode:
+        out.heading(f"compare: {Path(args.baseline).name} -> {Path(args.current).name}")
+        for label, key in (("new failures", "new_failures"), ("pre-existing", "pre_existing"), ("fixed", "fixed")):
+            items = cmp[key]
+            out.line(f"  {label}: {len(items)}")
+            for name in items[:20]:
+                out.line(f"    - {name}")
+        out.line(f"  {cmp['detail']}")
+        out.line(f"overall: {out.status(ev.status.value)}")
+    return _finish(args, out, ev, payload={"comparison": cmp})
+
+
+def cmd_demo(args: argparse.Namespace, out: Out) -> int:
+    from forge.evals.engine import (
+        ScenarioError,
+        default_evals_dir,
+        load_scenarios,
+        materialise,
+        materialise_git_baseline,
+    )
+
+    evals_dir = default_evals_dir()
+    scenarios = {s["id"]: s for _, s in load_scenarios(evals_dir) if isinstance(s, dict) and "id" in s}
+    if args.demo_cmd == "list":
+        if out.json_mode:
+            out.emit_json(
+                {"demos": [{"id": k, "title": v["title"], "skill": v["skill"]} for k, v in sorted(scenarios.items())]}
+            )
+            return ExitCode.OK
+        for k, v in sorted(scenarios.items()):
+            out.line(f"{k:<24} {v['skill']:<26} {v['title']}")
+        out.line("\ncreate one with: forge demo create <id> [DIRECTORY]")
+        return ExitCode.OK
+    sid = args.id
+    matches = [k for k in scenarios if k == sid or k.split("-", 1)[0] == sid]
+    if len(matches) != 1:
+        raise UsageError(f"unknown demo {sid!r}; run 'forge demo list'")
+    scenario = scenarios[matches[0]]
+    if scenario.get("setup") and any(op.get("op") == "serve" for op in scenario["setup"]):
+        raise UsageError(
+            f"{matches[0]} needs a temporary local server; run it with 'forge eval run --scenario {matches[0]}'"
+        )
+    dest_parent = Path(args.dest or ".").resolve()
+    target = dest_parent / scenario["fixture"]
+    if target.exists():
+        raise UsageError(f"{target} already exists; choose another directory (forge never overwrites)")
+    dest_parent.mkdir(parents=True, exist_ok=True)
+    try:
+        repo, _ = materialise(scenario, evals_dir, dest_parent)
+        if not (repo / ".git").exists() and shutil.which("git"):
+            materialise_git_baseline(repo)
+    except ScenarioError as exc:
+        raise UsageError(str(exc)) from exc
+    if not (repo / ".git").exists():
+        warn("git is not installed: the demo was created without git history, so diff/review will not work")
+    if out.json_mode:
+        out.emit_json({"id": matches[0], "path": str(repo), "user_request": scenario["user_request"]})
+        return ExitCode.OK
+    out.heading(f"{matches[0]}: {scenario['title']}")
+    out.line(f"  created: {repo}")
+    out.line(f"  skill:   {scenario['skill']}")
+    out.line(f"  task:    {scenario['user_request']}")
+    out.line("  next:")
+    out.line(f"    cd {repo}")
+    out.line("    forge inspect .")
+    out.line("    forge verify . --execute")
+    out.line(f"  or give the task above to your agent with the {scenario['skill']} skill installed.")
+    return ExitCode.OK
 
 
 def cmd_probe(args: argparse.Namespace, out: Out) -> int:
@@ -1018,7 +1190,12 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="forge",
         description="Evidence-driven engineering toolkit for AI coding agents.",
-        epilog="Exit codes: 0 ok/PASS, 1 FAIL, 2 usage, 3 ERROR, 4 INCONCLUSIVE/NOT_RUN, 5 blocked by policy.",
+        epilog=(
+            "New here? Try: forge doctor, then forge demo create B, then forge verify api-regression --execute.\n"
+            "Exit codes: 0 ok/PASS, 1 FAIL, 2 usage, 3 ERROR, 4 INCONCLUSIVE/NOT_RUN, 5 blocked by policy.\n"
+            "Docs: https://github.com/sajjadhaider1016-dot/project-forge/blob/main/docs/GETTING-STARTED.md"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     p.add_argument("--version", action="version", version=f"forge {__version__}")
     sub = p.add_subparsers(dest="command", metavar="COMMAND")
@@ -1047,6 +1224,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="allow commands defined by repository files (npm scripts, Makefile)",
     )
     sp.add_argument("--allow-install", action="store_true", help="permit dependency-installation commands in --cmd")
+    sp.add_argument(
+        "--baseline",
+        metavar="REF",
+        help="also run the executed test commands on a snapshot of REF (e.g. HEAD, main) and report which "
+        "failures are new versus pre-existing",
+    )
     sp.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT_S, help="per-command timeout in seconds")
     sp.add_argument("--kind", help="label for --cmd (e.g. test)")
     sp.add_argument("--cmd", action="store_true", help="run exactly the argv that follows: --cmd -- PROGRAM ARGS...")
@@ -1094,6 +1277,19 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("target")
     sp.add_argument("--kind", choices=["evidence", "scenario", "transcript", "skill"])
     sp.add_argument("--strict", action="store_true", help="skills: apply Forge's stricter rules")
+
+    sp = sub.add_parser(
+        "compare", parents=[common, evid], help="separate new test failures from pre-existing ones (two evidence files)"
+    )
+    sp.add_argument("baseline", help="evidence file from the baseline run (e.g. main branch)")
+    sp.add_argument("current", help="evidence file from the run with your change")
+
+    sp = sub.add_parser("demo", help="create a practice repository from a bundled scenario")
+    dsub = sp.add_subparsers(dest="demo_cmd", required=True)
+    dsub.add_parser("list", parents=[common], help="list available demos")
+    dp = dsub.add_parser("create", parents=[common], help="copy a demo repository into DIRECTORY")
+    dp.add_argument("id", help="scenario id or its letter, e.g. B or B-api-regression")
+    dp.add_argument("dest", nargs="?", help="parent directory (default: current directory)")
 
     sp = sub.add_parser("note", parents=[common], help="append an explicitly-labelled claim to an evidence file")
     sp.add_argument("evidence")
@@ -1159,6 +1355,8 @@ HANDLERS = {
     "report": cmd_report,
     "probe": cmd_probe,
     "eval": cmd_eval,
+    "compare": cmd_compare,
+    "demo": cmd_demo,
 }
 
 

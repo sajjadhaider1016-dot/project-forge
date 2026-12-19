@@ -13,10 +13,13 @@ forge doctor
 ## 2. Get a practice repository
 
 ```bash
-python -c "import forge_evals, shutil, pathlib; shutil.copytree(pathlib.Path(forge_evals.__path__[0])/'fixtures'/'api-regression', 'practice')"
-cd practice
-git init -q && git add -A && git -c user.name=me -c user.email=me@example.invalid commit -qm init
+forge demo create B          # B-api-regression: a small JSON API with a regression
+cd api-regression
 ```
+
+`forge demo create` copies a bundled scenario into a new directory, initialises git and
+commits the starting state. It never overwrites an existing directory. `forge demo list` shows
+all seventeen scenarios.
 
 ## 3. Discover the project
 

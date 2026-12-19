@@ -1,0 +1,50 @@
+name: Skill proposal
+description: Propose a new engineering skill (please read docs/SKILL-CONTRIBUTION-GUIDE.md first)
+labels: [skills]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Forge accepts skills that change agent behaviour in a way we can check. Quantity is not a goal.
+        See docs/SKILL-CONTRIBUTION-GUIDE.md for the acceptance process.
+  - type: input
+    id: name
+    attributes:
+      label: Proposed skill name
+      placeholder: "e.g. database-migration-review"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 1. Problem
+      description: What do coding agents get wrong today without this skill? Concrete examples, please.
+    validations:
+      required: true
+  - type: textarea
+    id: usefulness
+    attributes:
+      label: 2. Evidence of usefulness
+      description: Transcripts, incidents, or reviews showing the problem. Why is an existing skill not enough?
+    validations:
+      required: true
+  - type: textarea
+    id: procedure
+    attributes:
+      label: Outline of the procedure
+      description: Key steps, decision points, and what the agent must never do.
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: How would we evaluate it?
+      description: A fixture repository and the expected and forbidden behaviour.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Commitments
+      options:
+        - label: The content is my own or compatibly licensed (Apache-2.0); nothing is copied from other skill collections.
+          required: true
+        - label: I will add a scenario and run `forge skills validate --strict` and `forge eval run`.

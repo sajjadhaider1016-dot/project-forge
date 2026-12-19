@@ -3,6 +3,17 @@
 Thank you for helping. Forge's value depends on being trustworthy, so contributions are held to
 one rule above all: **do not claim what you have not verified.**
 
+## Your first contribution
+
+1. Pick an issue labelled `good first issue`, or a task from the
+   [contributor roadmap](docs/CONTRIBUTOR-ROADMAP.md). Comment that you are working on it.
+2. Fork, then `git clone` your fork and follow *Development setup* below.
+3. Make the change with a test. Run the checks below.
+4. Open a pull request using the template; paste the commands you ran and their results.
+
+New skills follow the [skill contribution process](docs/SKILL-CONTRIBUTION-GUIDE.md); start from
+[templates/skill/](templates/skill/). How the community works: [docs/COMMUNITY-GUIDE.md](docs/COMMUNITY-GUIDE.md).
+
 ## Development setup
 
 ```bash
@@ -21,9 +32,12 @@ python -m pytest -q
 forge skills validate --strict
 forge eval validate
 forge eval run
+python examples/demos/run_demos.py
+python scripts/check_cli_docs.py
+python skills/documentation-engineering/scripts/check_docs.py .
 ```
 
-CI runs the same commands on Linux, Windows and macOS. In the pull request, paste what you ran
+CI runs the same commands (tests on Linux, Windows and macOS). In the pull request, paste what you ran
 and the actual result; say which platforms you did not test.
 
 ## Rules for code

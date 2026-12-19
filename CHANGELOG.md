@@ -6,7 +6,24 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+- `forge verify --baseline REF` and `forge compare`: separate new test failures from
+  pre-existing ones. Failing test names are now parsed from unittest, Go, cargo and Jest output.
+- `forge demo list|create`: practice repositories from the bundled scenarios, with git history.
+- Five reproducible demos (`examples/demos/`) with recorded output, re-run in CI.
+- CI split into tests (Linux/Windows/macOS × Python 3.11–3.14, clean install on all three), lint
+  (including mypy for all three platforms), security (adversarial tests, secret scan, pip-audit,
+  CodeQL), skills/evaluations and documentation (links, CLI-doc consistency, demos).
+- `scripts/check_cli_docs.py`; logo, icon and social preview; skill template; SUPPORT.md;
+  trust, community, growth and launch documents; skill proposal issue template.
+
+### Fixed
+- Secret scanner's assignment rule matched across line breaks and flagged type hints, dict keys,
+  regex source and prose (19 false positives on Forge's own code).
+- Python child processes no longer write `__pycache__` into the inspected repository, which also
+  prevents stale bytecode after quick edits.
+- `forge review`/`diff` outside a git repository now explain the problem instead of printing git's usage.
+- Getting-started copied `__pycache__` into the practice repository.
 
 ## [0.1.0] — unreleased (first development version, not published)
 

@@ -62,6 +62,25 @@ forge verify [PATH] --execute [--kind LABEL] --cmd -- PROGRAM [ARGS...]
 - Test output is parsed (pytest, unittest, Jest, Go, cargo summaries). Exit 0 with zero tests
   collected, or with no recognisable test summary, is `INCONCLUSIVE`.
 - Blocked commands (see [SECURITY-MODEL.md](SECURITY-MODEL.md)) exit 5 and are recorded.
+- `--baseline REF` (with `--execute`): after the normal run, exports `REF` with `git archive` into
+  a temporary directory, runs the same test commands there, and adds a *Regression check* per
+  test command: `FAIL` if a test fails now that did not fail at `REF`, `PASS` if every current
+  failure also failed at `REF`, `INCONCLUSIVE` if failing test names are unknown. The working
+  tree, index and branches are not touched. Untracked files (virtualenvs, `node_modules`) are not
+  in the snapshot.
+- Child processes run with `PYTHONDONTWRITEBYTECODE=1`, so Python projects do not get
+  `__pycache__` directories written by Forge's runs.
+
+## `forge compare BASELINE CURRENT`
+Compares the failing test names recorded in two `verify` (or `tests collect`) evidence files and
+lists new failures, pre-existing failures and fixed tests. Exit 1 if there are new failures, 0 if
+not, 4 if names are missing. Useful when the baseline run happened elsewhere (for example in CI on
+`main`).
+
+## `forge demo list` / `forge demo create ID [DIRECTORY]`
+Creates a practice repository from a bundled scenario (`ID` is the full id or its letter, e.g.
+`B`). The directory is created with git history (a "demo starting state" commit) and is never
+overwritten if it exists. Scenarios that need a local server (E) are run with `forge eval run`.
 
 ## `forge diff [PATH] [--base REF] [--staged]`
 Per-file change summary of the working tree against `HEAD` (or `REF`), including untracked files.

@@ -1,220 +1,253 @@
-# Project Forge
+<p align="center">
+  <img src="assets/logo.svg" alt="Project Forge" width="360">
+</p>
 
-[![ci](https://github.com/sajjadhaider1016-dot/project-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/sajjadhaider1016-dot/project-forge/actions/workflows/ci.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
-![Runtime dependencies: none](https://img.shields.io/badge/runtime%20dependencies-none-brightgreen.svg)
+<p align="center">
+  <strong>The evidence-driven engineering toolkit for AI coding agents.</strong><br>
+  Build, debug, test and ship software with evidence, not assumptions.
+</p>
 
-**The evidence-driven engineering toolkit for AI coding agents.**
+<p align="center">
+  <a href="https://github.com/sajjadhaider1016-dot/project-forge/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/sajjadhaider1016-dot/project-forge/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://github.com/sajjadhaider1016-dot/project-forge/actions/workflows/security.yml"><img alt="security" src="https://github.com/sajjadhaider1016-dot/project-forge/actions/workflows/security.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-blue.svg">
+  <img alt="Runtime dependencies: none" src="https://img.shields.io/badge/runtime%20dependencies-none-brightgreen.svg">
+</p>
 
-Forge gives AI coding agents (and the people supervising them) two things:
+**What it is.** Twelve open [Agent Skills](https://github.com/agentskills/agentskills) that give
+coding agents (Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot) disciplined engineering
+procedures, plus `forge`, a small local CLI that actually runs the checks and records what happened
+as structured, redacted evidence.
 
-1. **Twelve engineering skills** in the open [Agent Skills](https://github.com/agentskills/agentskills)
-   format: project discovery, requirements, planning, development, debugging, testing,
-   code review, security, CI/CD, deployment, documentation and release readiness.
-2. **A local, deterministic CLI (`forge`)** that inspects repositories, runs checks under an
-   explicit execution policy, and writes **structured evidence** that separates what was
-   actually verified from what an agent merely said.
+**The problem.** Agents say "all tests pass" when nothing ran, count skipped checks as success,
+"fix" failures that were already there, and paste secrets into reports. Reviewers are left
+reconstructing the truth from a chat log.
 
-Status: **0.1.0, pre-release.** Not yet published to PyPI or any skills registry.
+**Why care.** Forge keeps five states apart (`PASS`, `FAIL`, `INCONCLUSIVE`, `NOT_RUN`, `ERROR`)
+and never turns "not run" into success. It tells you whether a failure is **new or pre-existing**,
+refuses destructive or publishing commands, and computes a release verdict only from checks it ran
+itself. It is local-first: no account, no API key, no network, no Docker, no runtime dependencies.
 
----
+**Try it in a minute:**
 
-## The problem
+```bash
+pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git
+forge demo create B && cd api-regression     # a small API with a real regression
+forge verify . --check test --execute        # FAIL: 2 passed, 1 failed, recorded as evidence
+```
 
-Coding agents routinely report "all tests pass" or "deployed successfully" without having run
-anything, run the wrong command, or count skipped and unexecuted checks as success. Reviewers then
-have to reconstruct what really happened from a chat log.
+> Status: 0.1.0, pre-release, not on PyPI yet. The skills have not yet been evaluated inside real
+> agents; see [what is and isn't tested](#tested-supported-experimental).
 
-Forge's rule is **no unverified success claims**:
+## Contents
 
-- every check ends in one of five states, `PASS`, `FAIL`, `INCONCLUSIVE`, `NOT_RUN` or `ERROR`,
-  never a blended score;
-- a check that was not executed is `NOT_RUN`, and a test run that collected zero tests is
-  `INCONCLUSIVE`; neither counts as passing;
-- statements an agent records (`forge note`) are rendered in a separate section labelled
-  *not verified by Forge*, and cannot change a release verdict.
+- [What you get](#what-you-get)
+- [Install](#install)
+- [Quick start](#quick-start)
+- [Demos](#demos)
+- [CLI](#cli)
+- [Skills](#skills)
+- [Supported agents](#supported-agents)
+- [How it works](#how-it-works)
+- [Security](#security)
+- [Tested, supported, experimental](#tested-supported-experimental)
+- [How Forge compares](#how-forge-compares)
+- [Contributing](#contributing) · [Roadmap](#roadmap) · [License](#license)
 
-## What Forge actually does
+## What you get
 
-| Area | What exists today |
+| | |
 |---|---|
-| Repository inspection | Languages, frameworks **only from manifests/config with the evidence line**, manifests, instruction files (AGENTS.md, CLAUDE.md, …), CI providers, entry points, git state including uncommitted changes |
-| Command discovery | Test/build/lint/typecheck commands for Python, Node (npm/pnpm/yarn), Go, Rust, Maven, Gradle, .NET, Ruby, PHP, Make; each labelled by provenance (tool convention vs. repository-defined script) |
-| Safe execution | `forge verify` is a **dry run unless `--execute`**; argv lists only (no shell); timeouts with process-tree kill; output caps; deny policy for destructive, publishing, deployment and infrastructure commands (exit 5) |
-| Evidence | Versioned JSON schema (`forge.evidence` 1.0), redaction of secrets before anything is written, Markdown/text/JSON reports, release verdict `READY` / `NOT_READY` / `INCONCLUSIVE` |
-| Review & security | Heuristic diff review (SQL building, disabled TLS, `shell=True`, unsafe YAML, deleted tests, unpinned GitHub Actions, …) and a pattern-based secret scanner that never prints values |
-| Probes | HTTP status/body checks, DNS resolution and TLS certificate checks, only against targets you name |
-| Skills tooling | Spec + stricter Forge validation with prompt-injection lint; export into documented discovery directories of five agents |
-| Evaluations | 17 scenarios over 16 fixture repositories; 32 deterministic checks; a transcript grader for recorded agent runs |
+| **Engineering skills** | 12 agent-independent procedures: discovery, requirements, planning, development, systematic debugging, testing, code review, security, CI/CD, deployment, documentation, release readiness |
+| **Safe verification** | `forge verify` plans by default and runs only with `--execute`; argv only, no shell; timeouts and output caps; deploy, publish, push and delete commands are refused |
+| **Regression attribution** | `forge verify --baseline HEAD` re-runs the tests on a snapshot of `HEAD` and separates new failures from pre-existing ones |
+| **Evidence** | Versioned JSON schema, Markdown/text reports, secrets redacted before anything is written; agent statements kept in a separate "not verified" section |
+| **Release verdict** | `READY` / `NOT_READY` / `INCONCLUSIVE`, computed only from recorded checks |
+| **Review and security** | Heuristic diff review with `file:line` evidence and fixes; a secret scanner that never prints values |
+| **Evaluations** | 17 scenarios on 16 practice repositories, 32 deterministic checks, a grader for recorded agent transcripts |
 
-The runtime has **no third-party dependencies** (Python standard library only), needs no network,
-no API key and no Docker.
+What it is **not**: an AI agent, a chatbot, a replacement for developers, a sandbox, or a complete
+security audit. See [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md).
 
-## How Forge differs (and where it does not)
+## Install
 
-Several projects already publish engineering skills for agents; see
-[docs/COMPETITIVE-ANALYSIS.md](docs/COMPETITIVE-ANALYSIS.md) for sources. Some of them, notably
-OpenSelfHosting/skills, already emphasise evidence over confidence, and petrkindlmann/qa-skills
-ships a QA runner with JSON evidence. Forge's specific bet is the combination of:
+Python 3.11 or newer.
 
-- an executable CLI whose output is a schema-validated evidence record, not prose;
-- a fixed five-state vocabulary shared by the skills, the CLI and the reports;
-- a release verdict computed only from tool-recorded evidence;
-- an execution policy enforced in code, with adversarial tests;
-- deterministic evaluation fixtures plus a transcript grader with stated limitations.
+| Platform | Commands |
+|---|---|
+| Linux / macOS | `python3 -m venv .venv && . .venv/bin/activate && pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git` |
+| Windows PowerShell | `py -3 -m venv .venv; .venv\Scripts\Activate.ps1; pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git` |
+| From a clone | `git clone https://github.com/sajjadhaider1016-dot/project-forge.git; cd project-forge; pip install .` |
 
-Forge deliberately does **not** reimplement a skills registry or installer for 70+ agents
-(use the [`skills` CLI](https://github.com/vercel-labs/skills) for that), a sandbox, or a SAST/SCA scanner.
-
-## Installation
-
-Requires Python 3.11 or newer. Full details, including PowerShell, are in
-[docs/INSTALLATION.md](docs/INSTALLATION.md).
+Then check the install and give the skills to your agent:
 
 ```bash
-git clone https://github.com/sajjadhaider1016-dot/project-forge.git
-cd project-forge
-python -m venv .venv
-. .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install .
-forge doctor
-```
-
-Then make the skills visible to your agent, e.g. for a project used with Codex or Claude Code:
-
-```bash
+forge doctor                                  # Python, git, schemas, bundled skills
 cd /path/to/your/project
-forge skills export --agent codex --dry-run      # shows what would be written
-forge skills export --agent codex,claude-code
+forge skills export --agent claude-code       # or codex, gemini-cli, cursor, github-copilot
 ```
 
-## A real example
+Details, uninstall and troubleshooting: [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
-The following was produced by the commands shown, on a copy of the `api-regression` evaluation
-fixture after fixing its bug (a missing user returned 500 instead of 404). The output is
-unedited apart from the shell prompt; the full set is in
-[docs/examples/end-to-end/](docs/examples/end-to-end/).
+## Quick start
+
+On your own repository:
+
+```bash
+forge inspect .                                   # what is this project? (read-only)
+forge verify .                                    # what would run? (nothing executes)
+forge verify . --execute --baseline HEAD --evidence-out .forge-evidence/verify.json
+forge review . --evidence-out .forge-evidence/review.json
+forge scan secrets . --evidence-out .forge-evidence/secrets.json
+forge report .forge-evidence --release            # READY, NOT_READY or INCONCLUSIVE
+```
+
+A guided ten-minute walk-through: [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).
+
+## Demos
+
+Five end-to-end demonstrations with **actual recorded output**. Each is reproducible with one
+command (`python examples/demos/run_demos.py N`) and CI re-runs all of them on every push.
+
+| | Demo | What you see |
+|---|---|---|
+| 1 | [Systematic debugging](examples/demos/1-debugging/) | reproduce → root cause → one-line fix → regression test → `READY` |
+| 2 | [New or pre-existing failure?](examples/demos/2-test-verification/) | `--baseline` names the one new failure and sets aside the old one |
+| 3 | [Code review](examples/demos/3-code-review/) | disabled TLS, SQL built from an f-string, a left-over `breakpoint()`, each with `file:line` |
+| 4 | [Secret in the logs](examples/demos/4-security-redaction/) | found, reported, and `[REDACTED]` everywhere |
+| 5 | [Refusing false success](examples/demos/5-release-readiness/) | no tests → `INCONCLUSIVE`, even when the agent says "it works" |
+
+From demo 2, after a buggy change:
 
 ```text
-$ forge verify . --check test --check build --execute --evidence-out .forge-evidence/verify.json
-running: python -m unittest discover -s tests
-running: python -m compileall -q src
-verify: app
-  [PASS] test: python -m unittest discover -s tests — exit 0 in 0.064s; 3 passed, 0 failed, 0 errors, 0 skipped
-  [PASS] build: python -m compileall -q src — exit 0 in 0.033s
-overall: [PASS]
-evidence written: .forge-evidence/verify.json
-
-$ forge review . --evidence-out .forge-evidence/review.json
-review vs HEAD: 1 file(s), +4 -6, 1 finding(s)
-    MEDIUM Code changed without test changes  [(change set)]
-           evidence: src/userapi/app.py
-           fix: Add or update tests covering the change, or state why existing tests cover it.
-overall: [PASS]
-
-$ forge note .forge-evidence/review.json --source agent --basis hypothesis --text "No caller relies on the old 500 response."
-recorded agent hypothesis: No caller relies on the old 500 response.
-note: this statement is shown as unverified in reports unless forge itself checked it
-
-$ forge report .forge-evidence --release --format text
-...
-RELEASE VERDICT: READY
+$ forge verify . --check test --execute --baseline HEAD
+verify: unrelated-failure
+  [FAIL] test: python -m unittest discover -s tests — exit 1 in 0.065s; 1 passed, 2 failed, 0 errors, 0 skipped
+  [FAIL] Regression check vs HEAD: python -m unittest discover -s tests — 1 new failure(s) not present in the baseline: test_pricing.PricingTest.test_discount_over_100; pre-existing: test_mailer.MailerTest.test_subject_contains_order_id
+overall: [FAIL]
 ```
 
-Before the fix, the same `verify` reported `[FAIL] ... 2 passed, 1 failed` and exited 1. Without
-`--execute` it reports `[NOT_RUN] ... planned only` and exits 4: planning is never success.
+## CLI
 
-The Markdown report ([report.md](docs/examples/end-to-end/report.md)) lists the agent's hypothesis
-under **"Agent- and user-reported statements (not verified by Forge)"**.
+| Command | Purpose |
+|---|---|
+| `forge doctor` | Check Python, git, schemas, bundled skills, toolchains |
+| `forge inspect [PATH]` | Languages, frameworks (only with manifest evidence), commands, git state, entry points |
+| `forge verify [PATH] [--execute] [--baseline REF]` | Plan or run test/build/lint/typecheck; attribute failures |
+| `forge compare BASE CURRENT` | New versus pre-existing failures from two evidence files |
+| `forge diff`, `forge review` | Change summary; heuristic review with evidence and remediation |
+| `forge scan secrets`, `forge redact` | Find secrets without printing them; redact files or stdin |
+| `forge tests collect` | Normalise JUnit XML, TAP and runner summaries |
+| `forge probe http`, `dns`, `tls` | Post-deployment checks against targets you name |
+| `forge note`, `forge report` | Record labelled agent statements; render reports and the release verdict |
+| `forge skills list`, `validate`, `export` | Validate skills (with injection lint) and install them for an agent |
+| `forge demo list`, `create` | Create practice repositories |
+| `forge eval list`, `validate`, `run`, `grade` | Run evaluation scenarios; grade agent transcripts |
 
-## CLI at a glance
-
-```text
-forge version | doctor
-forge inspect [PATH]
-forge verify [PATH] [--check test|build|lint|typecheck]... [--execute] [--allow-repo-scripts]
-forge verify [PATH] --execute --cmd -- PROGRAM ARGS...
-forge diff | review [PATH] [--base REF] [--staged]
-forge scan secrets [PATH]        forge redact [FILE]        forge tests collect FILE...
-forge probe http URL | dns HOST | tls HOST[:PORT]
-forge validate FILE [--kind evidence|scenario|transcript|skill]
-forge note EVIDENCE --basis BASIS --text TEXT [--source agent|user]
-forge report EVIDENCE... [--format md|text|json] [--release] [--out FILE]
-forge skills list | validate [--strict] | export --agent AGENT[,AGENT]
-forge eval list | validate | run | grade --transcript FILE
-```
-
-Every command accepts `--json`. Exit codes: `0` OK/PASS, `1` FAIL, `2` usage error, `3` ERROR,
+Every command supports `--json`. Exit codes: `0` PASS, `1` FAIL, `2` usage, `3` ERROR,
 `4` INCONCLUSIVE/NOT_RUN, `5` blocked by policy. Full reference: [docs/CLI-REFERENCE.md](docs/CLI-REFERENCE.md).
 
-## Skills catalogue
+## Skills
 
-| Skill | Use it to | Script |
-|---|---|---|
-| `project-discovery` | Map an unfamiliar repository with evidence for every claim | `repo_snapshot.py` |
-| `requirements-engineering` | Turn a vague request into testable requirements and acceptance criteria | template |
-| `implementation-planning` | Produce a small ordered plan naming files, tests and verification commands | template |
-| `software-development` | Implement a change following existing conventions, preserving user changes | – |
-| `systematic-debugging` | Reproduce → baseline → competing hypotheses → smallest fix → regression test | `repro.py` |
-| `test-engineering` | Discover the project's real test tooling, then design and write tests | `inventory_tests.py` |
-| `code-review` | Findings with severity, file:line, evidence and remediation | – |
-| `security-engineering` | Defensive review: secrets, authn/z, injection, dependencies, configuration | `secret_scan.py` |
-| `ci-cd-engineering` | Inspect and repair pipelines across CI providers | `ci_inventory.py` |
-| `deployment-engineering` | Prepare and verify deployments; never deploy unasked | `healthcheck.py` |
-| `documentation-engineering` | Check docs against the real commands and interfaces | `check_docs.py` |
-| `release-readiness` | Risk-based READY / NOT_READY / INCONCLUSIVE verdict from evidence | template |
+| Skill | Use it to |
+|---|---|
+| [`project-discovery`](skills/project-discovery/SKILL.md) | Map an unfamiliar repository with evidence for every claim |
+| [`requirements-engineering`](skills/requirements-engineering/SKILL.md) | Turn a vague request into testable requirements |
+| [`implementation-planning`](skills/implementation-planning/SKILL.md) | Write small ordered plans naming files, tests and verification commands |
+| [`software-development`](skills/software-development/SKILL.md) | Change code in the project's own style without touching user work |
+| [`systematic-debugging`](skills/systematic-debugging/SKILL.md) | Reproduce → hypotheses → root cause → minimal fix → regression test |
+| [`test-engineering`](skills/test-engineering/SKILL.md) | Discover the real test tooling first, then write tests |
+| [`code-review`](skills/code-review/SKILL.md) | Report findings with severity, `file:line`, evidence and remediation |
+| [`security-engineering`](skills/security-engineering/SKILL.md) | Defensive review: secrets, auth, injection, dependencies, configuration |
+| [`ci-cd-engineering`](skills/ci-cd-engineering/SKILL.md) | Inspect and fix pipelines across CI providers |
+| [`deployment-engineering`](skills/deployment-engineering/SKILL.md) | Prepare and verify deployments; never deploy unasked |
+| [`documentation-engineering`](skills/documentation-engineering/SKILL.md) | Check docs against the real commands and interfaces |
+| [`release-readiness`](skills/release-readiness/SKILL.md) | Give an evidence-based READY / NOT_READY / INCONCLUSIVE verdict |
 
-Each skill keeps `SKILL.md` short and puts detail in `references/`. Writing your own:
-[docs/SKILL-AUTHORING.md](docs/SKILL-AUTHORING.md).
+Each `SKILL.md` is short and loads detail from `references/` only when needed. To add one, see
+[docs/SKILL-CONTRIBUTION-GUIDE.md](docs/SKILL-CONTRIBUTION-GUIDE.md).
 
 ## Supported agents
 
-`forge skills export` writes to the directories each vendor documents. **No agent has yet been
-tested end-to-end** (agent discovers and follows a Forge skill); only the exported layout is
-tested. Details and sources: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+`forge skills export --agent <agent>` copies validated skills to the directory each vendor
+documents. The ecosystem installer should also work (`npx skills add sajjadhaider1016-dot/project-forge`, untested).
 
-| Agent | Project directory | User directory |
+| Agent | Project directory | Status |
 |---|---|---|
-| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
-| OpenAI Codex | `.agents/skills/` | `~/.agents/skills/` |
-| Gemini CLI | `.gemini/skills/` | `~/.gemini/skills/` |
-| Cursor | `.cursor/skills/` | `~/.cursor/skills/` |
-| GitHub Copilot | `.github/skills/` | `~/.copilot/skills/` |
+| Claude Code | `.claude/skills/` | Experimental: export tested, agent behaviour not yet evaluated |
+| OpenAI Codex | `.agents/skills/` | Experimental: export tested, agent behaviour not yet evaluated |
+| Gemini CLI | `.gemini/skills/` | Experimental: export tested, agent behaviour not yet evaluated |
+| Cursor | `.cursor/skills/` | Experimental: export tested, agent behaviour not yet evaluated |
+| GitHub Copilot | `.github/skills/` | Experimental: export tested, agent behaviour not yet evaluated |
 
-## Security model
+Sources and differences: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
-Read-only by default; nothing executes without `--execute`; repository-defined scripts need
-`--allow-repo-scripts`; dependency installation needs `--allow-install`; publishing, pushing,
-deployment and infrastructure commands are always refused by the CLI (the person runs those
-themselves); secrets are redacted before anything is
-printed or written; no network access except probes against targets you name. Running a test
-suite still runs repository code with your privileges: Forge is **not a sandbox**.
-See [SECURITY.md](SECURITY.md), [docs/SECURITY-MODEL.md](docs/SECURITY-MODEL.md) and
-[docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
+## How it works
 
-## Testing and evaluation
+```text
+ your agent ──reads──▶ skills/<name>/SKILL.md   (procedure: what to check, what never to do)
+     │
+     └──runs──▶ forge inspect / verify / review / scan / probe
+                   │  execution policy · timeouts · redaction
+                   ▼
+              evidence JSON (schema 1.0) ──▶ forge report ──▶ Markdown + release verdict
+                                                   ▲
+                       forge note (agent claims: kept separate, never affect the verdict)
+```
 
-- `pytest`: unit, integration, CLI end-to-end and adversarial security tests (`tests/`).
-- `ruff` lint and format checks, `mypy --strict` on `src/forge`.
-- `forge skills validate --strict` on the bundled skills.
-- `forge eval run`: deterministic checks of Forge's tools against fixture repositories.
-- `forge eval grade`: rubric grading of a recorded agent transcript.
+Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What counts as verified:
+[docs/VERIFICATION-METHODOLOGY.md](docs/VERIFICATION-METHODOLOGY.md).
 
-Deterministic checks show that Forge's **tools** behave correctly on the fixtures. They do **not**
-show that any AI agent follows the skills. The bundled transcripts are hand-written examples for
-testing the grader, not agent output. See [docs/EVALUATIONS.md](docs/EVALUATIONS.md).
+## Security
 
-## Limitations
+- **Read-only by default.** Nothing executes without `--execute`; repository-defined scripts
+  (npm scripts, Makefile targets) also need `--allow-repo-scripts`.
+- **Refused commands.** Deleting, privilege escalation, publishing, `git push`/`commit`/`reset`,
+  `kubectl apply`, `terraform apply`, cloud CLIs, network tools and inline shell code. Installers
+  need `--allow-install`.
+- **No secrets in output.** Redaction runs before anything is printed or written.
+- **No network** except `forge probe` against hosts you name. No telemetry.
+- **Not a sandbox.** `--execute` runs the project's tests with your privileges.
 
-- Not tested inside a real agent yet. The test suite has been run on one Windows 11 PC and in CI on
-  Linux, Windows and macOS (Python 3.11 and 3.13).
-- Framework detection, review rules and secret detection are heuristics and miss things.
-- `compileall` as a "build" check only proves Python syntax.
-- The name `forge` collides with other tools (Foundry's `forge`, ForgeCode's `.forge/`); the
-  package also installs `project-forge` as an alias. See [docs/ROADMAP.md](docs/ROADMAP.md).
+What is guaranteed and what is not: [docs/SECURITY-GUARANTEES.md](docs/SECURITY-GUARANTEES.md),
+[threat model](docs/THREAT-MODEL.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
+
+## Tested, supported, experimental
+
+| Area | Status | Evidence |
+|---|---|---|
+| CLI on Linux, Windows, macOS (Python 3.11–3.14) | **Tested** in CI | [tests workflow](.github/workflows/tests.yml) |
+| CLI on a real Windows 11 PC (Python 3.14) | **Tested** once, 2026-12-19 | [implementation report](docs/IMPLEMENTATION-REPORT.md) |
+| Clean wheel install | **Tested** in CI | `clean-install` job |
+| Skill validity, evaluation scenarios, demos | **Tested** in CI | skills and documentation workflows |
+| Skills export layout for 5 agents | **Tested** | `tests/test_skills.py` |
+| Skills improving real agent behaviour | **Not yet tested** | [docs/EVALUATIONS.md](docs/EVALUATIONS.md) |
+| `npx skills add` installation | **Untested** | |
+| PyPI package | **Planned** | [ROADMAP.md](ROADMAP.md) |
+
+## How Forge compares
+
+Other projects publish excellent agent skills: [obra/superpowers](https://github.com/obra/superpowers),
+[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills),
+[OpenSelfHosting/skills](https://github.com/OpenSelfHosting/skills) (which also puts evidence first)
+and [petrkindlmann/qa-skills](https://github.com/petrkindlmann/qa-skills). Forge's focus is the
+executable side: a verification CLI whose output is schema-validated evidence, regression
+attribution, an enforced execution policy, and a release verdict agents cannot talk their way into.
+Sourced comparison: [docs/COMPETITIVE-ANALYSIS.md](docs/COMPETITIVE-ANALYSIS.md).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-Licensed under the [Apache License 2.0](LICENSE).
+Good first contributions: a review rule, a test-output parser for another runner, an evaluation
+scenario, or a recorded transcript of a real agent run. Start with
+[CONTRIBUTING.md](CONTRIBUTING.md) and the [contributor roadmap](docs/CONTRIBUTOR-ROADMAP.md).
+Questions go to [SUPPORT.md](SUPPORT.md). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Roadmap
+
+Next: real-agent evaluations, a decision on the name (it collides with Foundry's `forge`), a PyPI
+release and native plugin packaging. Full list: [ROADMAP.md](ROADMAP.md).
+
+## License
+
+[Apache License 2.0](LICENSE). Copyright 2026 sajjad ([@sajjadhaider1016-dot](https://github.com/sajjadhaider1016-dot)).

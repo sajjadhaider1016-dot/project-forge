@@ -141,7 +141,8 @@ def parse_summary_text(text: str) -> dict[str, Any] | None:
             _count(r"(\d+) skipped", body) + _count(r"(\d+) todo", body),
             _count(r"(\d+) total", body),
         )
-        return _result(total or passed + failed + skipped, passed, failed, 0, skipped, "jest-summary")
+        fails = re.findall(r"^\s*(?:✕|×)\s+(.+?)(?:\s+\(\d+\s*m?s\))?\s*$", text, re.M)
+        return _result(total or passed + failed + skipped, passed, failed, 0, skipped, "jest-summary", fails)
     um = list(_UNITTEST.finditer(text))
     if um:
         last = um[-1]
@@ -152,13 +153,22 @@ def parse_summary_text(text: str) -> dict[str, Any] | None:
             _count(r"errors=(\d+)", details),
             _count(r"skipped=(\d+)", details),
         )
-        return _result(total, max(total - failed - errors - skipped, 0), failed, errors, skipped, "unittest-summary")
+        fails = [
+            f"{m.group(2)}.{m.group(1)}"
+            if m.group(2) and not m.group(2).endswith(m.group(1))
+            else (m.group(2) or m.group(1))
+            for m in re.finditer(r"^(?:FAIL|ERROR): (\S+) \(([^)\s]+)\)", text, re.M)
+        ]
+        return _result(
+            total, max(total - failed - errors - skipped, 0), failed, errors, skipped, "unittest-summary", fails
+        )
     cm = list(_CARGO.finditer(text))
     if cm:
         p = sum(int(x.group(2)) for x in cm)
         f = sum(int(x.group(3)) for x in cm)
         s = sum(int(x.group(4)) for x in cm)
-        return _result(p + f + s, p, f, 0, s, "cargo-summary")
+        fails = re.findall(r"^test (\S+) \.\.\. FAILED", text, re.M)
+        return _result(p + f + s, p, f, 0, s, "cargo-summary", fails)
     if _GO_LINE.search(text):
         passed = len(re.findall(r"^--- PASS", text, re.M))
         failed = len(re.findall(r"^--- FAIL", text, re.M))
@@ -168,7 +178,8 @@ def parse_summary_text(text: str) -> dict[str, Any] | None:
         if passed + failed + skipped == 0:
             # go test without -v reports packages only.
             return _result(pkg_ok + pkg_fail, pkg_ok, pkg_fail, 0, 0, "go-test-packages")
-        return _result(passed + failed + skipped, passed, failed, 0, skipped, "go-test-verbose")
+        fails = re.findall(r"^\s*--- FAIL: (\S+)", text, re.M)
+        return _result(passed + failed + skipped, passed, failed, 0, skipped, "go-test-verbose", fails)
     return None
 
 

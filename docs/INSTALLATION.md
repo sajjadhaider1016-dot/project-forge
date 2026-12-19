@@ -4,7 +4,13 @@ Forge needs **Python 3.11 or newer**. Git is optional but needed for `diff`, `re
 section of `inspect`. No other runtime dependency, no network access, no API key and no Docker
 is required.
 
-Forge is **not published to PyPI yet**. Install from a clone or from a wheel you build.
+Forge is **not published to PyPI yet**. The quickest install is straight from GitHub:
+
+```bash
+python -m pip install git+https://github.com/sajjadhaider1016-dot/project-forge.git
+```
+
+Or install from a clone or from a wheel you build, as below.
 
 ## 1. From a clone (all platforms)
 

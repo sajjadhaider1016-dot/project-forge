@@ -10,7 +10,8 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-authors = [{ name = "Project Forge contributors" }]
+authors = [{ name = "sajjad" }]
+maintainers = [{ name = "sajjad" }]
 keywords = ["agent-skills", "ai-agents", "verification", "evidence", "developer-tools"]
 classifiers = [
   "Development Status :: 3 - Alpha",
