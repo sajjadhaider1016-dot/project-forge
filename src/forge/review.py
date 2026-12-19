@@ -410,10 +410,11 @@ def review_changes(files: list[FileChange]) -> list[dict[str, Any]]:
             )
         if fc.added_lines:
             text = "\n".join(t for _, t in fc.added_lines)
-            secret_findings: list[dict[str, Any]] = []
-            scan_text(text, fc.path, secret_findings, rule_prefix="review/secret")
+            # scan_text redacts each matched value before it is stored, so these hold no secret text.
+            leak_hits: list[dict[str, Any]] = []
+            scan_text(text, fc.path, leak_hits, rule_prefix="review/secret")
             line_map = [ln for ln, _ in fc.added_lines]
-            for sf in secret_findings:
+            for sf in leak_hits:
                 sf["id"] = f"review-{len(findings) + 1}"
                 idx = (sf.get("line") or 1) - 1
                 sf["line"] = line_map[idx] if 0 <= idx < len(line_map) else None
