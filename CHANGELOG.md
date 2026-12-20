@@ -8,6 +8,16 @@ All notable changes are recorded here. The format follows
 
 Planned as 0.2.0; the first PyPI upload will be the release candidate 0.2.0rc1 (not published yet).
 
+### Added (chat)
+- `forgecheck ask` and `forgecheck chat`: ask questions about your code and get answers that cite
+  `path:line`. Works with Claude (Anthropic SDK, optional `forgecheck[chat]` extra), OpenAI,
+  Google Gemini, and local OpenAI-compatible servers such as Ollama. Files are chosen per question
+  by local keyword search; secrets are redacted and `.env`/key files are never read; `--dry-run`
+  shows what would be sent. Forge evidence can be included with `--evidence`. See docs/CHAT.md.
+- `forgecheck chat` opens a chat window in the browser, served only on this computer (loopback
+  address, per-run token, Host check, strict content security policy); `--terminal` keeps the
+  terminal chat.
+
 ### Security (production-readiness round)
 See [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md).
 - Programs are looked up only on absolute `PATH` entries. On Windows, a repository could

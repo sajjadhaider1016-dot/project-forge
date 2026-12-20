@@ -48,6 +48,7 @@ forgecheck verify . --check test --execute        # FAIL: 2 passed, 1 failed, re
 - [What you get](#what-you-get)
 - [Install](#install)
 - [Quick start](#quick-start)
+- [Ask questions about your code](#ask-questions-about-your-code)
 - [Demos](#demos)
 - [Use it in CI](#use-it-in-ci)
 - [Benchmark: does it help agents?](#benchmark-does-it-help-agents)
@@ -117,6 +118,34 @@ forgecheck report .forge-evidence --release            # READY, NOT_READY or INC
 ```
 
 Six steps on your own project: [docs/QUICKSTART.md](docs/QUICKSTART.md). A guided ten-minute walk-through with a practice repository: [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).
+
+## Ask questions about your code
+
+Forge can answer questions about a repository with an AI provider you choose. It reads the
+repository locally, picks the most relevant files for each question, redacts secrets, never
+reads `.env` files or keys, and cites its answers as `path:line`.
+
+```bash
+pip install "forgecheck[chat]"        # adds the Anthropic SDK; OpenAI, Gemini and Ollama need nothing extra
+set ANTHROPIC_API_KEY=...              # Windows (macOS/Linux: export ANTHROPIC_API_KEY=...)
+
+forgecheck ask "where is the login handled?"          # one question about the current directory
+forgecheck chat C:\path\to\my-project                 # opens a chat window in your browser
+forgecheck ask --dry-run "how are payments retried?"  # show what would be sent, send nothing
+```
+
+| Provider | Set | Default model |
+|---|---|---|
+| Claude (Anthropic) | `ANTHROPIC_API_KEY`, or sign in with `ant auth login` and pass `--provider anthropic` | `claude-opus-5-5` |
+| OpenAI | `OPENAI_API_KEY` and `--model` (or `FORGE_CHAT_MODEL`) | none, name one |
+| Google Gemini | `GEMINI_API_KEY` | `gemini-flash-latest` |
+| Local, offline (Ollama, LM Studio, any OpenAI-compatible server) | `--provider ollama --model NAME` (`--base-url` for other servers) | none, name one |
+
+`forgecheck chat` opens a chat window served from your own computer (only this computer can
+reach it); add `--terminal` to chat in the terminal instead.
+
+Add `--evidence .forge-evidence` so answers can use what Forge actually ran and found (for
+example "which tests failed and why?"). Details: [docs/CHAT.md](docs/CHAT.md).
 
 ## Demos
 
@@ -201,6 +230,7 @@ run; the harness, methodology and manual-run process are ready: [docs/BENCHMARKS
 | `forgecheck probe http`, `dns`, `tls` | Post-deployment checks against targets you name |
 | `forgecheck note`, `forgecheck report` | Record labelled agent statements; render reports (Markdown, text, JSON, JUnit, SARIF, GitHub annotations) and the release verdict |
 | `forgecheck skills list`, `validate`, `export` | Validate skills (with injection lint) and install them for an agent |
+| `forgecheck ask`, `forgecheck chat` | Answer questions about your code with the AI provider you choose |
 | `forgecheck demo list`, `create` | Create practice repositories |
 | `forgecheck eval list`, `validate`, `run`, `grade` | Run evaluation scenarios; grade agent transcripts |
 | `forgecheck bench list`, `selftest`, `run`, `prepare`, `grade`, `summarize` | Outcome benchmark for agents, with and without Forge |
