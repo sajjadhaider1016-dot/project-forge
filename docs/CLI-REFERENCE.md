@@ -179,8 +179,8 @@ Answer questions about a repository's code with an AI provider you configure. Se
 
 | Option | Meaning |
 |---|---|
-| `--provider anthropic\|openai\|gemini\|ollama` | Default: `FORGE_CHAT_PROVIDER`, else the first of `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` that is set |
-| `--model NAME` | Default: `FORGE_CHAT_MODEL`, else `claude-opus-5-5` (anthropic) or `gemini-flash-latest` (gemini); required for openai and ollama |
+| `--provider groq\|anthropic\|openai\|gemini\|ollama` | Default: `FORGE_CHAT_PROVIDER`, else the first of `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` that is set, else the provider saved from the chat window. `ollama` is used only when named |
+| `--model NAME` | Default: `FORGE_CHAT_MODEL`, else picked from the key's models (groq), `claude-opus-5-5` (anthropic) or `gemini-flash-latest` (gemini); required for openai and ollama |
 | `--base-url URL` | OpenAI-compatible or local server (also `FORGE_CHAT_BASE_URL`, `OPENAI_BASE_URL`) |
 | `--file PATH` | Always include this file (repeatable) |
 | `--evidence FILE\|DIR` | Include Forge evidence records (repeatable) |

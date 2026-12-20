@@ -30,12 +30,30 @@ header {
 }
 .logo { font-weight: 700; letter-spacing: .2px; }
 .logo span { color: var(--accent); }
-.repo { font-weight: 600; }
-.pill {
-  font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw;
-}
 .spacer { flex: 1; }
+button.link { border: 0; background: none; color: var(--accent); padding: 2px 4px; font-size: 13px; }
+.setup { flex: 1; overflow-y: auto; padding: 6vh 20px; }
+.setup[hidden], .composer-hidden { display: none !important; }
+.card {
+  max-width: 560px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  padding: 28px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px;
+}
+.card h1 { font-size: 22px; margin: 0; }
+.card .sub { margin: -6px 0 4px; color: var(--muted); }
+.choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.choice { text-align: left; padding: 12px; border-radius: 10px; display: flex; flex-direction: column; gap: 2px; }
+.choice small { color: var(--muted); font-size: 12px; }
+.choice[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+.field input {
+  font: inherit; font-weight: 400; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--text);
+}
+.getkey { font-size: 13px; color: var(--accent); margin-top: -8px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.note { font-size: 12px; color: var(--muted); margin-top: -8px; overflow-wrap: anywhere; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 560px) { .choices { grid-template-columns: 1fr; } }
 button {
   font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line);
   background: var(--panel); color: var(--text); padding: 6px 12px;
@@ -99,9 +117,8 @@ footer { padding: 12px 20px 16px; background: var(--bg); }
 <body>
 <header>
   <div class="logo">Project <span>Forge</span></div>
-  <div class="repo" id="repo">…</div>
-  <div class="pill" id="provider" title="AI provider">connecting…</div>
   <div class="spacer"></div>
+  <button id="change" type="button" title="Choose the AI provider and key">AI settings</button>
   <button id="newchat" type="button" title="Forget the conversation so far">New conversation</button>
 </header>
 <div class="pins" id="pins">
@@ -109,6 +126,28 @@ footer { padding: 12px 20px 16px; background: var(--bg); }
   <span id="pinlist"></span>
   <input id="pininput" type="text" placeholder="add a file, e.g. src/app.py" aria-label="File to always include">
 </div>
+<section class="setup" id="setup" hidden>
+  <div class="card">
+    <h1>Connect an AI provider</h1>
+    <p class="sub">Forge answers with the provider you choose, using your own API key.
+      <span id="current"></span></p>
+    <div class="choices" id="choices" role="radiogroup" aria-label="AI provider"></div>
+    <label class="field">API key
+      <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key">
+    </label>
+    <a id="getkey" class="getkey" href="#" target="_blank" rel="noopener noreferrer">Get a key</a>
+    <label class="field" id="modelfield">Model
+      <input id="model" type="text" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="check"><input id="remember" type="checkbox" checked> Remember on this computer</label>
+    <div class="note" id="savenote"></div>
+    <div class="error" id="setuperror" role="alert"></div>
+    <div class="actions">
+      <button id="cancelsetup" type="button">Cancel</button>
+      <button id="connect" type="button" class="primary">Start chatting</button>
+    </div>
+  </div>
+</section>
 <main id="main">
   <div class="empty" id="empty">
     <h1>Ask about your code</h1>
@@ -133,6 +172,7 @@ footer { padding: 12px 20px 16px; background: var(--bg); }
   const $ = (id) => document.getElementById(id);
   const thread = $("thread"), main = $("main"), input = $("input"), send = $("send");
   let busy = false;
+  let state = null, chosen = null;
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -323,13 +363,74 @@ footer { padding: 12px 20px 16px; background: var(--bg); }
     $("suggestions").appendChild(b);
   });
 
-  api("/api/state").then((r) => r.json()).then((s) => {
-    $("repo").textContent = s.repo;
-    document.title = s.repo + " · Forge chat";
-    $("provider").textContent = s.provider || "no AI provider";
-    $("provider").title = "Each question sends up to " + s.max_context_kb + " KB of the most relevant files to this provider";
+  // ---- provider setup ----
+  function showSetup(show) {
+    $("setup").hidden = !show;
+    main.style.display = show ? "none" : "";
+    document.querySelector("footer").classList.toggle("composer-hidden", show);
+    $("pins").classList.toggle("composer-hidden", show);
+    $("cancelsetup").style.display = state && !state.needs_setup ? "" : "none";
+    if (show) { renderChoices(); $("key").focus(); }
+  }
+
+  function pick(p) {
+    chosen = p;
+    document.querySelectorAll(".choice").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.id === p.id)));
+    $("getkey").href = p.keys_url;
+    $("getkey").textContent = "Get a " + p.label + " key";
+    $("model").value = "";
+    $("model").placeholder = p.needs_model ? "required: the model name from your dashboard" : "optional, default: " + p.default_model;
+    $("setuperror").textContent = p.ready ? "" : "Claude needs one more package. In a terminal run: pip install \"forgecheck[chat]\" and restart.";
+  }
+
+  function renderChoices() {
+    const box = $("choices"); box.replaceChildren();
+    state.providers.forEach((p, i) => {
+      const b = el("button", "choice"); b.type = "button"; b.dataset.id = p.id;
+      b.setAttribute("role", "radio");
+      b.appendChild(el("strong", "", p.label));
+      b.appendChild(el("small", "", i === 0 ? "Free tier, recommended" : p.needs_model ? "You name the model" : "Model picked for you"));
+      b.addEventListener("click", () => pick(p));
+      box.appendChild(b);
+    });
+    pick(state.providers.find((p) => p.id === state.provider_name) || state.providers[0]);
+    $("savenote").textContent = "Saved only on this computer, in " + state.settings_path + ". Never sent anywhere except to the provider.";
+  }
+
+  async function connect() {
+    const key = $("key").value.trim(), model = $("model").value.trim();
+    if (!key) { $("setuperror").textContent = "Paste your API key first."; return; }
+    if (chosen.needs_model && !model) { $("setuperror").textContent = "Type the model name to use."; return; }
+    $("connect").disabled = true; $("setuperror").textContent = "";
+    try {
+      const r = await api("/api/setup", { provider: chosen.id, api_key: key, model, remember: $("remember").checked });
+      const data = await r.json();
+      if (!r.ok) { $("setuperror").textContent = data.error || "That did not work."; return; }
+      $("key").value = "";
+      applyState(data);
+      thread.replaceChildren(); $("empty").style.display = "";
+      showSetup(false); input.focus();
+    } catch (err) {
+      $("setuperror").textContent = "Could not reach Forge. Is forgecheck chat still running?";
+    } finally { $("connect").disabled = false; }
+  }
+
+  function applyState(s) {
+    state = s;
+    $("current").textContent = s.provider ? "Now using " + s.provider + "." : "";
     renderPins(s.pinned || []);
-  }).catch(() => { $("provider").textContent = "not connected"; });
+  }
+
+  $("connect").addEventListener("click", connect);
+  $("key").addEventListener("keydown", (e) => { if (e.key === "Enter") connect(); });
+  $("model").addEventListener("keydown", (e) => { if (e.key === "Enter") connect(); });
+  $("change").addEventListener("click", () => { if (!busy && state) showSetup(true); });
+  $("cancelsetup").addEventListener("click", () => showSetup(false));
+
+  api("/api/state").then((r) => r.json()).then((s) => {
+    applyState(s);
+    showSetup(s.needs_setup);
+  }).catch(() => { $("hint").textContent = "Could not reach Forge. Is forgecheck chat still running?"; });
   input.focus();
 })();
 </script>

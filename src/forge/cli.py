@@ -1474,7 +1474,7 @@ def _chat_session(args: argparse.Namespace, need_provider: bool) -> Any:
     try:
         provider = resolve_provider(args.provider, args.model, args.base_url)
     except ProviderError:
-        if need_provider:
+        if need_provider or args.provider:
             raise
     session = ChatSession(root, provider, budget_chars=args.max_context * 1024)
     if args.evidence:
@@ -1575,7 +1575,8 @@ def _chat_window(args: argparse.Namespace, out: Out, session: Any) -> int:
         server = ChatServer(session, port=args.port)
     except OSError as exc:
         raise UsageError(f"could not start the chat window on port {args.port}: {exc}") from exc
-    out.heading(f"Forge chat: {session.root.name}  [{session.provider.describe()}]")
+    provider = session.provider.describe() if session.provider else "choose an AI provider in the window"
+    out.heading(f"Forge chat  [{provider}]")
     opened = False if args.no_browser else open_window(server.url)
     out.line(
         "Chat window opened in your browser. If it did not appear, open:"
@@ -1596,14 +1597,16 @@ def _chat_window(args: argparse.Namespace, out: Out, session: Any) -> int:
 def cmd_chat(args: argparse.Namespace, out: Out) -> int:
     from forge.chat import ProviderError
 
+    window = not args.terminal and (args.no_browser or sys.stdin.isatty())
     try:
-        session = _chat_session(args, need_provider=True)
+        # The window has its own setup screen, so it can start before a provider is chosen.
+        session = _chat_session(args, need_provider=not window)
     except ProviderError as exc:
         err(str(exc))
         return ExitCode.ERROR
-    if not args.terminal and (args.no_browser or sys.stdin.isatty()):
+    if window:
         return _chat_window(args, out, session)
-    out.heading(f"Forge chat: {session.root.name}  [{session.provider.describe()}]")
+    out.heading(f"Forge chat  [{session.provider.describe()}]")
     out.line(
         f"Each question sends up to {args.max_context} KB of the most relevant files to {session.provider.name}. "
         "Secrets are redacted; .env files and keys are never read."
@@ -1872,11 +1875,12 @@ def build_parser() -> argparse.ArgumentParser:
     chatopts = argparse.ArgumentParser(add_help=False)
     chatopts.add_argument(
         "--provider",
-        choices=["anthropic", "openai", "gemini", "ollama"],
+        choices=["groq", "anthropic", "openai", "gemini", "ollama"],
         help="AI provider (default: from the API key that is set)",
     )
     chatopts.add_argument(
-        "--model", help="model name (default: claude-opus-5-5 for anthropic, gemini-flash-latest for gemini)"
+        "--model",
+        help="model name (default: chosen for groq, claude-opus-5-5 for anthropic, gemini-flash-latest for gemini)",
     )
     chatopts.add_argument("--base-url", help="API base URL, e.g. an OpenAI-compatible or local server")
     chatopts.add_argument("--file", action="append", metavar="PATH", help="always include this file (repeatable)")

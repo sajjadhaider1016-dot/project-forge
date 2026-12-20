@@ -126,23 +126,23 @@ repository locally, picks the most relevant files for each question, redacts sec
 reads `.env` files or keys, and cites its answers as `path:line`.
 
 ```bash
-pip install "forgecheck[chat]"        # adds the Anthropic SDK; OpenAI, Gemini and Ollama need nothing extra
-set ANTHROPIC_API_KEY=...              # Windows (macOS/Linux: export ANTHROPIC_API_KEY=...)
-
+forgecheck chat C:\path\to\my-project   # opens the chat window; pick a provider and paste your key once
 forgecheck ask "where is the login handled?"          # one question about the current directory
-forgecheck chat C:\path\to\my-project                 # opens a chat window in your browser
 forgecheck ask --dry-run "how are payments retried?"  # show what would be sent, send nothing
 ```
 
-| Provider | Set | Default model |
-|---|---|---|
-| Claude (Anthropic) | `ANTHROPIC_API_KEY`, or sign in with `ant auth login` and pass `--provider anthropic` | `claude-opus-5-5` |
-| OpenAI | `OPENAI_API_KEY` and `--model` (or `FORGE_CHAT_MODEL`) | none, name one |
-| Google Gemini | `GEMINI_API_KEY` | `gemini-flash-latest` |
-| Local, offline (Ollama, LM Studio, any OpenAI-compatible server) | `--provider ollama --model NAME` (`--base-url` for other servers) | none, name one |
+The first time, the chat window asks which provider to use and for your API key, and can
+remember it on your computer. You can also set the key as an environment variable:
 
-`forgecheck chat` opens a chat window served from your own computer (only this computer can
-reach it); add `--terminal` to chat in the terminal instead.
+| Provider | Key | Model |
+|---|---|---|
+| Groq (free tier) | `GROQ_API_KEY` ([get one](https://console.groq.com/keys)) | picked from your key's models |
+| Claude (Anthropic) | `ANTHROPIC_API_KEY`; needs `pip install "forgecheck[chat]"` | `claude-opus-5-5` |
+| OpenAI | `OPENAI_API_KEY` | name one with `--model` or `FORGE_CHAT_MODEL` |
+| Google Gemini | `GEMINI_API_KEY` | `gemini-flash-latest` |
+
+The window is served from your own computer and only this computer can reach it; add
+`--terminal` to chat in the terminal instead.
 
 Add `--evidence .forge-evidence` so answers can use what Forge actually ran and found (for
 example "which tests failed and why?"). Details: [docs/CHAT.md](docs/CHAT.md).

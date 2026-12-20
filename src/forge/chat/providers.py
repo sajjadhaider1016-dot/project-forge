@@ -14,19 +14,22 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
-PROVIDERS = ("anthropic", "openai", "gemini", "ollama")
+PROVIDERS = ("groq", "anthropic", "openai", "gemini", "ollama")
 
 DEFAULT_MODELS = {
     "anthropic": "claude-opus-5-5",
     "gemini": "gemini-flash-latest",
 }
 DEFAULT_BASE_URLS = {
+    "groq": "https://api.groq.com/openai/v1",
     "openai": "https://api.openai.com/v1",
     "ollama": "http://localhost:11434/v1",
     "gemini": "https://generativelanguage.googleapis.com/v1beta",
@@ -261,7 +264,9 @@ def _env(*names: str) -> str | None:
 
 
 def detect_provider() -> str | None:
-    """Pick a provider from whichever API key is set (Anthropic, then OpenAI, then Gemini)."""
+    """Pick a provider from whichever API key is set (Groq, then Anthropic, then OpenAI, then Gemini)."""
+    if _env("GROQ_API_KEY"):
+        return "groq"
     if _env("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
         return "anthropic"
     if _env("OPENAI_API_KEY"):
@@ -271,35 +276,168 @@ def detect_provider() -> str | None:
     return None
 
 
-SETUP_HELP = """no AI provider is configured. Pick one:
-  Claude (Anthropic):  pip install "forgecheck[chat]"  then  set ANTHROPIC_API_KEY=...   (or: ant auth login)
-  OpenAI:              set OPENAI_API_KEY=...  and  FORGE_CHAT_MODEL=<model name>
+SETUP_HELP = """no AI provider is set up. Easiest: run  forgecheck chat  and pick a provider in the window.
+Or set one API key before running Forge:
+  Groq (free tier):    set GROQ_API_KEY=...
+  Claude (Anthropic):  pip install "forgecheck[chat]"  then  set ANTHROPIC_API_KEY=...
+  OpenAI:              set OPENAI_API_KEY=...  and  set FORGE_CHAT_MODEL=<model name>
   Google Gemini:       set GEMINI_API_KEY=...
-  Local (Ollama):      ollama pull <model>  then  forgecheck chat --provider ollama --model <model>
 On macOS/Linux use export NAME=value instead of set. Use --dry-run to see what would be sent."""
 
+# Cloud providers offered in the chat window's setup screen. Ollama stays available only
+# when asked for explicitly with --provider ollama.
+CLOUD_PROVIDERS = {
+    "groq": {"label": "Groq", "key_env": "GROQ_API_KEY", "keys_url": "https://console.groq.com/keys"},
+    "anthropic": {
+        "label": "Claude (Anthropic)",
+        "key_env": "ANTHROPIC_API_KEY",
+        "keys_url": "https://console.anthropic.com/",
+    },
+    "openai": {"label": "OpenAI", "key_env": "OPENAI_API_KEY", "keys_url": "https://platform.openai.com/api-keys"},
+    "gemini": {"label": "Google Gemini", "key_env": "GEMINI_API_KEY", "keys_url": "https://aistudio.google.com/apikey"},
+}
+_ENV_KEYS = {
+    "groq": ("GROQ_API_KEY",),
+    "anthropic": ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"),
+    "openai": ("OPENAI_API_KEY",),
+    "gemini": ("GEMINI_API_KEY", "GOOGLE_API_KEY"),
+    "ollama": ("OLLAMA_API_KEY",),
+}
 
-def resolve_provider(name: str | None = None, model: str | None = None, base_url: str | None = None) -> Provider:
-    name = (name or _env("FORGE_CHAT_PROVIDER") or detect_provider() or "").lower()
+
+# --------------------------------------------------------------------------- saved settings
+
+
+def settings_path() -> Path:
+    """Where `forgecheck chat` remembers the provider chosen in the window (per user, not per repo)."""
+    override = _env("FORGE_CHAT_SETTINGS")
+    if override:
+        return Path(override).expanduser()
+    if os.name == "nt":
+        base = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming")
+    else:
+        base = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return base / "forgecheck" / "chat.json"
+
+
+def load_settings() -> dict[str, str]:
+    try:
+        data = json.loads(settings_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {k: v for k, v in data.items() if k in ("provider", "api_key", "model") and isinstance(v, str) and v}
+
+
+def save_settings(provider: str, api_key: str, model: str | None) -> Path:
+    """Store the choice in the user's own profile, readable only by them where the OS supports it."""
+    path = settings_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"provider": provider, "api_key": api_key, **({"model": model} if model else {})}
+    tmp = path.with_suffix(".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh)
+    os.replace(tmp, path)
+    return path
+
+
+def forget_settings() -> bool:
+    try:
+        settings_path().unlink()
+        return True
+    except OSError:
+        return False
+
+
+# --------------------------------------------------------------------------- resolution
+
+
+def resolve_provider(
+    name: str | None = None,
+    model: str | None = None,
+    base_url: str | None = None,
+    api_key: str | None = None,
+    use_saved: bool = True,
+) -> Provider:
+    """Precedence: arguments, then environment variables, then the choice saved from the chat window."""
+    saved = load_settings() if use_saved else {}
+    name = (name or _env("FORGE_CHAT_PROVIDER") or detect_provider() or saved.get("provider") or "").lower()
     if not name:
         raise ProviderError(SETUP_HELP)
     if name not in PROVIDERS:
         raise ProviderError(f"unknown provider {name!r}; choose one of: {', '.join(PROVIDERS)}")
-    model = model or _env("FORGE_CHAT_MODEL") or DEFAULT_MODELS.get(name)
+    same = saved.get("provider") == name
+    key = api_key or _env(*_ENV_KEYS[name]) or (saved.get("api_key") if same else None)
+    model = model or _env("FORGE_CHAT_MODEL") or (saved.get("model") if same else None) or DEFAULT_MODELS.get(name)
+    base_url = base_url or _env("FORGE_CHAT_BASE_URL")
+    if name == "groq":
+        if not key:
+            raise ProviderError("set GROQ_API_KEY to use Groq (free key at https://console.groq.com/keys)")
+        base = base_url or DEFAULT_BASE_URLS["groq"]
+        # Groq's line-up changes often, so ask which models this key can use and pick a strong one.
+        return OpenAICompatibleProvider("groq", model or best_groq_model(base, key), base, key)
     if not model:
         raise ProviderError(f"the {name} provider needs a model name: use --model NAME or set FORGE_CHAT_MODEL")
-    base_url = base_url or _env("FORGE_CHAT_BASE_URL")
     if name == "anthropic":
-        return AnthropicProvider(model)
+        return AnthropicProvider(model, key)
     if name == "gemini":
-        key = _env("GEMINI_API_KEY", "GOOGLE_API_KEY")
         if not key:
             raise ProviderError("set GEMINI_API_KEY to use Gemini")
         return GeminiProvider(model, key, base_url or DEFAULT_BASE_URLS["gemini"])
     if name == "openai":
         base = base_url or _env("OPENAI_BASE_URL") or DEFAULT_BASE_URLS["openai"]
-        key = _env("OPENAI_API_KEY")
         if not key and base == DEFAULT_BASE_URLS["openai"]:
-            raise ProviderError("set OPENAI_API_KEY to use OpenAI (or --base-url for a compatible local server)")
+            raise ProviderError("set OPENAI_API_KEY to use OpenAI (or --base-url for a compatible server)")
         return OpenAICompatibleProvider("openai", model, base, key)
-    return OpenAICompatibleProvider("ollama", model, base_url or DEFAULT_BASE_URLS["ollama"], _env("OLLAMA_API_KEY"))
+    return OpenAICompatibleProvider("ollama", model, base_url or DEFAULT_BASE_URLS["ollama"], key)
+
+
+_NOT_CHAT = re.compile(r"whisper|guard|tts|playai|orpheus|audio|speech|vision|embed|compound|allam|distil")
+# Larger general models first; the first one the key can use wins.
+GROQ_PREFERENCE = ("gpt-oss-120b", "kimi-k2", "llama-4-maverick", "qwen3", "llama-3.3-70b", "gpt-oss-20b", "llama")
+
+
+def pick_groq_model(ids: list[str]) -> str | None:
+    """Choose a general chat model from Groq's /models listing."""
+    usable = sorted(mid for mid in ids if not _NOT_CHAT.search(mid.lower()))
+    for wanted in GROQ_PREFERENCE:
+        matches = [mid for mid in usable if wanted in mid.lower()]
+        if matches:
+            return max(matches)  # dated variants sort after the base name, e.g. kimi-k2-instruct-0905
+    return usable[0] if usable else None
+
+
+def list_models(base_url: str, api_key: str | None, who: str) -> list[str]:
+    """GET {base_url}/models from an OpenAI-compatible API."""
+    url = f"{base_url.rstrip('/')}/models"
+    if not url.lower().startswith(("https://", "http://")):
+        raise ProviderError(f"{who}: the base URL must start with https:// or http://")
+    headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+    req = urllib.request.Request(url, headers=headers)  # noqa: S310 - scheme checked above
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 - scheme checked above
+            payload = json.loads(resp.read().decode("utf-8", "replace") or "{}")
+    except urllib.error.HTTPError as exc:
+        hint = {401: " (check the API key)", 403: " (key not allowed)"}.get(exc.code, "")
+        raise ProviderError(f"{who} API error {exc.code}{hint}") from None
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise ProviderError(f"could not reach {who} at {url}: {getattr(exc, 'reason', exc)}") from None
+    except ValueError:
+        raise ProviderError(f"{who} returned an unreadable model list") from None
+    data = payload.get("data") if isinstance(payload, dict) else None
+    return [str(m.get("id")) for m in data or [] if isinstance(m, dict) and m.get("id")]
+
+
+def best_groq_model(base_url: str, api_key: str) -> str:
+    model = pick_groq_model(list_models(base_url, api_key, "groq"))
+    if not model:
+        raise ProviderError("Groq did not list a chat model for this key; name one with --model")
+    return model
+
+
+def anthropic_sdk_installed() -> bool:
+    import importlib.util
+
+    return importlib.util.find_spec("anthropic") is not None

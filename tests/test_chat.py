@@ -23,9 +23,10 @@ FAKE_AWS = "AKIA" + "ABCDEFGHIJKLMNOP"
 
 
 @pytest.fixture(autouse=True)
-def _no_keys(monkeypatch):
+def _no_keys(monkeypatch, tmp_path):
     for name in (*KEY_ENV, "FORGE_CHAT_PROVIDER", "FORGE_CHAT_MODEL", "FORGE_CHAT_BASE_URL", "OPENAI_BASE_URL"):
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("FORGE_CHAT_SETTINGS", str(tmp_path / "no-saved-settings.json"))
     monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
     monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
 
@@ -115,12 +116,15 @@ def test_large_file_sends_excerpts_around_matches(tmp_path):
 
 
 def test_no_provider_gives_setup_help():
-    with pytest.raises(ProviderError, match="no AI provider is configured"):
+    with pytest.raises(ProviderError, match="no AI provider is set up"):
         resolve_provider()
 
 
 def test_detection_order(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("GROQ_API_KEY", "q")
+    assert detect_provider() == "groq"
+    monkeypatch.delenv("GROQ_API_KEY")
     assert detect_provider() == "gemini"
     monkeypatch.setenv("OPENAI_API_KEY", "o")
     assert detect_provider() == "openai"
@@ -153,11 +157,22 @@ def test_unknown_provider():
 class FakeServer:
     def __init__(self, handler_body):
         self.requests: list[dict] = []
+        self.models: list[str] | None = ["whisper-large-v3", "llama-3.3-70b-versatile", "openai/gpt-oss-120b"]
         outer = self
 
         class H(BaseHTTPRequestHandler):
             def log_message(self, *a):
                 pass
+
+            def do_GET(self):
+                outer.requests.append({"path": self.path, "headers": dict(self.headers), "body": None})
+                body = json.dumps({"object": "list", "data": [{"id": m} for m in outer.models or []]}).encode()
+                code = 401 if outer.models is None else 200
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
 
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])) or b"{}")
@@ -470,7 +485,7 @@ def test_window_state_pin_ask_clear(window, openai_server):
     _server, request = window
     code, _, body = request("GET", "/api/state")
     state = json.loads(body)
-    assert code == 200 and state["provider"].startswith("ollama (m)") and state["pinned"] == []
+    assert code == 200 and state["provider"].startswith("ollama (m)") and state["pinned"] == [] and "repo" not in state
 
     code, _, body = request("POST", "/api/pin", {"path": "billing.py"})
     assert code == 200 and json.loads(body)["pinned"] == ["src/billing.py"]
@@ -542,3 +557,165 @@ def test_window_page_inserts_model_text_safely():
     page = (Path(__file__).resolve().parents[1] / "src" / "forge" / "chat" / "window.html").read_text(encoding="utf-8")
     assert "innerHTML" not in page and "insertAdjacentHTML" not in page and "eval(" not in page
     assert " on" + "click=" not in page.lower()  # no inline handlers: the CSP allows only nonce'd scripts
+
+
+# --------------------------------------------------------------------------- cloud setup from the window
+
+
+@pytest.fixture
+def settings(tmp_path, monkeypatch):
+    path = tmp_path / "cfg" / "chat.json"
+    monkeypatch.setenv("FORGE_CHAT_SETTINGS", str(path))
+    return path
+
+
+def test_saved_settings_are_used_after_env(settings, monkeypatch):
+    from forge.chat.providers import load_settings, save_settings
+
+    save_settings("gemini", "saved-key", None)
+    assert load_settings() == {"provider": "gemini", "api_key": "saved-key"}
+    p = resolve_provider()
+    assert isinstance(p, GeminiProvider) and p.api_key == "saved-key"
+    monkeypatch.setenv("OPENAI_API_KEY", "env-key")
+    p = resolve_provider(model="m")
+    assert isinstance(p, OpenAICompatibleProvider) and p.api_key == "env-key"  # environment wins
+    import os
+
+    if os.name != "nt":
+        assert (settings.stat().st_mode & 0o777) == 0o600
+
+
+def test_ollama_is_never_chosen_automatically(settings):
+    with pytest.raises(ProviderError) as exc:
+        resolve_provider()
+    assert "ollama" not in str(exc.value).lower()
+
+
+@pytest.fixture
+def empty_window(repo, settings):
+    import http.client
+
+    from forge.chat.session import ChatSession
+    from forge.chat.web import ChatServer
+
+    server = ChatServer(ChatSession(repo, None))
+    server.start_in_thread()
+
+    def request(method, path, body=None):
+        conn = http.client.HTTPConnection("127.0.0.1", server.port, timeout=10)
+        headers = {"X-Forge-Token": server.token, "Content-Type": "application/json"}
+        conn.request(method, path, body=None if body is None else json.dumps(body), headers=headers)
+        resp = conn.getresponse()
+        return resp.status, json.loads(resp.read().decode() or "{}")
+
+    yield server, request
+    server.close()
+
+
+def test_window_without_provider_shows_cloud_setup(empty_window):
+    _server, request = empty_window
+    code, state = request("GET", "/api/state")
+    assert code == 200 and state["needs_setup"] and state["provider"] is None
+    assert [p["id"] for p in state["providers"]] == ["groq", "anthropic", "openai", "gemini"]
+    assert request("POST", "/api/ask", {"question": "hi"})[0] == 409
+
+
+def test_window_setup_switches_provider_and_remembers(empty_window, settings):
+    server, request = empty_window
+    code, data = request("POST", "/api/setup", {"provider": "gemini", "api_key": "gk-123", "remember": True})
+    assert code == 200 and data["ok"] and not data["needs_setup"] and data["provider"].startswith("gemini")
+    assert "gk-123" not in json.dumps(data)  # the key is never sent back to the page
+    assert json.loads(settings.read_text())["api_key"] == "gk-123"
+    assert isinstance(server.session.provider, GeminiProvider)
+
+    code, data = request("POST", "/api/setup", {"provider": "openai", "api_key": "ok-1", "remember": False})
+    assert code == 400 and "model" in data["error"]
+    code, data = request(
+        "POST", "/api/setup", {"provider": "openai", "api_key": "ok-1", "model": "m1", "remember": False}
+    )
+    assert code == 200 and data["provider"].startswith("openai (m1)")
+    assert not settings.exists()  # unticking "remember" forgets the saved key
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"provider": "ollama", "api_key": "x"},
+        {"provider": "gemini", "api_key": ""},
+        {"provider": "gemini", "api_key": "has space"},
+        {"provider": "gemini", "api_key": "x" * 600},
+    ],
+)
+def test_window_setup_rejects_bad_input(empty_window, body):
+    _server, request = empty_window
+    code, data = request("POST", "/api/setup", body)
+    assert code == 400 and not data["ok"]
+
+
+def test_chat_window_starts_without_any_key(cli, repo, settings, monkeypatch):
+    from forge.chat import web
+
+    monkeypatch.setattr(web.ChatServer, "serve_forever", lambda self: (_ for _ in ()).throw(KeyboardInterrupt))
+    r = cli("chat", repo, "--no-browser")
+    assert r.code == 0, r.err
+    assert "choose an AI provider in the window" in r.out and repo.name not in r.out
+
+
+def test_chat_terminal_without_key_explains_setup(cli, repo, settings):
+    r = cli("chat", repo, "--terminal", stdin="")
+    assert r.code == 3 and "forgecheck chat" in r.err and "ollama" not in r.err.lower()
+
+
+# --------------------------------------------------------------------------- Groq
+
+
+@pytest.mark.parametrize(
+    "ids,want",
+    [
+        (
+            ["whisper-large-v3", "llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+            "openai/gpt-oss-120b",
+        ),
+        (
+            ["moonshotai/kimi-k2-instruct", "moonshotai/kimi-k2-instruct-0905", "llama-guard-4-12b"],
+            "moonshotai/kimi-k2-instruct-0905",
+        ),
+        (["llama-3.1-8b-instant", "playai-tts"], "llama-3.1-8b-instant"),
+        (["some-new-model", "whisper-large-v3-turbo"], "some-new-model"),
+        (["whisper-large-v3", "groq/compound"], None),
+    ],
+)
+def test_pick_groq_model(ids, want):
+    from forge.chat.providers import pick_groq_model
+
+    assert pick_groq_model(ids) == want
+
+
+def test_groq_picks_model_from_its_list_and_chats(openai_server, monkeypatch, repo):
+    monkeypatch.setenv("GROQ_API_KEY", "gsk-test")
+    monkeypatch.setenv("FORGE_CHAT_BASE_URL", openai_server.url)
+    p = resolve_provider()
+    assert p.name == "groq" and p.model == "openai/gpt-oss-120b"
+    listing = openai_server.requests[0]
+    assert listing["path"] == "/models" and listing["headers"]["Authorization"] == "Bearer gsk-test"
+    assert p.reply("S", [{"role": "user", "content": "q"}]).text.startswith("The login")
+
+
+def test_groq_bad_key_is_reported(openai_server, monkeypatch):
+    openai_server.models = None  # the fake answers 401
+    monkeypatch.setenv("GROQ_API_KEY", "bad")
+    monkeypatch.setenv("FORGE_CHAT_BASE_URL", openai_server.url)
+    with pytest.raises(ProviderError, match="401"):
+        resolve_provider()
+
+
+def test_window_setup_with_groq(empty_window, settings, openai_server, monkeypatch):
+    monkeypatch.setenv("FORGE_CHAT_BASE_URL", openai_server.url)
+    server, request = empty_window
+    code, data = request("POST", "/api/setup", {"provider": "groq", "api_key": "gsk-1", "remember": True})
+    assert code == 200 and data["provider"].startswith("groq (openai/gpt-oss-120b)")
+    assert json.loads(settings.read_text()) == {"provider": "groq", "api_key": "gsk-1"}
+    openai_server.models = None
+    code, data = request("POST", "/api/setup", {"provider": "groq", "api_key": "wrong", "remember": True})
+    assert code == 400 and "401" in data["error"]
+    assert server.session.provider.name == "groq"  # a failed attempt keeps the working provider

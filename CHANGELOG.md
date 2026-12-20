@@ -14,6 +14,10 @@ Planned as 0.2.0; the first PyPI upload will be the release candidate 0.2.0rc1 (
   Google Gemini, and local OpenAI-compatible servers such as Ollama. Files are chosen per question
   by local keyword search; secrets are redacted and `.env`/key files are never read; `--dry-run`
   shows what would be sent. Forge evidence can be included with `--evidence`. See docs/CHAT.md.
+- Groq is supported and preferred when `GROQ_API_KEY` is set; its model is chosen from the
+  models the key can use. With no key set, the chat window opens on a setup screen to choose a
+  cloud provider and paste a key, optionally remembered in the user's profile. Local Ollama is
+  used only with an explicit `--provider ollama`.
 - `forgecheck chat` opens a chat window in the browser, served only on this computer (loopback
   address, per-run token, Host check, strict content security policy); `--terminal` keeps the
   terminal chat.

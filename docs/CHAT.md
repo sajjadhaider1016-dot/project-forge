@@ -6,27 +6,39 @@ repository on your machine and send only what each question needs to the AI prov
 
 ## Set up a provider
 
-| Provider | What to set | Default model |
+The simplest way: run `forgecheck chat`. If no key is set, the window opens on a setup screen:
+pick a provider, paste your API key, and tick "Remember on this computer" to skip this next time.
+"AI settings" in the window changes it later.
+
+| Provider | Key (environment variable) | Model |
 |---|---|---|
-| Claude (Anthropic) | `pip install "forgecheck[chat]"`, then `ANTHROPIC_API_KEY`, or `ant auth login` with `--provider anthropic` | `claude-opus-5-5` |
-| OpenAI | `OPENAI_API_KEY`, and `--model NAME` or `FORGE_CHAT_MODEL` | none |
+| Groq (free tier, recommended) | `GROQ_API_KEY`, from [console.groq.com/keys](https://console.groq.com/keys) | chosen from the models your key can use (a large general model such as `openai/gpt-oss-120b`) |
+| Claude (Anthropic) | `ANTHROPIC_API_KEY`; also run `pip install "forgecheck[chat]"` | `claude-opus-5-5` |
+| OpenAI | `OPENAI_API_KEY` | required: `--model NAME` or `FORGE_CHAT_MODEL` |
 | Google Gemini | `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) | `gemini-flash-latest` |
-| Ollama (local, offline) | `ollama pull NAME`, then `--provider ollama --model NAME` | none |
-| Other OpenAI-compatible servers (LM Studio, OpenRouter, Groq, vLLM, ...) | `--provider openai --base-url URL --model NAME` (key in `OPENAI_API_KEY` if the server needs one) | none |
 
-With several keys set, Forge picks Anthropic, then OpenAI, then Gemini. Override with
-`--provider` or `FORGE_CHAT_PROVIDER`, and the model with `--model` or `FORGE_CHAT_MODEL`.
+Order of precedence: command-line options, then environment variables, then the choice saved
+from the window. With several keys set, Forge picks Groq, then Anthropic, then OpenAI, then Gemini.
+Override with `--provider` / `FORGE_CHAT_PROVIDER` and `--model` / `FORGE_CHAT_MODEL`.
 
-Windows (Command Prompt):
+The saved choice lives in your user profile, not in the repository:
+`%APPDATA%\forgecheck\chat.json` on Windows, `~/.config/forgecheck/chat.json` elsewhere (file
+readable only by you on macOS and Linux). Unticking "Remember" deletes it. It holds your key in
+plain text, like other developer tools' config files; don't use it on a shared account.
+
+Windows (Command Prompt), using an environment variable instead of the window:
 
 ```bat
-pip install "forgecheck[chat]"
-set ANTHROPIC_API_KEY=your-key
+set GROQ_API_KEY=your-key
 cd C:\path\to\your-project
 forgecheck chat
 ```
 
-PowerShell uses `$env:ANTHROPIC_API_KEY = "your-key"`; macOS and Linux use `export ANTHROPIC_API_KEY=your-key`.
+PowerShell uses `$env:GROQ_API_KEY = "your-key"`; macOS and Linux use `export GROQ_API_KEY=your-key`.
+
+Advanced: Forge never uses a local model unless you ask for one. `--provider ollama --model NAME`
+uses a local Ollama server, and `--provider openai --base-url URL --model NAME` uses any other
+OpenAI-compatible server.
 
 ## Examples
 
@@ -36,7 +48,7 @@ forgecheck ask -C ../api "why would /orders return 500 when the cart is empty?"
 forgecheck ask --file src/billing.py "is there a rounding bug in charge()?"
 forgecheck verify . --execute --evidence-out .forge-evidence/verify.json
 forgecheck ask --evidence .forge-evidence "which tests failed and what is the likely cause?"
-forgecheck chat . --provider ollama --model qwen3-coder
+forgecheck chat . --provider groq
 ```
 
 ## The chat window

@@ -18,10 +18,22 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
-from forge.chat.providers import ProviderError
+from forge.chat.providers import (
+    CLOUD_PROVIDERS,
+    DEFAULT_MODELS,
+    ProviderError,
+    anthropic_sdk_installed,
+    forget_settings,
+    load_settings,
+    resolve_provider,
+    save_settings,
+    settings_path,
+)
 from forge.chat.session import ChatSession
 
 MAX_BODY = 64 * 1024
+MAX_KEY_CHARS = 512
+AUTO_MODEL = {"groq"}  # the model is chosen from the provider's own list when none is given
 PAGE = (Path(__file__).with_name("window.html")).read_text(encoding="utf-8")
 
 
@@ -41,14 +53,52 @@ class ChatServer:
 
     def state(self) -> dict[str, Any]:
         provider = self.session.provider
+        saved = load_settings()
         return {
-            "repo": self.session.root.name,
             "provider": provider.describe() if provider else None,
             "provider_name": provider.name if provider else None,
+            "needs_setup": provider is None,
+            "providers": [
+                {
+                    "id": pid,
+                    "label": info["label"],
+                    "default_model": DEFAULT_MODELS.get(pid) or ("picked automatically" if pid in AUTO_MODEL else ""),
+                    "needs_model": pid not in DEFAULT_MODELS and pid not in AUTO_MODEL,
+                    "keys_url": info["keys_url"],
+                    "ready": pid != "anthropic" or anthropic_sdk_installed(),
+                }
+                for pid, info in CLOUD_PROVIDERS.items()
+            ],
+            "remembered": saved.get("provider"),
+            "settings_path": str(settings_path()),
             "pinned": list(self.session.pinned),
             "files": len(self.session.index.paths),
             "max_context_kb": self.session.budget_chars // 1024,
         }
+
+    def setup(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Switch to the cloud provider chosen in the window. Raises ProviderError with a safe message."""
+        pid = str(data.get("provider", ""))
+        if pid not in CLOUD_PROVIDERS:
+            raise ProviderError("choose one of the providers shown")
+        key = str(data.get("api_key", "")).strip()
+        if not key or len(key) > MAX_KEY_CHARS or any(c.isspace() for c in key):
+            raise ProviderError("paste the API key from your provider's dashboard")
+        model = str(data.get("model", "")).strip()[:200] or None
+        if pid == "anthropic" and not anthropic_sdk_installed():
+            raise ProviderError('Claude needs one more package. In a terminal run: pip install "forgecheck[chat]"')
+        provider = resolve_provider(pid, model, None, api_key=key, use_saved=False)
+        if data.get("remember"):
+            try:
+                save_settings(pid, key, model)
+            except OSError as exc:
+                raise ProviderError(f"could not save the settings: {exc.strerror or exc}") from None
+        elif load_settings().get("provider"):
+            forget_settings()
+        with self.lock:
+            self.session.provider = provider
+            self.session.clear()
+        return self.state()
 
     def serve_forever(self) -> None:
         self._serving = True
@@ -163,6 +213,7 @@ def _handler(server: ChatServer) -> type[BaseHTTPRequestHandler]:
                 "/api/pin": self._pin,
                 "/api/unpin": self._unpin,
                 "/api/clear": self._clear,
+                "/api/setup": self._setup,
             }
             action = actions.get(route)
             if action is None:
@@ -183,6 +234,14 @@ def _handler(server: ChatServer) -> type[BaseHTTPRequestHandler]:
                 rel = server.session.unpin(str(data.get("path", "")))
             self._json(200, {"ok": bool(rel), "path": rel, **server.state()})
 
+        def _setup(self, data: dict[str, Any]) -> None:
+            try:
+                state = server.setup(data)
+            except ProviderError as exc:
+                self._json(400, {"ok": False, "error": str(exc)})
+                return
+            self._json(200, {"ok": True, **state})
+
         def _clear(self, _data: dict[str, Any]) -> None:
             with server.lock:
                 server.session.clear()
@@ -192,6 +251,9 @@ def _handler(server: ChatServer) -> type[BaseHTTPRequestHandler]:
             question = str(data.get("question", "")).strip()
             if not question:
                 self._json(400, {"error": "empty question"})
+                return
+            if server.session.provider is None:
+                self._json(409, {"error": "choose an AI provider first"})
                 return
             # Stream newline-delimited JSON events; the connection closes when the answer is done.
             self.send_response(200)
