@@ -1462,6 +1462,173 @@ def cmd_eval(args: argparse.Namespace, out: Out) -> int:
     return _finish(args, out, ev, payload=g)
 
 
+# --------------------------------------------------------------------------- ask / chat
+
+
+def _chat_session(args: argparse.Namespace, need_provider: bool) -> Any:
+    from forge.chat import ChatSession, ProviderError, resolve_provider
+    from forge.chat.session import evidence_summary
+
+    root = _root(args.path)
+    provider = None
+    try:
+        provider = resolve_provider(args.provider, args.model, args.base_url)
+    except ProviderError:
+        if need_provider:
+            raise
+    session = ChatSession(root, provider, budget_chars=args.max_context * 1024)
+    if args.evidence:
+        text, problems = evidence_summary([Path(e).expanduser() for e in args.evidence])
+        for p in problems:
+            warn(f"evidence skipped: {p}")
+        session.evidence_text = text
+    for name in args.file or []:
+        if not session.pin(name):
+            raise UsageError(f"file not found in the repository (or not readable for chat): {name}")
+    return session
+
+
+def _stream_printer(out: Out) -> Any:
+    def on_text(chunk: str) -> None:
+        out.stream.write(printable(chunk))
+        out.stream.flush()
+
+    return on_text
+
+
+def _sources_line(sel: Any) -> str:
+    if not sel.snippets:
+        return "sources: none (answer is not based on repository files)"
+    names = ", ".join(sel.paths[:8]) + (f" and {len(sel.paths) - 8} more" if len(sel.paths) > 8 else "")
+    red = f"; {sel.redactions} secret(s) redacted before sending" if sel.redactions else ""
+    return f"sources: {names}{red}"
+
+
+def cmd_ask(args: argparse.Namespace, out: Out) -> int:
+    from forge.chat import ProviderError
+
+    question = " ".join(args.question).strip()
+    if not question:
+        raise UsageError('ask needs a question, e.g. forgecheck ask "where is the login handled?"')
+    try:
+        session = _chat_session(args, need_provider=not args.dry_run)
+    except ProviderError as exc:
+        err(str(exc))
+        return ExitCode.ERROR
+    if args.dry_run:
+        sel, content = session.prepare(question)
+        payload = {
+            "provider": session.provider.describe() if session.provider else None,
+            "files": [{"path": s.path, "chars": len(s.text), "whole": s.whole} for s in sel.snippets],
+            "redactions": sel.redactions,
+            "system": session.system,
+            "message": content,
+        }
+        if out.json_mode:
+            out.emit_json(payload)
+        else:
+            out.line(f"dry run: nothing was sent. Provider: {payload['provider'] or 'none configured'}")
+            out.line(f"would send {len(session.system) + len(content):,} characters, including these files:")
+            for f in payload["files"]:
+                out.line(f"  {f['path']} ({f['chars']:,} chars, {'whole file' if f['whole'] else 'excerpts'})")
+            if sel.redactions:
+                out.line(f"  {sel.redactions} secret value(s) would be redacted")
+        return ExitCode.OK
+    try:
+        turn = session.ask(question, None if out.json_mode else _stream_printer(out))
+    except ProviderError as exc:
+        if not out.json_mode:
+            out.line()
+        err(str(exc))
+        return ExitCode.ERROR
+    if out.json_mode:
+        out.emit_json(
+            {
+                "provider": session.provider.describe(),
+                "question": question,
+                "answer": turn.reply.text,
+                "stop_reason": turn.reply.stop_reason,
+                "sources": turn.selection.paths,
+                "redactions": turn.selection.redactions,
+            }
+        )
+    else:
+        out.line()
+        print(_sources_line(turn.selection), file=sys.stderr)
+    return ExitCode.OK
+
+
+CHAT_HELP = """commands:
+  /add PATH     always include this file (repeatable)
+  /drop PATH    stop always including a file
+  /files        list files sent with the last answer and pinned files
+  /clear        forget the conversation so far
+  /help         show this help
+  /exit         leave (or press Ctrl+D / Ctrl+Z then Enter on Windows)
+anything else is a question about the repository."""
+
+
+def cmd_chat(args: argparse.Namespace, out: Out) -> int:
+    from forge.chat import ProviderError
+
+    try:
+        session = _chat_session(args, need_provider=True)
+    except ProviderError as exc:
+        err(str(exc))
+        return ExitCode.ERROR
+    out.heading(f"Forge chat: {session.root.name}  [{session.provider.describe()}]")
+    out.line(
+        f"Each question sends up to {args.max_context} KB of the most relevant files to {session.provider.name}. "
+        "Secrets are redacted; .env files and keys are never read."
+    )
+    out.line("Type a question, /help for commands, /exit to leave.")
+    last = None
+    while True:
+        try:
+            line = input("\nyou> ").strip()
+        except EOFError:
+            out.line()
+            return ExitCode.OK
+        if not line:
+            continue
+        cmd, _, arg = line.partition(" ")
+        cmd_l = cmd.lower()
+        if cmd_l in ("/exit", "/quit", "exit", "quit"):
+            return ExitCode.OK
+        if cmd_l == "/help":
+            out.line(CHAT_HELP)
+            continue
+        if cmd_l == "/clear":
+            session.clear()
+            out.line("conversation cleared")
+            continue
+        if cmd_l == "/add":
+            rel = session.pin(arg) if arg else None
+            out.line(f"pinned {rel}" if rel else f"not found (or not readable for chat): {arg or '(no path)'}")
+            continue
+        if cmd_l == "/drop":
+            rel = session.unpin(arg) if arg else None
+            out.line(f"unpinned {rel}" if rel else f"not pinned: {arg or '(no path)'}")
+            continue
+        if cmd_l == "/files":
+            out.line("pinned: " + (", ".join(session.pinned) or "none"))
+            out.line(_sources_line(last.selection) if last else "no question asked yet")
+            continue
+        if cmd_l.startswith("/"):
+            out.line(f"unknown command {cmd}; type /help")
+            continue
+        out.line()
+        out.line(out.c("forge>", "bold"))
+        try:
+            last = session.ask(line, _stream_printer(out))
+        except ProviderError as exc:
+            out.line()
+            err(str(exc))
+            continue
+        out.line()
+        out.line(out.c(_sources_line(last.selection), "info"))
+
+
 # --------------------------------------------------------------------------- parser
 
 
@@ -1675,6 +1842,47 @@ def build_parser() -> argparse.ArgumentParser:
         "--force", action="store_true", help="replace differing copies (old copy is backed up, never deleted)"
     )
 
+    chatopts = argparse.ArgumentParser(add_help=False)
+    chatopts.add_argument(
+        "--provider",
+        choices=["anthropic", "openai", "gemini", "ollama"],
+        help="AI provider (default: from the API key that is set)",
+    )
+    chatopts.add_argument(
+        "--model", help="model name (default: claude-opus-5-5 for anthropic, gemini-flash-latest for gemini)"
+    )
+    chatopts.add_argument("--base-url", help="API base URL, e.g. an OpenAI-compatible or local server")
+    chatopts.add_argument("--file", action="append", metavar="PATH", help="always include this file (repeatable)")
+    chatopts.add_argument(
+        "--evidence", action="append", metavar="FILE", help="Forge evidence file or directory to include (repeatable)"
+    )
+    chatopts.add_argument(
+        "--max-context",
+        type=_positive_int,
+        default=60,
+        metavar="KB",
+        help="most file text to send per question (default 60)",
+    )
+
+    sp = sub.add_parser(
+        "ask",
+        parents=[common, chatopts],
+        help="ask one question about a repository's code (uses your AI provider)",
+        description="Answer a question about the code in --path using an AI provider you configure. "
+        "Only the most relevant files are sent; secrets are redacted and .env/key files are never read.",
+    )
+    sp.add_argument("question", nargs="+", help="the question (quote it)")
+    sp.add_argument("--path", "-C", default=".", help="repository directory (default: current directory)")
+    sp.add_argument("--dry-run", action="store_true", help="show what would be sent, without calling the provider")
+
+    sp = sub.add_parser(
+        "chat",
+        parents=[common, chatopts],
+        help="chat about a repository's code interactively (uses your AI provider)",
+        description="Interactive conversation about the code in PATH. Type /help inside for commands.",
+    )
+    sp.add_argument("path", nargs="?", default=".")
+
     sp = sub.add_parser("eval", help="evaluation scenarios")
     esub = sp.add_subparsers(dest="eval_cmd", metavar="ACTION", required=True)
     for name in ("list", "validate", "run", "grade"):
@@ -1704,6 +1912,8 @@ HANDLERS = {
     "compare": cmd_compare,
     "demo": cmd_demo,
     "bench": cmd_bench,
+    "ask": cmd_ask,
+    "chat": cmd_chat,
 }
 
 

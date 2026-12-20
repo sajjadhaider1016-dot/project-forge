@@ -157,7 +157,9 @@ def test_huge_output_does_not_exhaust_memory(cli, tmp_path):
 
 def test_only_probes_module_uses_network():
     network_modules = {"socket", "urllib.request", "http.client", "ssl", "requests", "ftplib", "smtplib"}
-    allowed = {"probes.py", "engine.py"}  # engine.py: loopback-only test server for scenario E
+    # engine.py: loopback-only test server for scenario E.
+    # chat/providers.py: the AI provider the user configures, used only by `ask` and `chat`.
+    allowed = {"probes.py", "engine.py", "providers.py"}
     for py in (ROOT / "src" / "forge").rglob("*.py"):
         tree = ast.parse(py.read_text(encoding="utf-8"))
         imported = set()
@@ -168,6 +170,17 @@ def test_only_probes_module_uses_network():
                 imported.add(node.module)
         if py.name not in allowed:
             assert not imported & network_modules, (py, imported & network_modules)
+
+
+def test_chat_is_loaded_only_by_ask_and_chat():
+    """The CLI imports the chat package lazily, so no other command can reach a provider."""
+    cli_text = (ROOT / "src" / "forge" / "cli.py").read_text(encoding="utf-8")
+    top_level = cli_text.split("\ndef ", 1)[0]
+    assert "forge.chat" not in top_level
+    for py in (ROOT / "src" / "forge").rglob("*.py"):
+        if "chat" in py.parts or py.name == "cli.py":
+            continue
+        assert "forge.chat" not in py.read_text(encoding="utf-8"), py
 
 
 def test_eval_server_binds_loopback_only():

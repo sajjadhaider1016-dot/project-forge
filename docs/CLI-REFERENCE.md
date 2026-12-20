@@ -173,6 +173,25 @@ records which source applied.
 
 Agent and user notes never affect the verdict.
 
+## `forgecheck ask QUESTION... [-C PATH]` / `forgecheck chat [PATH]`
+Answer questions about a repository's code with an AI provider you configure. See
+[CHAT.md](CHAT.md) for providers, privacy and examples.
+
+| Option | Meaning |
+|---|---|
+| `--provider anthropic\|openai\|gemini\|ollama` | Default: `FORGE_CHAT_PROVIDER`, else the first of `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` that is set |
+| `--model NAME` | Default: `FORGE_CHAT_MODEL`, else `claude-opus-5-5` (anthropic) or `gemini-flash-latest` (gemini); required for openai and ollama |
+| `--base-url URL` | OpenAI-compatible or local server (also `FORGE_CHAT_BASE_URL`, `OPENAI_BASE_URL`) |
+| `--file PATH` | Always include this file (repeatable) |
+| `--evidence FILE\|DIR` | Include Forge evidence records (repeatable) |
+| `--max-context KB` | Most file text sent per question (default 60) |
+| `--dry-run` (`ask` only) | Print what would be sent; needs no key and sends nothing |
+| `--json` (`ask` only) | `{provider, question, answer, stop_reason, sources, redactions}` |
+
+`ask` streams the answer to stdout and a `sources:` line to stderr. Exit codes: `0` answered,
+`2` usage (unknown `--file`), `3` provider not configured or request failed. Inside `chat`:
+`/add PATH`, `/drop PATH`, `/files`, `/clear`, `/help`, `/exit`.
+
 ## `forgecheck skills`
 
 ```

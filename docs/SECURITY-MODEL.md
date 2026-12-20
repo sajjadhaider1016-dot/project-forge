@@ -55,6 +55,14 @@ Only `probes.py` imports network modules (enforced by
 the host you name and refuse URLs with embedded credentials. The evaluation HTTP server binds to
 `127.0.0.1` only. Nothing uploads code, logs or telemetry.
 
+The one exception you opt into is `forgecheck ask` / `forgecheck chat`: they send your question
+and excerpts of the most relevant files to the AI provider *you* configure (Anthropic, OpenAI,
+Gemini, or a local Ollama/OpenAI-compatible server). Before sending, secrets are redacted with the
+same patterns as evidence, and `.env` files, keys, certificates and lock files are never read.
+`--dry-run` shows exactly what would be sent. Only `chat/providers.py` makes these requests, and
+the CLI loads it only for those two commands
+(`tests/security/test_adversarial.py::test_chat_is_loaded_only_by_ask_and_chat`).
+
 ### 5. Filesystem boundaries (`paths.py`)
 `resolve_within` rejects absolute paths, `..` and symlinks that leave the root. File reads are
 capped (2 MiB) with binary detection. Exports refuse symlinked targets and never overwrite a

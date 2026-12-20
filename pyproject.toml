@@ -30,6 +30,8 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10", "build>=1.2"]
+# `forgecheck ask` / `chat` with Claude. OpenAI-compatible servers and Gemini need nothing extra.
+chat = ["anthropic>=2.23"]
 
 [project.urls]
 Homepage = "https://github.com/sajjadhaider1016-dot/project-forge"
@@ -89,3 +91,7 @@ ignore = ["S101", "S603", "S607", "RUF001", "RUF012", "E501", "S105"]
 python_version = "3.11"
 strict = true
 files = ["src/forge"]
+
+[[tool.mypy.overrides]]
+module = ["anthropic", "anthropic.*"]
+ignore_missing_imports = true
