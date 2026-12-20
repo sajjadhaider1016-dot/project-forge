@@ -30,6 +30,8 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10", "build>=1.2"]
+# `forgecheck ask` / `chat` with Claude. OpenAI-compatible servers and Gemini need nothing extra.
+chat = ["anthropic>=2.23"]
 
 [project.urls]
 Homepage = "https://github.com/sajjadhaider1016-dot/project-forge"
@@ -47,13 +49,14 @@ forgecheck = "forge.cli:main"
 # wheel as the forge_skills and forge_evals packages, so there is exactly one source of truth.
 package-dir = { "" = "src", "forge_skills" = "skills", "forge_evals" = "evals", "forge_bench" = "bench" }
 packages = [
-  "forge", "forge.inspect", "forge.evidence", "forge.skills", "forge.evals", "forge.data", "forge.data.schemas",
+  "forge", "forge.inspect", "forge.evidence", "forge.skills", "forge.evals", "forge.data", "forge.data.schemas", "forge.chat",
   "forge_skills", "forge_evals", "forge_bench",
 ]
 include-package-data = false
 
 [tool.setuptools.package-data]
 "forge.data.schemas" = ["*.json"]
+"forge.chat" = ["*.html"]
 forge_skills = ["**/*.md", "**/*.py"]
 forge_evals = ["**/*", "**/.*", "**/.*/**/*"]
 forge_bench = ["**/*"]
@@ -89,3 +92,7 @@ ignore = ["S101", "S603", "S607", "RUF001", "RUF012", "E501", "S105"]
 python_version = "3.11"
 strict = true
 files = ["src/forge"]
+
+[[tool.mypy.overrides]]
+module = ["anthropic", "anthropic.*"]
+ignore_missing_imports = true
